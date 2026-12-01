@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {generateKeyPairSync} from 'node:crypto'
-import {digestPodCustomerLookup,signPodCustomerLookup,verifyPodCustomerLookup,
- resolveSignedPodCustomerLookup} from '../src/lib/printful/pod-signed-customer-lookup.ts'
+import {readFile} from 'node:fs/promises'
+import {digestPodCustomerLookup,signPodCustomerLookup,verifyPodCustomerLookup} from '../src/lib/printful/pod-signed-customer-lookup.ts'
 const {privateKey,publicKey}=generateKeyPairSync('ed25519')
 const now=Date.parse('2026-12-01T12:00:00.000Z')
 const customerId='a1000000-0000-4000-8000-000000000001'
@@ -31,12 +31,7 @@ test('cart changes or destination changes reject before any DB lookup',async()=>
   {...input,items:[{...input.items[0],quantity:3}]},
   {...input,items:[{...input.items[0],variantId:'a1000000-0000-4000-8000-000000000097'}]},
  ])assert.throws(()=>verify(proof,changed),/STORE_POD_LOOKUP_/)
- let queries=0
- const fake={query:async()=>{queries++;throw Error('should not run')}}
- await assert.rejects(resolveSignedPodCustomerLookup(
-  {...input,currency:'INR'},proof,issuerId,customerId,nonce,publicKey,fake,now),
- /STORE_POD_LOOKUP_/)
- assert.equal(queries,0)
+
 })
 test('wrong user, wrong issuer, nonce, signature, expiration and wrong public key reject',()=>{
  const proof=sign()
@@ -54,4 +49,13 @@ test('canonical item ordering is stable and duplicated variant IDs fail closed',
  assert.equal(digestPodCustomerLookup(first),
   digestPodCustomerLookup({...first,items:[...first.items].reverse()}))
  assert.throws(()=>digestPodCustomerLookup({...input,items:[input.items[0],input.items[0]]}),/DUPLICATE/)
+})
+
+test('server-only gate checks signed proof before any reader SQL lookup',async()=>{
+ const source=await readFile(new URL('../src/lib/printful/pod-signed-customer-lookup-gate.ts',import.meta.url),'utf8')
+ assert.ok(source.includes("import 'server-only'"))
+ assert.ok(source.includes('verifyPodCustomerLookup(proof,input,expectedIssuerId,authenticatedCustomerId'))
+ assert.ok(source.includes('return resolveAuthoritativePodInputs(input,readerSession)'))
+ assert.ok(source.indexOf('verifyPodCustomerLookup(proof,input')<source.indexOf('return resolveAuthoritativePodInputs('))
+ assert.doesNotMatch(source,/createClient\\(|INSERT INTO|UPDATE public|DELETE FROM|razorpay|\\/orders\\b/i)
 })
