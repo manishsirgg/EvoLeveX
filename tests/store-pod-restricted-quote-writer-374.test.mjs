@@ -7,7 +7,7 @@ test('legacy unsigned POD quote adapter is permanently disabled',async()=>{
  const code=await read('src/lib/printful/pod-restricted-quote-writer.ts')
  assert.ok(code.includes('STORE_POD_UNSIGNED_QUOTE_WRITER_DISABLED'))
  assert.ok(code.includes('throw new Error('))
- assert.doesNotMatch(code,/INSERT INTO|COMMIT|BEGIN ISOLATION|createClient\\(|createAdminClient\\(/i)
+ assert.doesNotMatch(code,/INSERT INTO|COMMIT|BEGIN ISOLATION|createClient\(|createAdminClient\(/i)
 })
 test('trusted POD quote evidence requires strict identity, money, timestamps and line consistency',async()=>{
  const code=await read('src/lib/printful/pod-restricted-quote-contract.ts')
