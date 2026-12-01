@@ -68,7 +68,7 @@ export async function resolveAuthoritativePodInputs(
   throw new Error('STORE_POD_LOOKUP_PRINCIPAL_DENIED')
  const address=await session.query(
   'SELECT country, state, postal_code, city '+
-  'FROM private.redeem_evo_store_pod_address_lookup('+ 
+  'FROM private.redeem_evo_store_pod_address_lookup('+
   '$1::text,$2::uuid,$3::uuid,$4::text)',
   [capability.token,input.customerId,input.addressId,capability.lookupDigest],
  )
