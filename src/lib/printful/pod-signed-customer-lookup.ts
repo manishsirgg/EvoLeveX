@@ -1,8 +1,5 @@
-import 'server-only'
 import {createHash,sign,verify,timingSafeEqual,type KeyObject} from 'node:crypto'
-import type {PodInputLookup,PodInputSession,ResolvedPodInputs}
- from './pod-authoritative-input-resolver'
-import {resolveAuthoritativePodInputs} from './pod-authoritative-input-resolver'
+import type {PodInputLookup} from './pod-authoritative-input-resolver'
 
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const NONCE=/^[a-f0-9]{32,64}$/
@@ -108,16 +105,3 @@ export function verifyPodCustomerLookup(
  return claims
 }
 
-/** A staged verified entry point. Uses a separately authenticated reader SQL
- * login; does not provision SELECT grants or a customer-facing API route.
- */
-export async function resolveSignedPodCustomerLookup(
- input:PodInputLookup,proof:SignedPodCustomerLookup,
- expectedIssuerId:string,authenticatedCustomerId:string,
- expectedNonce:string,publicKey:KeyObject,readerSession:PodInputSession,
- now=Date.now(),
-):Promise<ResolvedPodInputs>{
- verifyPodCustomerLookup(proof,input,expectedIssuerId,authenticatedCustomerId,
-  expectedNonce,publicKey,now)
- return resolveAuthoritativePodInputs(input,readerSession)
-}
