@@ -22,6 +22,7 @@ import { registerStoreTicketCryptoHandoff } from './store-ticket-crypto-handoff-
 import { registerStoreTicketAtomicRollback } from './store-ticket-atomic-rollback-integration.mjs'
 import { registerStoreStagingAuthenticatedTransaction } from './store-staging-authenticated-transaction-290.mjs'
 import { registerStoreRealDispatchClaim336 } from './store-real-dispatch-claim-336.mjs'
+import { registerPodRestrictedLogin385 } from './store-pod-restricted-login-385.mjs'
 import { registerPodAtomicDatabase383 } from './store-pod-atomic-database-383.mjs'
 import { registerStoreAtomicDispatchClaim333 } from './store-atomic-dispatch-claim-333.mjs'
 import { registerStoreNodePgRestrictedSession322 } from './store-node-pg-restricted-session-322.mjs'
@@ -467,3 +468,6 @@ registerStoreRealDispatchClaim336(serialTest,{psql,query,resetDatabase:()=>reset
 
 // Final isolated POD signed quote/nonce regression on disposable PG15/17 only.
 registerPodAtomicDatabase383(serialTest,{psql,query,resetDatabase:()=>resetDisposable(false)})
+
+// Isolated, actual PostgreSQL LOGIN sessions (no production roles or credentials).
+registerPodRestrictedLogin385(serialTest,{psql,query,resetDatabase:()=>resetDisposable(false)})
