@@ -33,6 +33,10 @@ grant select(id) on private.evo_store_pod_quote_snapshots
  to evo_store_pod_quote_writer;
 create policy pod_test_writer_quote on private.evo_store_pod_quote_snapshots
  for insert to evo_store_pod_quote_writer with check (true);
+-- The atomic adapter uses INSERT ... RETURNING id; RLS SELECT visibility
+-- is limited by the separate SELECT(id) column grant.
+create policy pod_test_writer_quote_id on private.evo_store_pod_quote_snapshots
+ for select to evo_store_pod_quote_writer using (true);
 create policy pod_test_writer_lines on private.evo_store_pod_quote_lines
  for insert to evo_store_pod_quote_writer with check (true);
 create policy pod_test_writer_consumption on private.evo_store_pod_intent_consumptions
