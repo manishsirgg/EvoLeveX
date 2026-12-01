@@ -22,6 +22,7 @@ import { registerStoreTicketCryptoHandoff } from './store-ticket-crypto-handoff-
 import { registerStoreTicketAtomicRollback } from './store-ticket-atomic-rollback-integration.mjs'
 import { registerStoreStagingAuthenticatedTransaction } from './store-staging-authenticated-transaction-290.mjs'
 import { registerStoreRealDispatchClaim336 } from './store-real-dispatch-claim-336.mjs'
+import { registerPodAddressCapability387 } from './store-pod-address-capability-387.mjs'
 import { registerPodRestrictedLogin385 } from './store-pod-restricted-login-385.mjs'
 import { registerPodAtomicDatabase383 } from './store-pod-atomic-database-383.mjs'
 import { registerStoreAtomicDispatchClaim333 } from './store-atomic-dispatch-claim-333.mjs'
@@ -471,3 +472,6 @@ registerPodAtomicDatabase383(serialTest,{psql,query,resetDatabase:()=>resetDispo
 
 // Isolated, actual PostgreSQL LOGIN sessions (no production roles or credentials).
 registerPodRestrictedLogin385(serialTest,{psql,query,resetDatabase:()=>resetDisposable(false)})
+
+// Disposable-only customer-owned address capability, no production grants.
+registerPodAddressCapability387(serialTest,{psql,query,resetDatabase:()=>resetDisposable(false)})
