@@ -11,8 +11,9 @@ test('authoritative POD input resolver is disconnected and read-only',async()=>{
   "SELECT current_user AS principal, session_user AS login",
   "role.rows[0].principal!==ROLE",
   "role.rows[0].login!==ROLE",
-  "FROM public.addresses",
-  "id=$1::uuid AND user_id=$2::uuid",
+  "FROM private.redeem_evo_store_pod_address_lookup(",
+  "[capability.token,input.customerId,input.addressId,capability.lookupDigest]",
+  "CAPABILITY_TOKEN.test(capability.token)",
   "FROM public.evo_store_variants v",
   "JOIN private.evo_store_printful_variant_maps vm",
   "JOIN private.evo_store_printful_product_maps pm",
@@ -25,7 +26,8 @@ test('authoritative POD input resolver is disconnected and read-only',async()=>{
   "validateFullCartPodShipping(destination,shippingLines)",
  ])assert.ok(source.includes(marker),marker)
  assert.doesNotMatch(source,/INSERT INTO|UPDATE\s+public|DELETE FROM|\.rpc\(|createClient\(|fetch\(|\/orders\b|razorpay|STORE_RESERVATION_BRIDGE_ENABLED/i)
- assert.ok(source.indexOf("role.rows[0].login!==ROLE")<source.indexOf("FROM public.addresses"))
+ assert.ok(source.indexOf("role.rows[0].login!==ROLE")<source.indexOf("FROM private.redeem_evo_store_pod_address_lookup("))
+ assert.equal(source.includes('FROM public.addresses'),false)
 })
 test('full cart line quantities, duplicates, store identity and weight are rejected',async()=>{
  const source=await read('src/lib/printful/pod-authoritative-input-resolver.ts')

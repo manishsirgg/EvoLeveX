@@ -6,11 +6,14 @@ const ROLE='evo_store_pod_quote_reader'
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const CURRENCY=/^[A-Z]{3}$/
 const MONEY=/^(0|[1-9][0-9]{0,11})\.[0-9]{2}$/
+const CAPABILITY_TOKEN=/^[a-f0-9]{64}$/
+const LOOKUP_DIGEST=/^[a-f0-9]{64}$/
 
 export type PodLookupItem=Readonly<{variantId:string;quantity:number}>
 export type PodInputLookup=Readonly<{
  customerId:string;addressId:string;currency:string;items:readonly PodLookupItem[]
 }>
+export type PodAddressCapability=Readonly<{token:string;lookupDigest:string}>
 export type PodInputSession=Readonly<{
  query:(sql:string,params?:readonly unknown[])=>Promise<Readonly<{rows:readonly Record<string,unknown>[]}>>
 }>
@@ -28,14 +31,15 @@ export type ResolvedPodInputs=Readonly<{
 /**
  * Read-only trusted input inspection. No HTTP route, credentials, payment or
  * checkout writes. Requires a future, separately provisioned READ-ONLY role
- * with customer-address ownership enforced in the query.
+ * with single-use customer-address ownership enforced by a narrow database
+ * redemption function. Never grant direct SELECT on public.addresses.
  *
  * This is NOT authority to persist a quote: the independent worker must still
  * validate production, actual full-cart provider shipping, applicable tax,
  * merchant approval, freshness, replay binding and fulfillment readiness.
  */
 export async function resolveAuthoritativePodInputs(
- input:PodInputLookup,session:PodInputSession,
+ input:PodInputLookup,session:PodInputSession,capability:PodAddressCapability,
 ):Promise<ResolvedPodInputs>{
  if(!input||typeof input.customerId!=='string'||!UUID.test(input.customerId)
   ||typeof input.addressId!=='string'||!UUID.test(input.addressId)
@@ -54,13 +58,19 @@ export async function resolveAuthoritativePodInputs(
   totalQty+=line.quantity
  }
  if(totalQty>50)throw new Error('STORE_POD_LOOKUP_QUANTITY')
+ if(!capability||typeof capability.token!=='string'
+  ||!CAPABILITY_TOKEN.test(capability.token)
+  ||typeof capability.lookupDigest!=='string'
+  ||!LOOKUP_DIGEST.test(capability.lookupDigest))
+  throw new Error('STORE_POD_ADDRESS_CAPABILITY_INVALID')
  const role=await session.query('SELECT current_user AS principal, session_user AS login')
  if(role.rows.length!==1||role.rows[0].principal!==ROLE||role.rows[0].login!==ROLE)
   throw new Error('STORE_POD_LOOKUP_PRINCIPAL_DENIED')
  const address=await session.query(
-  'SELECT country, state, postal_code, city FROM public.addresses '+
-  'WHERE id=$1::uuid AND user_id=$2::uuid',
-  [input.addressId,input.customerId],
+  'SELECT country, state, postal_code, city '+
+  'FROM private.redeem_evo_store_pod_address_lookup('+
+  '$1::text,$2::uuid,$3::uuid,$4::text)',
+  [capability.token,input.customerId,input.addressId,capability.lookupDigest],
  )
  if(address.rows.length!==1)throw new Error('STORE_POD_ADDRESS_UNAVAILABLE')
  const a=address.rows[0]
