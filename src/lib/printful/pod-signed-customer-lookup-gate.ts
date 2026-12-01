@@ -14,9 +14,11 @@ export async function resolveSignedPodCustomerLookup(
  input:PodInputLookup,proof:SignedPodCustomerLookup,
  expectedIssuerId:string,authenticatedCustomerId:string,
  expectedNonce:string,publicKey:KeyObject,readerSession:PodInputSession,
- now=Date.now(),
+ capabilityToken:string,now=Date.now(),
 ):Promise<ResolvedPodInputs>{
- verifyPodCustomerLookup(proof,input,expectedIssuerId,authenticatedCustomerId,
+ const claims=verifyPodCustomerLookup(proof,input,expectedIssuerId,authenticatedCustomerId,
   expectedNonce,publicKey,now)
- return resolveAuthoritativePodInputs(input,readerSession)
+ return resolveAuthoritativePodInputs(input,readerSession,{
+  token:capabilityToken,lookupDigest:claims.lookupDigest,
+ })
 }
