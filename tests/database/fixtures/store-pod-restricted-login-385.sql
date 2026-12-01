@@ -9,6 +9,11 @@ create role evo_store_pod_quote_writer login password 'disposable-pod-writer-385
 grant usage on schema private to evo_store_pod_quote_reader,evo_store_pod_quote_writer;
 grant usage on schema public to evo_store_pod_quote_reader;
 
+-- Quote currency CHECK invokes the private immutable whitelist as invoker.
+-- Permit only this exact validator, not general function execution.
+grant execute on function private.evo_store_currency_supported(text)
+ to evo_store_pod_quote_writer;
+
 -- Provider mappings are read-only to the reader in this disposable model.
 grant select on private.evo_store_printful_stores,
  private.evo_store_printful_product_maps,private.evo_store_printful_variant_maps
