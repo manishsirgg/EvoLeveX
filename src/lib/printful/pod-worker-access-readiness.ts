@@ -23,7 +23,15 @@ export const POD_REQUIRED_ROLES=Object.freeze([
  'evo_store_pod_quote_reader','evo_store_pod_quote_writer',
 ])
 
-export async function inspectPodWorkerAccess(query){
+type AuditRow=Readonly<{kind:string;name:string;safe:boolean}>
+type DeniedRoleRow=Readonly<{
+ role_name:string;quote_insert:boolean;line_insert:boolean;nonce_insert:boolean
+}>
+type AuditQuery=(
+ sql:string,params:readonly (readonly string[])[]
+)=>Promise<Readonly<{rows:readonly (AuditRow|DeniedRoleRow)[]}>>
+
+export async function inspectPodWorkerAccess(query:AuditQuery){
  const {rows}=await query(
   'SELECT \'role\'::text AS kind,r.rolname AS name,'+
   ' (r.rolcanlogin AND NOT r.rolsuper AND NOT r.rolbypassrls'+
@@ -42,7 +50,9 @@ export async function inspectPodWorkerAccess(query){
   [POD_REQUIRED_ROLES,POD_PRIVATE_TABLES,POD_REQUIRED_GUARDS],
  )
  const lookup=new Map()
- for(const row of rows){
+ for(const record of rows){
+  if(!('kind' in record))continue
+  const row=record
   if(typeof row.kind!=='string'||typeof row.name!=='string'
    ||typeof row.safe!=='boolean')continue
   const key=row.kind+':'+row.name
@@ -63,8 +73,8 @@ export async function inspectPodWorkerAccess(query){
   ' ORDER BY rolname',
   [],
  )
- const forbidden=deny.rows.some(row=>row.quote_insert!==false
-  ||row.line_insert!==false||row.nonce_insert!==false)
+ const forbidden=deny.rows.some(row=>!('quote_insert' in row)
+  ||row.quote_insert!==false||row.line_insert!==false||row.nonce_insert!==false)
  const allPresent=deny.rows.length===3
  const ready=checks.every(x=>x.safe)&&allPresent&&!forbidden
  return {ready,checks,publicAppRolesDenied:allPresent&&!forbidden,
