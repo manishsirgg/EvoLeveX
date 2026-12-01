@@ -111,7 +111,7 @@ export function registerPodRestrictedLogin385(serialTest,{psql,query,resetDataba
    await writer.query('COMMIT')
    assert.equal(query('SELECT count(*) FROM private.evo_store_pod_quote_snapshots'),'1')
    assert.equal(query('SELECT count(*) FROM private.evo_store_pod_intent_consumptions'),'1')
-   assert.equal(query('SELECT payment_ready::text||':'||fulfillment_ready::text FROM private.evo_store_pod_quote_snapshots'),'false:false')
+   assert.equal(query("SELECT payment_ready::text||':'||fulfillment_ready::text FROM private.evo_store_pod_quote_snapshots"),'false:false')
   }finally{
    if(reader)await reader.end().catch(()=>{})
    if(writer)await writer.end().catch(()=>{})
