@@ -6,7 +6,7 @@ import { editorialSitemapEntries, publicHubs, type EditorialRow, type EditorialP
 export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const hubs = publicHubs.map(path => ({ url: new URL(path, 'https://evolevex.com').href }))
+  const hubs = publicHubs.map(path => ({ url: new URL(path, 'https://www.evolevex.com').href }))
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
   if (!url || !key) return hubs
