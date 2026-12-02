@@ -1,10 +1,10 @@
 import {authenticatePodLookupCustomer,type PodCustomerAuth}
- from './pod-customer-session-verifier'
-import {digestPodCustomerLookup} from './pod-signed-customer-lookup'
+ from './pod-customer-session-verifier.ts'
+import {digestPodCustomerLookup} from './pod-signed-customer-lookup.ts'
 import type {PodInputLookup} from './pod-authoritative-input-resolver'
 import {canonicalPodIssuanceMessage,signPodIssuanceTuple,
  type PodIssuanceTuple,type PodIssuanceAuthorization}
- from './pod-issuance-authorization'
+ from './pod-issuance-authorization.ts'
 
 const MAX_ISSUE_AGE_SECONDS=20
 const MAX_FUTURE_SKEW_SECONDS=5
