@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { FormEvent, useState } from 'react'
+import { FormEvent, useRef, useState } from 'react'
 
 import { createClient } from '@/lib/supabase/client'
 
@@ -44,6 +44,8 @@ function getResendErrorMessage(message: string) {
 }
 
 export default function RegisterPage() {
+  const submittingRef = useRef(false)
+  const resendingRef = useRef(false)
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -93,10 +95,11 @@ export default function RegisterPage() {
     setErrors(nextErrors)
     setFormError('')
 
-    if (Object.keys(nextErrors).length > 0 || isSubmitting) {
+    if (Object.keys(nextErrors).length > 0 || submittingRef.current) {
       return
     }
 
+    submittingRef.current = true
     setIsSubmitting(true)
 
     try {
@@ -118,15 +121,20 @@ export default function RegisterPage() {
         return
       }
 
+      setPassword('')
+      setConfirmPassword('')
       setConfirmationEmail(trimmedEmail)
     } catch {
       setFormError('We could not create your account right now. Please check your connection and try again.')
     } finally {
+      submittingRef.current = false
       setIsSubmitting(false)
     }
   }
 
   async function handleResend() {
+    if (resendingRef.current || !confirmationEmail) return
+    resendingRef.current = true
     setIsResending(true)
     setResendStatus('')
 
@@ -149,6 +157,7 @@ export default function RegisterPage() {
     } catch {
       setResendStatus('We could not resend the confirmation email right now. Please try again shortly.')
     } finally {
+      resendingRef.current = false
       setIsResending(false)
     }
   }
@@ -160,15 +169,15 @@ export default function RegisterPage() {
           aria-labelledby="confirmation-title"
           className="w-full max-w-md border border-white/10 bg-zinc-900/70 p-8 shadow-2xl shadow-black/30 sm:p-10"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-500">EvoLeveX</p>
+          <Link href="/" className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-400 hover:text-amber-300" aria-label="EvoLeveX home">EvoLeveX</Link>
           <div className="mt-8 border-l border-amber-400 pl-5">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-amber-300">One last step</p>
             <h1 id="confirmation-title" className="mt-3 text-3xl font-semibold tracking-tight text-white">
               Confirm your email
             </h1>
             <p className="mt-4 text-base leading-7 text-zinc-400">
-              We sent a confirmation link to <span className="font-medium text-zinc-200">{confirmationEmail}</span>.
-              Check your inbox and click the link to activate your EvoLeveX account.
+              If confirmation is required, check the inbox for <span className="font-medium text-zinc-200">{confirmationEmail}</span>.
+              Follow the confirmation link, or try signing in if your account is already active.
             </p>
           </div>
 
@@ -201,7 +210,7 @@ export default function RegisterPage() {
   return (
     <main className="flex flex-1 items-center justify-center bg-zinc-950 px-6 py-12 text-zinc-100 sm:py-16">
       <section aria-labelledby="register-title" className="w-full max-w-md border border-white/10 bg-zinc-900/70 p-8 shadow-2xl shadow-black/30 sm:p-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-500">EvoLeveX</p>
+        <Link href="/" className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-400 hover:text-amber-300" aria-label="EvoLeveX home">EvoLeveX</Link>
         <p className="mt-3 text-sm font-medium tracking-wide text-amber-300">Evolve. Elevate. Excel.</p>
         <h1 id="register-title" className="mt-8 text-3xl font-semibold tracking-tight text-white">Create your account</h1>
         <p className="mt-3 text-base leading-7 text-zinc-400">Join EvoLeveX and begin your next level.</p>
