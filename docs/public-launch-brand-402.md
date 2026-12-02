@@ -1,6 +1,6 @@
 # Public launch brand and mobile readiness — PR 402
 
-Retain existing dark surfaces, gold accent, ecosystem structure and commerce controls. Apply approved Montserrat heading and Inter body typography using existing next/font infrastructure; retain Geist Mono for technical labels. Align homepage copy and ten disciplines with approved brand direction; this does not migrate database taxonomy. Introduce a root not-found page, not a replacement for existing route-specific not-found boundaries. No new logo invented or supplied.
+Retain existing dark surfaces, gold accent, ecosystem structure and commerce controls. Apply approved Montserrat heading and Inter body typography using existing next/font infrastructure; retain Geist Mono for technical labels. Align homepage copy and eight disciplines with the current production taxonomy (corrected in PR 403); this does not migrate database taxonomy. Introduce a root not-found page, not a replacement for existing route-specific not-found boundaries. No new logo invented or supplied.
 
 Responsive refinements: mobile navigation at widths through 1280px, scrollable panel, minimum touch targets, Escape dismissal and focus restoration, auth navigation dismissal, narrow viewport hero scaling. Breakpoint selection is a proposed implementation decision pending visual testing.
 
