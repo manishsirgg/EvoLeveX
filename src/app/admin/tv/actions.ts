@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireAdmin } from '@/lib/admin-auth'
+import { isExplicitPublicationTime } from '@/lib/editorial-publication-time'
 import { createClient } from '@/lib/supabase/server'
 import { extractYoutubeId, TvActionState } from '@/lib/admin-tv-validation'
 
@@ -32,7 +33,7 @@ async function mutateVideo(id: string | null, data: FormData): Promise<TvActionS
   if (!/^-?\d+$/.test(sortRaw) || !Number.isSafeInteger(sortOrder)) return fail('Sort order must be a whole number.', data)
   if (!validUrl(text(data, 'thumbnail_url'))) return fail('Thumbnail URL must be an absolute HTTP or HTTPS URL.', data)
   let active = data.get('active') === 'on'; let publishedAt = optional(text(data, 'published_at'))
-  if (publishedAt && Number.isNaN(Date.parse(publishedAt))) return fail('Choose a valid publication date.', data)
+  if (publishedAt && !isExplicitPublicationTime(publishedAt)) return fail('Choose a valid publication date.', data)
   if (intent === 'public') { active = true; publishedAt = null }
   if (intent === 'hide') active = false
   if (intent === 'schedule') {
@@ -46,6 +47,7 @@ async function mutateVideo(id: string | null, data: FormData): Promise<TvActionS
   const payload = { youtube_video_id: youtubeId, title, slug, description: optional(text(data,'description')), thumbnail_url: optional(text(data,'thumbnail_url')), category_id: optional(categoryId), series_id: optional(seriesId), duration_seconds: duration, featured: data.get('featured') === 'on', active, sort_order: sortOrder, published_at: publishedAt, seo_title: optional(text(data,'seo_title')), seo_description: optional(text(data,'seo_description')), updated_at: new Date().toISOString() }
   const result = id ? await supabase.from('evo_tv_videos').update(payload).eq('id', id).select('id').single() : await supabase.from('evo_tv_videos').insert(payload).select('id').single()
   if (result.error || !result.data) return fail(result.error?.code === '23505' ? 'That slug or YouTube video ID is already in use.' : 'The video could not be saved. Please try again.', data)
+  revalidatePath('/tv'); revalidatePath('/tv/[slug]', 'page'); revalidatePath('/tv/series/[slug]', 'page')
   revalidatePath('/admin/tv'); revalidatePath(`/admin/tv/${result.data.id}/edit`)
   redirect(`/admin/tv/${result.data.id}/edit?success=${intent}`)
 }
@@ -62,6 +64,7 @@ async function mutateSeries(id: string | null, data: FormData): Promise<TvAction
   const payload = { title, slug, description: optional(text(data,'description')), thumbnail_url: optional(text(data,'thumbnail_url')), sort_order: sortOrder, is_active: data.get('is_active') === 'on', updated_at: new Date().toISOString() }
   const result = id ? await supabase.from('evo_tv_series').update(payload).eq('id', id).select('id').single() : await supabase.from('evo_tv_series').insert(payload).select('id').single()
   if (result.error || !result.data) return fail(result.error?.code === '23505' ? 'That series slug is already in use.' : 'The series could not be saved.', data)
+  revalidatePath('/tv'); revalidatePath('/tv/[slug]', 'page'); revalidatePath('/tv/series/[slug]', 'page')
   revalidatePath('/admin/tv/series'); redirect(`/admin/tv/series/${result.data.id}/edit?success=saved`)
 }
 export async function createSeriesAction(_state: TvActionState, data: FormData) { return mutateSeries(null, data) }
