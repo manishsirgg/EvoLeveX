@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { ecosystemLinks } from './site-links'
 import { CurrencySwitcher } from './currency-switcher'
@@ -16,10 +16,12 @@ type MobileNavigationProps = {
 
 export function MobileNavigation({ currency, isSignedIn, unreadNotificationCount }: MobileNavigationProps) {
   const [isOpen, setIsOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
 
   return (
-    <div className="site-mobile-nav">
+    <div className="site-mobile-nav" onKeyDown={event => { if (event.key === "Escape" && isOpen) { event.preventDefault(); setIsOpen(false); triggerRef.current?.focus() } }}>
       <button
+        ref={triggerRef}
         type="button"
         className="site-menu-trigger"
         aria-expanded={isOpen}
@@ -52,8 +54,8 @@ export function MobileNavigation({ currency, isSignedIn, unreadNotificationCount
               </>
             ) : (
               <>
-                <Link className="button button-secondary" href="/auth/login">Sign in</Link>
-                <Link className="button button-primary" href="/auth/register">Join EvoLeveX</Link>
+                <Link className="button button-secondary" href="/auth/login" onClick={() => setIsOpen(false)}>Sign in</Link>
+                <Link className="button button-primary" href="/auth/register" onClick={() => setIsOpen(false)}>Join EvoLeveX</Link>
               </>
             )}
           </div>

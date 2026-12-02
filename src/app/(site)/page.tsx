@@ -9,8 +9,8 @@ const areas = [
 ]
 
 const disciplines = [
-  'Psychology', 'Dating & Relationships', 'Discipline & Focus', 'Body & Performance',
-  'Style & Grooming', 'Social Dynamics', 'Wealth & Finance', 'Life Strategy',
+  'Psychology & Mindset', 'Dating & Relationships', 'Discipline & Focus', 'Body & Performance',
+  'Style & Grooming', 'Nutrition & Energy', 'Social Dynamics', 'Wealth & Finance', 'Life Strategy', 'World Stories',
 ]
 
 export default function HomePage() {
@@ -18,13 +18,13 @@ export default function HomePage() {
     <main>
       <section className="home-hero" aria-labelledby="home-title">
         <div className="hero-rule" aria-hidden="true"><span>01</span><i /></div>
-        <p className="section-kicker">The men&apos;s performance academy</p>
+        <p className="section-kicker">Men&apos;s performance &amp; life strategy</p>
         <h1 id="home-title">EvoLeveX</h1>
         <p className="hero-tagline">Evolve. Elevate. Excel.</p>
         <p className="hero-copy">Intelligence, tools and community for men committed to deliberate growth—and a life built at a higher standard.</p>
         <div className="hero-actions">
           <Link href="/daily" className="button button-primary">Explore Evo Daily <span aria-hidden="true">↗</span></Link>
-          <Link href="/auth/register" className="button button-secondary">Join EvoLeveX</Link>
+          <Link href="/auth/register" className="button button-secondary">Join EvoLeveX free</Link>
         </div>
         <p className="hero-manifesto">Think clearly <span>·</span> Act deliberately <span>·</span> Become more</p>
       </section>
@@ -61,7 +61,7 @@ export default function HomePage() {
       <section className="home-cta" aria-labelledby="cta-heading">
         <p className="section-kicker">Your next level is built</p>
         <h2 id="cta-heading">Evolution is not an event.<br />It is a practice.</h2>
-        <Link href="/auth/register" className="button button-dark">Join EvoLeveX <span aria-hidden="true">↗</span></Link>
+        <Link href="/auth/register" className="button button-dark">Join EvoLeveX free <span aria-hidden="true">↗</span></Link>
       </section>
     </main>
   )

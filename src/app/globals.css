@@ -27,7 +27,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -38,7 +38,7 @@ body {
   overflow-x: hidden;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
 }
 a { color: inherit; text-decoration: none; }
 button, a { -webkit-tap-highlight-color: transparent; }
@@ -885,3 +885,27 @@ a.button-primary:focus-visible, button.button-primary:focus-visible, a.button-li
 .store-cart-empty .button { margin-top: 1.5rem; }
 @media (max-width: 900px) { .store-cart-layout { grid-template-columns: 1fr; }.store-cart-summary { position: static; }.store-cart-line { grid-template-columns: 7rem 1fr 10rem; }.store-cart-line-total { grid-column: 2 / 4; text-align: left; } }
 @media (max-width: 600px) { .store-add-controls { grid-template-columns: 1fr 5rem; }.store-add-controls .button { grid-column: 1 / -1; min-height: 3.2rem; }.store-cart-line { grid-template-columns: 6rem 1fr; align-items: start; }.store-cart-quantity, .store-cart-line-total { grid-column: 1 / -1; }.store-cart-line-total { text-align: left; }.store-cart-quantity > div button { min-height: 3rem; }.store-cart-quantity > div { grid-template-columns: 3rem 4rem 3rem; } }
+
+/* Public launch typography and responsive navigation refinements. */
+h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font-inter), Arial, sans-serif; }
+.site-mobile-panel { max-height: calc(100dvh - 5.5rem); overflow-y: auto; overscroll-behavior: contain; }
+.site-mobile-nav { min-width: 0; }
+.site-menu-trigger { min-width: 44px; min-height: 44px; }
+.site-header-inner > *, .site-footer-inner > * { min-width: 0; }
+@media (min-width: 1051px) and (max-width: 1280px) {
+  .site-header-inner { grid-template-columns: 1fr auto; }
+  .site-desktop-nav, .site-account-actions { display: none; }
+  .site-mobile-nav { display: block; }
+  .site-mobile-panel { position: absolute; top: calc(100% + 1px); right: 0; left: 0; padding: 1rem 1.5rem 1.5rem; border-bottom: 1px solid var(--border); background: #0c0d0d; box-shadow: 0 1.5rem 3rem rgba(0,0,0,.4); }
+  .site-mobile-links { display: grid; }
+  .site-mobile-links a { padding: 1rem 0; border-bottom: 1px solid var(--border); font-size: 1.05rem; font-weight: 700; }
+  .site-mobile-account { display: flex; margin-top: 1.25rem; gap: .75rem; }
+  .site-mobile-account .button { flex: 1; }
+  .site-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .home-hero h1 { font-size: clamp(2.75rem, 12vw, 4.25rem); overflow-wrap: anywhere; }
+  .site-mobile-account { flex-wrap: wrap; }
+  .site-mobile-account .button { flex-basis: 100%; }
+  .site-mobile-panel { max-height: calc(100dvh - 4.5rem); }
+}
