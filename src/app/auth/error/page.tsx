@@ -25,12 +25,17 @@ export default function AuthenticationErrorPage() {
             invalid. Please return to the application and try again.
           </p>
         </div>
+        <div className="mt-8 flex flex-col gap-3">
+          <Link href="/auth/login" className="button-primary inline-flex justify-center px-5 py-3 text-sm">Sign in</Link>
+          <Link href="/auth/forgot-password" className="button-secondary inline-flex justify-center px-5 py-3 text-sm">Request a new password reset link</Link>
+          <Link href="/auth/register" className="text-center text-sm text-amber-300 underline underline-offset-4">Create an account</Link>
         <Link
           href="/"
-          className="mt-8 inline-flex items-center justify-center border border-zinc-700 bg-white px-5 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="inline-flex items-center justify-center border border-zinc-700 bg-white px-5 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           Return to EvoLeveX
         </Link>
+        </div>
       </section>
     </main>
   );
