@@ -47,7 +47,7 @@ export async function createDiscussion(_: CreateDiscussionState, formData: FormD
   const baseSlug = normalizeDiscussionSlug(fields.title) || 'discussion'
   let insertError: { code?: string } | null = null
   for (let attempt = 0; attempt < 4; attempt += 1) {
-    const slug = attempt === 0 ? baseSlug : `${baseSlug}-${crypto.randomUUID().replaceAll('-', '').slice(0, 10)}`
+    const slug = attempt === 0 ? baseSlug : `${baseSlug.slice(0, 109).replace(/-+$/g, '')}-${crypto.randomUUID().replaceAll('-', '').slice(0, 10)}`
     const result = await supabase.from('evo_circle_discussions').insert({
       topic_id: topicResult.data.id,
       author_id: authData.user.id,
@@ -63,7 +63,8 @@ export async function createDiscussion(_: CreateDiscussionState, formData: FormD
     if (!result.error) {
       revalidatePath('/circle')
       revalidatePath(`/circle/topic/${topicResult.data.slug}`)
-      redirect(`/circle/topic/${encodeURIComponent(topicResult.data.slug)}?created=1`)
+      revalidatePath(`/circle/discussion/${slug}`)
+      redirect(`/circle/discussion/${encodeURIComponent(slug)}?created=1`)
     }
     if (result.error.code !== '23505') break
   }
