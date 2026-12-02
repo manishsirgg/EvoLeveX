@@ -14,7 +14,7 @@ test('catalog and detail routes are request-time public server pages with canoni
   assert.match(catalog, /export default async function StorePage/)
   assert.match(detail, /export default async function StoreProductPage/)
   assert.match(catalog, /searchParams: Promise/)
-  assert.match(catalog, /https:\/\/evolevex\.com\/store/)
+  assert.match(catalog, /https:\/\/www\.evolevex\.com\/store/)
   assert.match(detail, /generateMetadata/)
   assert.match(detail, /storeProductUrl\(product\.slug\)/)
   assert.match(detail, /if \(!product\) notFound\(\)/)
