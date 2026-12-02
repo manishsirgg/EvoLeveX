@@ -22,7 +22,7 @@ function canonicalUrl(slug: string) {
 
 export async function generateMetadata({ params }: TvVideoPageProps): Promise<Metadata> {
   const video = await getPublicTvVideo((await params).slug)
-  if (!video) return {}
+  if (!video) return { robots: { index: false, follow: false } }
 
   const title = video.seoTitle?.trim() || video.title
   const description = video.seoDescription?.trim() || video.description?.trim() || genericDescription
