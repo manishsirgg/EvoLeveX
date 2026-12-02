@@ -45,7 +45,7 @@ begin
  then
    raise exception 'STORE_POD_ISSUANCE_PROOF_DENIED' using errcode='42501';
  end if;
- v_now := pg_catalog.floor(pg_catalog.extract(epoch from statement_timestamp()))::bigint;
+ v_now := pg_catalog.floor(extract(epoch from statement_timestamp()))::bigint;
  if p_issued_at < v_now - 20 or p_issued_at > v_now + 5 then
    raise exception 'STORE_POD_ISSUANCE_PROOF_DENIED' using errcode='42501';
  end if;
