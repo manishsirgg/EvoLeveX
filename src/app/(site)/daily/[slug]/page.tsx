@@ -10,7 +10,7 @@ type ArticlePageProps = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
   const article = await getDailyArticle((await params).slug)
-  if (!article) return {}
+  if (!article) return { robots: { index: false, follow: false } }
 
   const description = article.seo_description?.trim() || article.excerpt?.trim() || undefined
   const image = article.featured_image_url?.trim()
