@@ -56,7 +56,7 @@ export default function ForgotPasswordPage() {
     return (
       <main className="flex flex-1 items-center justify-center bg-zinc-950 px-6 py-16 text-zinc-100">
         <section aria-labelledby="forgot-password-success-title" className="w-full max-w-md border border-white/10 bg-zinc-900/70 p-8 shadow-2xl shadow-black/30 sm:p-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-500">EvoLeveX</p>
+          <Link href="/" className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-400 hover:text-amber-300" aria-label="EvoLeveX home">EvoLeveX</Link>
           <div className="mt-8 border-l border-amber-400 pl-5">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-amber-300">Check your email</p>
             <h1 id="forgot-password-success-title" className="mt-3 text-3xl font-semibold tracking-tight text-white">Reset instructions requested</h1>
@@ -75,7 +75,7 @@ export default function ForgotPasswordPage() {
   return (
     <main className="flex flex-1 items-center justify-center bg-zinc-950 px-6 py-12 text-zinc-100 sm:py-16">
       <section aria-labelledby="forgot-password-title" className="w-full max-w-md border border-white/10 bg-zinc-900/70 p-8 shadow-2xl shadow-black/30 sm:p-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-500">EvoLeveX</p>
+        <Link href="/" className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-400 hover:text-amber-300" aria-label="EvoLeveX home">EvoLeveX</Link>
         <p className="mt-3 text-sm font-medium tracking-wide text-amber-300">Account recovery</p>
         <h1 id="forgot-password-title" className="mt-8 text-3xl font-semibold tracking-tight text-white">Reset your password</h1>
         <p className="mt-3 text-base leading-7 text-zinc-400">Enter your email address and we&apos;ll send reset instructions if an account exists.</p>

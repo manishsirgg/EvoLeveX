@@ -17,6 +17,7 @@ export function ResetPasswordForm() {
   const [formError, setFormError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isComplete, setIsComplete] = useState(false)
+  const [signOutWarning, setSignOutWarning] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -41,9 +42,14 @@ export function ResetPasswordForm() {
         return
       }
 
-      await supabase.auth.signOut()
       setPassword('')
       setConfirmPassword('')
+      try {
+        const { error: signOutError } = await supabase.auth.signOut()
+        setSignOutWarning(Boolean(signOutError))
+      } catch {
+        setSignOutWarning(true)
+      }
       setIsComplete(true)
     } catch {
       setFormError('We could not update your password right now. Please check your connection and try again.')
@@ -61,9 +67,9 @@ export function ResetPasswordForm() {
           <div className="mt-8 border-l border-amber-400 pl-5">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-amber-300">Password updated</p>
             <h1 id="password-updated-title" className="mt-3 text-3xl font-semibold tracking-tight text-white">Your password has been changed successfully.</h1>
-            <p role="status" aria-live="polite" className="mt-4 text-base leading-7 text-zinc-400">Your EvoLeveX account is ready. Sign in securely with your new password.</p>
+            <p role="status" aria-live="polite" className="mt-4 text-base leading-7 text-zinc-400">{signOutWarning ? 'Your password was changed, but we could not confirm sign-out. Open your account security settings and sign out before using a shared device.' : 'Your EvoLeveX account is ready. Sign in securely with your new password.'}</p>
           </div>
-          <Link href="/auth/login" className="button-light mt-8 inline-flex w-full items-center justify-center px-5 py-3 text-sm">Sign in with your new password</Link>
+          <Link href={signOutWarning ? "/account/security" : "/auth/login"} className="button-light mt-8 inline-flex w-full items-center justify-center px-5 py-3 text-sm">{signOutWarning ? "Open account security" : "Sign in with your new password"}</Link>
         </section>
       </main>
     )
