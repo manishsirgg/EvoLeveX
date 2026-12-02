@@ -242,5 +242,5 @@ export function validCanonicalUrl(value: string | null) {
 }
 
 export function articleCanonicalUrl(slug: string, canonicalUrl: string | null) {
-  return validCanonicalUrl(canonicalUrl) ?? `https://evolevex.com/daily/${encodeURIComponent(slug)}`
+  return validCanonicalUrl(canonicalUrl) ?? `https://www.evolevex.com/daily/${encodeURIComponent(slug)}`
 }
