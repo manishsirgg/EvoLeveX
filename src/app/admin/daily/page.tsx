@@ -52,6 +52,7 @@ export default async function AdminDailyPage({ searchParams }: { searchParams: P
                 <p className="text-sm text-zinc-300"><span className="mr-2 text-xs text-zinc-600 md:hidden">Author</span>{article.authorName ?? 'Unknown author'}</p>
                 <div className="text-xs leading-5 text-zinc-400"><p>{article.published_at ? `Publish: ${formatDate(article.published_at)}` : 'Publish: Not set'}</p><p>Updated: {formatDate(article.updated_at)}</p></div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  {article.displayStatus === 'published' && article.published_at ? <Link href={`/daily/${encodeURIComponent(article.slug)}`} className="text-sm font-bold text-emerald-300 hover:text-white">View public</Link> : null}
                   <Link href={`/admin/daily/${article.id}/preview`} className="text-sm font-bold text-zinc-200 hover:text-white">Preview</Link>
                   <Link href={`/admin/daily/${article.id}/edit`} className="text-sm font-bold text-amber-300 hover:text-amber-200">Edit</Link>
                 </div>
