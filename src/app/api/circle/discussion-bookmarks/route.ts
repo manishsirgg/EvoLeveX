@@ -1,19 +1,20 @@
 import { revalidatePath } from 'next/cache'
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { isSameOrigin } from '@/lib/view-tracking'
 
 import { circleUuidPattern } from '@/lib/circle-validation'
 import { createClient } from '@/lib/supabase/server'
 
 type BookmarkRequest = { discussionId?: unknown }
 
-async function getRequestContext(request: Request) {
+async function getRequestContext(request: NextRequest) {
   let body: BookmarkRequest
   try {
     body = await request.json() as BookmarkRequest
   } catch {
     return { error: NextResponse.json({ error: 'Invalid request.' }, { status: 400 }) }
   }
-  if (typeof body.discussionId !== 'string' || !circleUuidPattern.test(body.discussionId)) {
+  if (!body || typeof body !== 'object' || Array.isArray(body) || typeof body.discussionId !== 'string' || !circleUuidPattern.test(body.discussionId)) {
     return { error: NextResponse.json({ error: 'A valid discussion is required.' }, { status: 400 }) }
   }
 
@@ -30,7 +31,8 @@ function revalidateBookmarkPages(slug?: string) {
   if (slug) revalidatePath(`/circle/discussion/${slug}`)
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 })
   const context = await getRequestContext(request)
   if ('error' in context) return context.error
 
@@ -56,7 +58,8 @@ export async function POST(request: Request) {
   return NextResponse.json({ saved: true })
 }
 
-export async function DELETE(request: Request) {
+export async function DELETE(request: NextRequest) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 })
   const context = await getRequestContext(request)
   if ('error' in context) return context.error
 
