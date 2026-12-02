@@ -1,9 +1,10 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { isSameOrigin } from '@/lib/view-tracking'
 
 import { circleUuidPattern } from '@/lib/circle-validation'
 import { createClient } from '@/lib/supabase/server'
 
-async function context(request: Request) {
+async function context(request: NextRequest) {
   let value: unknown
   try { value = await request.json() } catch { return { response: NextResponse.json({ error: 'Invalid request.' }, { status: 400 }) } }
   const discussionId = typeof value === 'object' && value && 'discussionId' in value ? (value as { discussionId?: unknown }).discussionId : null
@@ -20,7 +21,8 @@ async function count(value: Exclude<Awaited<ReturnType<typeof context>>, { respo
   return result.error || !Number.isSafeInteger(likeCount) || likeCount < 0 ? null : likeCount
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 })
   const value = await context(request)
   if ('response' in value) return value.response
   const available = await value.supabase.from('evo_circle_discussions').select('id').eq('id', value.discussionId).eq('status', 'published').maybeSingle()
@@ -31,7 +33,8 @@ export async function POST(request: Request) {
   return likeCount === null ? NextResponse.json({ error: 'Could not load like count.' }, { status: 500 }) : NextResponse.json({ liked: true, likeCount })
 }
 
-export async function DELETE(request: Request) {
+export async function DELETE(request: NextRequest) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 })
   const value = await context(request)
   if ('response' in value) return value.response
   const result = await value.supabase.from('evo_circle_discussion_likes').delete().eq('user_id', value.user.id).eq('discussion_id', value.discussionId)

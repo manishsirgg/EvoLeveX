@@ -40,6 +40,8 @@ export async function createReply(_: CreateReplyState, formData: FormData): Prom
     })
     return { error: result.error.code === '42501' ? 'This discussion no longer accepts replies.' : 'We could not publish your reply. Please try again.' }
   }
+  revalidatePath('/circle')
+  revalidatePath('/circle/topic/[slug]', 'page')
   revalidatePath(`/circle/discussion/${discussion.data.slug}`)
   return { success: 'Reply published.' }
 }

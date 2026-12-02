@@ -12,12 +12,12 @@ import { CircleReportControl } from '@/components/circle/report-control'
 import { getCircleDiscussionConversation, getPublicCircleDiscussion } from '@/lib/circle'
 import { createClient } from '@/lib/supabase/server'
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ created?: string | string[] }> }
 const canonical = (slug: string) => `https://evolevex.com/circle/discussion/${encodeURIComponent(slug)}`
 const description = (body: string) => {
   const plain = body.replace(/\s+/g, ' ').trim()
   if (!plain) return 'Join this public Evo Circle discussion with the EvoLeveX community.'
-  return plain.slice(0, 157).replace(/\s+\S*$/, '') + (plain.length > 157 ? '…' : '')
+  return plain.length <= 157 ? plain : (plain.slice(0, 157).replace(/\s+\S*$/, '') || plain.slice(0, 157)) + '…'
 }
 const formatDate = (value: string) => new Intl.DateTimeFormat('en', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(value))
 
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${discussion.title} | Evo Circle`, description: summary, alternates: { canonical: url }, openGraph: { title: discussion.title, description: summary, type: 'article', url }, twitter: { card: 'summary', title: discussion.title, description: summary } }
 }
 
-export default async function CircleDiscussionPage({ params }: Props) {
+export default async function CircleDiscussionPage({ params, searchParams }: Props) {
   const discussion = await getPublicCircleDiscussion((await params).slug)
   if (!discussion) notFound()
   const supabase = await createClient()
@@ -47,6 +47,7 @@ export default async function CircleDiscussionPage({ params }: Props) {
   const topicHref = discussion.topic ? `/circle/topic/${encodeURIComponent(discussion.topic.slug)}` : '/circle'
   return <main className="circle-page circle-detail-page">
     <Link href={topicHref} className="circle-back-link">← Back to {discussion.topic?.name ?? 'Evo Circle'}</Link>
+    {(await searchParams).created === '1' && <p role="status" className="circle-success">Discussion published successfully.</p>}
     <article className="circle-detail">
       <header className="circle-detail-header">
         <div className="circle-detail-labels">{discussion.topic ? <Link href={topicHref}>{discussion.topic.name}</Link> : <span>Evo Circle</span>}{discussion.pinned ? <span>Pinned</span> : null}{discussion.locked ? <span>Replies locked</span> : null}</div>

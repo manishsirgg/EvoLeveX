@@ -1,9 +1,11 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { isSameOrigin } from '@/lib/view-tracking'
 
 import { validateCircleReport } from '@/lib/circle-reporting'
 import { createClient } from '@/lib/supabase/server'
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 })
   let body: unknown
   try { body = await request.json() } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }) }
   const parsed = validateCircleReport(body)
