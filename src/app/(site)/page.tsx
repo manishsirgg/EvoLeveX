@@ -1,4 +1,12 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  openGraph: { title: 'EvoLeveX — Evolve. Elevate. Excel.', description: 'Men’s performance and life strategy: intelligence, tools and community for deliberate growth.', url: '/', type: 'website', siteName: 'EvoLeveX' },
+  twitter: { card: 'summary', title: 'EvoLeveX — Evolve. Elevate. Excel.', description: 'Men’s performance and life strategy.' },
+}
+
 
 const areas = [
   { href: '/daily', number: '01', title: 'Evo Daily', copy: 'Daily intelligence, strategy and practical insights for purposeful progress.' },
@@ -10,7 +18,7 @@ const areas = [
 
 const disciplines = [
   'Psychology & Mindset', 'Dating & Relationships', 'Discipline & Focus', 'Body & Performance',
-  'Style & Grooming', 'Nutrition & Energy', 'Social Dynamics', 'Wealth & Finance', 'Life Strategy', 'World Stories',
+  'Style & Grooming', 'Social Dynamics', 'Wealth & Finance', 'Life Strategy',
 ]
 
 export default function HomePage() {
