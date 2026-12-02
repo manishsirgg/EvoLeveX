@@ -6,17 +6,17 @@ import { editorialSitemapEntries, publicHubs } from '../src/lib/editorial-sitema
 test('editorial entries use canonical safe URLs and reject foreign or alternate canonicals', () => {
   assert.deepEqual(editorialSitemapEntries('/daily', [
     { slug: 'first-article' },
-    { slug: 'second', canonical_url: 'https://evolevex.com/daily/second' },
+    { slug: 'second', canonical_url: 'https://www.evolevex.com/daily/second' },
     { slug: 'third', canonical_url: 'https://example.com/third' },
-    { slug: 'fourth', canonical_url: 'https://evolevex.com/daily/other' },
+    { slug: 'fourth', canonical_url: 'https://www.evolevex.com/daily/other' },
     { slug: '../admin' },
     { slug: 'fallback', canonical_url: 'invalid' },
   ]), [
-    { url: 'https://evolevex.com/daily/first-article' },
-    { url: 'https://evolevex.com/daily/second' },
-    { url: 'https://evolevex.com/daily/fallback' },
+    { url: 'https://www.evolevex.com/daily/first-article' },
+    { url: 'https://www.evolevex.com/daily/second' },
+    { url: 'https://www.evolevex.com/daily/fallback' },
   ])
-  assert.deepEqual(editorialSitemapEntries('/tv/series', [{slug:'series-one'}]), [{url:'https://evolevex.com/tv/series/series-one'}])
+  assert.deepEqual(editorialSitemapEntries('/tv/series', [{slug:'series-one'}]), [{url:'https://www.evolevex.com/tv/series/series-one'}])
   assert.equal(publicHubs.length, 6)
 })
 test('sitemap reads anonymously and applies existing editorial visibility predicates', () => {
