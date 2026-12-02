@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: TopicPageProps): Promise<Meta
   if (!topic) return {}
   const title = `${topic.name} | Evo Circle`
   const description = topic.description?.trim() || `Join Evo Circle discussions about ${topic.name.toLowerCase()} with the EvoLeveX community.`
-  const canonical = `https://evolevex.com/circle/topic/${encodeURIComponent(topic.slug)}`
+  const canonical = `https://www.evolevex.com/circle/topic/${encodeURIComponent(topic.slug)}`
   return {
     title,
     description,
