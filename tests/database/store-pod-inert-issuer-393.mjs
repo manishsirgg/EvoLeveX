@@ -48,7 +48,7 @@ export function registerStorePodInertSignedIssuance393(serialTest,{psql,query,re
   assert.equal(query("SELECT has_function_privilege('evo_store_pod_lookup_issuer','private.issue_evo_store_pod_address_authorized(text,uuid,uuid,text,bytea,text,bigint,bytea)','EXECUTE')"),'f')
   let issuer,reader
   try{
-   issuer=session('evo_store_pod_lookup_issuer','disposable-signed-issuer-392')
+   issuer=session('evo_store_pod_lookup_issuer','disposable-issuer-393')
    reader=session('evo_store_pod_quote_reader','disposable-reader-393')
    await issuer.connect()
    await reader.connect()
@@ -61,7 +61,7 @@ export function registerStorePodInertSignedIssuance393(serialTest,{psql,query,re
    const valid=ticket()
    await denial(issuer,'INSERT INTO private.evo_store_pod_address_lookup_capabilities DEFAULT VALUES',[])
    await denial(issuer,'SELECT * FROM public.addresses LIMIT 1',[])
-   await denial(issuer,'SELECT * FROM private.evo_store_pod_issuer_test_keys LIMIT 1',[])
+   await denial(issuer,'SELECT * FROM private.evo_store_pod_issuer_signing_keys LIMIT 1',[])
    await denial(reader,issue,valid.params)
    await denial(issuer,issue,valid.params)
    // Opt-in happens only inside this disposable DB. Never migrate keys/grants.
@@ -80,7 +80,7 @@ export function registerStorePodInertSignedIssuance393(serialTest,{psql,query,re
    await denial(issuer,issue,valid.params,'23505')
    const wrongOwned=ticket({customerId:other})
    await denial(issuer,issue,wrongOwned.params)
-   assert.equal(query('SELECT count(*) FROM private.evo_store_pod_issuer_test_nonces'),'1')
+   assert.equal(query('SELECT count(*) FROM private.evo_store_pod_issuer_authorization_nonces'),'1')
    assert.equal((await reader.query(redeem,[valid.token,other,address,digest])).rows.length,0)
    const found=await reader.query(redeem,[valid.token,customer,address,digest])
    assert.equal(found.rows.length,1)
