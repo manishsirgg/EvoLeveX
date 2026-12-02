@@ -1,6 +1,7 @@
 import 'server-only'
 import {type KeyObject} from 'node:crypto'
 import type {PodInputLookup} from './pod-authoritative-input-resolver'
+import type {PodIndependentIssuanceSigner} from './pod-issuance-authorization'
 import {
  authenticatePodLookupCustomer,type PodCustomerAuth,
 } from './pod-customer-session-verifier'
@@ -21,6 +22,7 @@ export async function authenticateAndIssuePodAddressCapability(
  auth:PodCustomerAuth,
  issuerPrivateKey:KeyObject,
  issuerSession:PodCapabilityIssuerSession,
+ independentSigner:PodIndependentIssuanceSigner,
  nowMs=Date.now(),
 ):Promise<IssuedPodAddressCapability>{
  // Real user ID comes from remotely verified auth.getUser(accessToken), not
@@ -29,5 +31,5 @@ export async function authenticateAndIssuePodAddressCapability(
  return issueSignedPodAddressCapability(input,{
   authenticatedCustomerId:verified.customerId,
   issuerId:trustedIssuerId,
- },issuerPrivateKey,issuerSession,nowMs)
+ },issuerPrivateKey,issuerSession,independentSigner,nowMs)
 }
