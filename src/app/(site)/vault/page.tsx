@@ -9,7 +9,7 @@ import { getPublicVaultCatalog, type PublicVaultCatalogProduct } from '@/lib/vau
 export const metadata: Metadata = {
   title: 'Evo Vault — Books, Guides & Courses',
   description: 'Explore EvoLeveX books, practical guides and courses built for men committed to deliberate growth and real-world application.',
-  alternates: { canonical: 'https://evolevex.com/vault' },
+  alternates: { canonical: 'https://www.evolevex.com/vault' },
 }
 
 type CatalogProduct = PublicVaultCatalogProduct & { formattedPrice: string }
