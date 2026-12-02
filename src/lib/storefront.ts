@@ -252,5 +252,5 @@ export const getPublicStoreProduct = cache(async (slug: string, currency: Suppor
 })
 
 export function storeProductUrl(slug: string) {
-  return `https://evolevex.com/store/${encodeURIComponent(slug)}`
+  return `https://www.evolevex.com/store/${encodeURIComponent(slug)}`
 }
