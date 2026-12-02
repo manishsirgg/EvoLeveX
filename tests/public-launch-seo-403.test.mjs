@@ -10,11 +10,11 @@ test('public sitemap excludes private and draft surfaces', () => {
 })
 test('robots references canonical sitemap and excludes sensitive surfaces', () => {
   const robots = read('robots.ts')
-  assert.ok(robots.includes('https://evolevex.com/sitemap.xml'))
+  assert.ok(robots.includes('https://www.evolevex.com/sitemap.xml'))
   for (const route of ['/admin', '/account', '/auth', '/api', '/dev']) assert.ok(robots.includes("'" + route + "'"))
 })
 test('metadata resolves relative canonical URLs against production origin', () => {
-  assert.ok(read('layout.tsx').includes("metadataBase: new URL('https://evolevex.com')"))
+  assert.ok(read('layout.tsx').includes("metadataBase: new URL('https://www.evolevex.com')"))
   assert.ok(read('(site)/page.tsx').includes("canonical: '/'"))
   assert.ok(read('(site)/daily/page.tsx').includes("canonical: '/daily'"))
 })
