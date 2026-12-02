@@ -9,11 +9,13 @@ import { getDailyLandingData } from '@/lib/daily'
 
 export const metadata: Metadata = {
   title: 'Evo Daily',
+  alternates: { canonical: '/daily' },
   description: 'Daily intelligence, strategy and practical insights for men committed to progress.',
   openGraph: {
     title: 'Evo Daily | EvoLeveX',
     description: 'Daily intelligence, strategy and practical insights for men committed to progress.',
     type: 'website',
+    url: '/daily',
   },
 }
 

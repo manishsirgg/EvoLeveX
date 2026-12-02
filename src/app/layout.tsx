@@ -19,6 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://evolevex.com'),
   title: {
     default: "EvoLeveX — Evolve. Elevate. Excel.",
     template: "%s | EvoLeveX",
