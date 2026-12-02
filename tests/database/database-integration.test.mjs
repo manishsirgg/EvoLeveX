@@ -25,6 +25,7 @@ import { registerStoreRealDispatchClaim336 } from './store-real-dispatch-claim-3
 import { registerPodAddressCapability387 } from './store-pod-address-capability-387.mjs'
 import { registerPodIssuerReaderHandoff391 } from './store-pod-issuer-reader-handoff-391.mjs'
 import { registerStorePodSignedIssuance392 } from './store-pod-issuer-signed-authorization-392.mjs'
+import { registerStorePodInertSignedIssuance393 } from './store-pod-inert-issuer-393.mjs'
 import { registerPodRestrictedLogin385 } from './store-pod-restricted-login-385.mjs'
 import { registerPodAtomicDatabase383 } from './store-pod-atomic-database-383.mjs'
 import { registerStoreAtomicDispatchClaim333 } from './store-atomic-dispatch-claim-333.mjs'
@@ -483,3 +484,6 @@ registerPodIssuerReaderHandoff391(serialTest,{psql,query,resetDatabase:()=>reset
 
 // Test-only signed issuance authority with actual restricted PostgreSQL logins.
 registerStorePodSignedIssuance392(serialTest,{psql,query,resetDatabase:()=>resetDisposable(false)})
+
+// Inert ungranted signed-issuance migration; keys and role grants are disposable only.
+registerStorePodInertSignedIssuance393(serialTest,{psql,query,resetDatabase:()=>resetDisposable(false)})
