@@ -36,6 +36,7 @@ async function denial(client,sql,params,code='42501'){
 export function registerStorePodInertSignedIssuance393(serialTest,{psql,query,resetDatabase}){
  serialTest('PR 393: inert production issuance foundation rejects unauthorized and signed forgery',async()=>{
   await resetDatabase()
+  await psql([],'CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;')
   await psql([],await readFile(schema,'utf8'))
   await psql([],await readFile(foundation,'utf8'))
   await psql(['-1','-f',new URL('./supabase/tests/fixtures_store_checkout.sql',import.meta.url).pathname])
