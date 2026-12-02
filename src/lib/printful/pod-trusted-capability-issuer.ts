@@ -5,6 +5,8 @@ import {
  type PodCustomerLookupClaims,type SignedPodCustomerLookup,
 } from './pod-signed-customer-lookup'
 import type {PodInputLookup} from './pod-authoritative-input-resolver'
+import {canonicalPodIssuanceMessage,validPodIssuanceAuthorization,
+ type PodIndependentIssuanceSigner} from './pod-issuance-authorization'
 
 const ROLE='evo_store_pod_lookup_issuer'
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -46,6 +48,7 @@ export async function issueSignedPodAddressCapability(
  verified:VerifiedPodCustomerContext,
  privateKey:KeyObject,
  issuerSession:PodCapabilityIssuerSession,
+ independentSigner:PodIndependentIssuanceSigner,
  nowMs=Date.now(),
 ):Promise<IssuedPodAddressCapability>{
  if(!verified||typeof verified.authenticatedCustomerId!=='string'
@@ -54,7 +57,8 @@ export async function issueSignedPodAddressCapability(
   ||!input||typeof input.customerId!=='string'
   ||verified.authenticatedCustomerId.toLowerCase()!==input.customerId.toLowerCase()
   ||!Number.isSafeInteger(nowMs)
-  ||privateKey.asymmetricKeyType!=='ed25519')
+  ||privateKey.asymmetricKeyType!=='ed25519'
+  ||typeof independentSigner!=='function')
   throw new Error('STORE_POD_CAPABILITY_AUTHORIZATION_DENIED')
 
  // Validate canonical cart before generating and using any secret.
@@ -68,7 +72,7 @@ export async function issueSignedPodAddressCapability(
 
  // Fresh independent CSPRNG values. Only digest of bearer token is stored.
  const token=randomBytes(32).toString('hex')
- const nonce=randomBytes(24).toString('hex')
+ const nonce=randomBytes(16).toString('hex')
  const claims:PodCustomerLookupClaims={
   v:1,iss:'evo-store-authenticated-lookup-issuer',
   aud:'evo-store-pod-address-lookup-reader-staging-v1',
@@ -80,19 +84,28 @@ export async function issueSignedPodAddressCapability(
  const proof=signPodCustomerLookup(claims,input,privateKey,nowMs)
  const tokenDigest=createHash('sha256').update(token,'ascii').digest()
 
- // No direct address projection or other customer fields are returned.
- // Requires independent, unprovisioned issuer role privileges; denied on
- // current Supabase installation. Timestamp/TTL are database-authoritative.
+ // The isolated signer, not the restricted database issuer, holds the HMAC
+ // secret. It must revalidate the live Supabase user and exact tuple before
+ // authorizing; type-level injection alone is NOT such verification.
+ const issuance={
+  customerId:verified.authenticatedCustomerId.toLowerCase(),
+  addressId:input.addressId.toLowerCase(),
+  lookupDigest,tokenDigest:tokenDigest.toString('hex'),
+  nonce,issuedAt:Math.floor(nowMs/1000),
+ }
+ let authorization
+ try{authorization=await independentSigner(issuance)}
+ catch{throw new Error('STORE_POD_ISSUANCE_SIGNER_UNAVAILABLE')}
+ if(!validPodIssuanceAuthorization(authorization))
+  throw new Error('STORE_POD_ISSUANCE_SIGNER_INVALID')
+ canonicalPodIssuanceMessage({...issuance,keyId:authorization.keyId})
  const inserted=await issuerSession.query(
-  'INSERT INTO private.evo_store_pod_address_lookup_capabilities '+
-  '(customer_id,address_id,lookup_digest,token_digest,expires_at) '+
-  'SELECT a.user_id,a.id,$3::text,$4::bytea,'+
-  "statement_timestamp()+interval '45 seconds' "+
-  'FROM public.addresses a '+
-  'WHERE a.id=$2::uuid AND a.user_id=$1::uuid '+
-  'RETURNING id',
-  [verified.authenticatedCustomerId,input.addressId,
-   lookupDigest,tokenDigest],
+  'SELECT private.issue_evo_store_pod_address_authorized('+
+  '$1::text,$2::uuid,$3::uuid,$4::text,$5::bytea,'+
+  '$6::text,$7::bigint,$8::bytea) AS id',
+  [authorization.keyId,issuance.customerId,issuance.addressId,
+   lookupDigest,tokenDigest,nonce,issuance.issuedAt,
+   authorization.signature],
  )
  if(inserted.rows.length!==1||typeof inserted.rows[0].id!=='string'
   ||!UUID.test(inserted.rows[0].id))
