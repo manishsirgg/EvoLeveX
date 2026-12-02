@@ -19,7 +19,7 @@ function parsePage(value: string | string[] | undefined) {
 }
 
 function canonicalUrl(slug: string) {
-  return `https://evolevex.com/tv/series/${encodeURIComponent(slug)}`
+  return `https://www.evolevex.com/tv/series/${encodeURIComponent(slug)}`
 }
 
 function pageHref(slug: string, page: number) {
