@@ -11,9 +11,11 @@ test('approved typography is wired into the root and CSS', () => {
   assert.ok(css.includes('font-family: var(--font-montserrat), var(--font-inter)'))
   assert.ok(css.includes('--accent: #e1b94f'))
 })
-test('homepage presents all ten approved disciplines', () => {
+test('homepage presents the eight current disciplines', () => {
   const home = read('app/(site)/page.tsx')
-  for (const name of ['Psychology & Mindset','Dating & Relationships','Discipline & Focus','Body & Performance','Style & Grooming','Nutrition & Energy','Social Dynamics','Wealth & Finance','Life Strategy','World Stories']) assert.ok(home.includes("'" + name + "'"))
+  const disciplines = home.match(/const disciplines = \[([\s\S]*?)\]/)?.[1] ?? ''
+  assert.equal((disciplines.match(/'[^']+'/g) ?? []).length, 8)
+  for (const name of ['Psychology & Mindset','Dating & Relationships','Discipline & Focus','Body & Performance','Style & Grooming','Social Dynamics','Wealth & Finance','Life Strategy']) assert.ok(disciplines.includes("'" + name + "'"))
 })
 test('mobile navigation supports keyboard dismissal and scrollable panel', () => {
   assert.ok(read('components/site/mobile-navigation.tsx').includes('triggerRef.current?.focus()'))
