@@ -11,8 +11,8 @@ const description = "Evo Circle is the EvoLeveX men's community for discussions 
 export const metadata: Metadata = {
   title: { absolute: "Evo Circle | Men's Community | EvoLeveX" },
   description,
-  alternates: { canonical: 'https://evolevex.com/circle' },
-  openGraph: { title: "Evo Circle | Men's Community | EvoLeveX", description, type: 'website', url: 'https://evolevex.com/circle' },
+  alternates: { canonical: 'https://www.evolevex.com/circle' },
+  openGraph: { title: "Evo Circle | Men's Community | EvoLeveX", description, type: 'website', url: 'https://www.evolevex.com/circle' },
   twitter: { card: 'summary', title: "Evo Circle | Men's Community | EvoLeveX", description },
 }
 
