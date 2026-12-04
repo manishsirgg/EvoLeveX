@@ -33,7 +33,8 @@ test('request validation precedes every payment side effect', () => {
   for (const operation of [
     'createClient()',
     'verifyRazorpayCheckoutSignature(',
-    ".rpc('confirm_razorpay_payment'",
+    "service.rpc('confirm_verified_vault_payment'",
+    "service.rpc('recover_expired_captured_razorpay_payment'",
   ]) {
     assert.ok(validation < route.indexOf(operation), `${operation} must follow request validation`)
   }
