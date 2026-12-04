@@ -17,10 +17,10 @@ test('vault purchase switch defaults off and requires explicit true', () => {
   }
 })
 test('purchase initiation endpoints gate before order or payment mutation', () => {
-  for (const [path, rpc] of [['app/api/vault/orders/route.ts','create_pending_evo_vault_order'], ['app/api/payments/razorpay/orders/route.ts','reserve_razorpay_payment']]) {
+  for (const [path, rpc] of [['app/api/vault/orders/route.ts','create_server_vault_order'], ['app/api/payments/razorpay/orders/route.ts','reserve_server_vault_payment']]) {
     const source = read(path)
     const gate = source.indexOf('if (!vaultPurchasesEnabled())')
-    assert.ok(gate >= 0 && gate < source.indexOf("supabase.rpc('" + rpc + "'"))
+    assert.ok(gate >= 0 && gate < source.indexOf("service.rpc('" + rpc + "'"))
     assert.ok(source.includes("currently unavailable' }, 503)"))
   }
 })

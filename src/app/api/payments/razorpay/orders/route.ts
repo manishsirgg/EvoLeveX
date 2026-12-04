@@ -9,6 +9,7 @@ import {
 } from '@/lib/razorpay'
 import { isSupportedCurrency, type SupportedCurrency } from '@/lib/currency'
 import { createClient } from '@/lib/supabase/server'
+import { createServiceRoleClient } from '@/lib/supabase/service-role'
 import { isSameOrigin } from '@/lib/view-tracking'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -50,11 +51,19 @@ export async function POST(request: NextRequest) {
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   if (authError || !user) return json({ error: 'Authentication required' }, 401)
 
-  const { data, error } = await supabase.rpc('reserve_razorpay_payment', { p_order_id: body.orderId })
+  let service
+  try { service = createServiceRoleClient() } catch {
+    return json({ error: 'Checkout temporarily unavailable' }, 503)
+  }
+
+  const keyId = process.env.RAZORPAY_KEY_ID
+  if (!keyId || !process.env.RAZORPAY_KEY_SECRET) return json({ error: 'Unable to prepare payment' }, 503)
+
+  const { data, error } = await service.rpc('reserve_server_vault_payment', { p_order_id: body.orderId, p_user_id: user.id })
   if (error) return json({ error: 'Unable to prepare payment' }, 409)
 
   const reservation = (Array.isArray(data) ? data[0] : data) as Reservation | null
-  if (!reservation || !UUID.test(reservation.payment_id) || reservation.order_id !== body.orderId) {
+  if (!reservation || !UUID.test(reservation.payment_id) || reservation.order_id !== body.orderId || typeof reservation.created !== 'boolean') {
     return json({ error: 'Unable to prepare payment' }, 500)
   }
 
@@ -68,16 +77,14 @@ export async function POST(request: NextRequest) {
     return json({ error: 'Unable to prepare payment' }, 500)
   }
 
-  const keyId = process.env.RAZORPAY_KEY_ID
-  if (!keyId) return json({ error: 'Unable to prepare payment' }, 500)
-
   if (reservation.provider_order_id) {
     return json({ orderId: reservation.order_id, paymentId: reservation.payment_id,
       providerOrderId: reservation.provider_order_id, amount, currency, keyId })
   }
 
-  // The reservation transaction has ended, so its advisory lock cannot span this HTTP request.
-  // A provider-side duplicate race remains possible and requires separate reconciliation.
+  // Only the transaction that created this reservation may dispatch a provider order.
+  // A retry of an unbound reservation is ambiguous: never dispatch again automatically.
+  if (!reservation.created) return json({ error: 'Payment provider reconciliation is required' }, 503)
   let providerOrder: { id: string }
   try {
     providerOrder = await createRazorpayOrder({
@@ -94,7 +101,8 @@ export async function POST(request: NextRequest) {
     return json({ error: 'Unable to create provider order' }, 502)
   }
 
-  const { data: attachedData, error: attachError } = await supabase.rpc('attach_razorpay_order', {
+  const { data: attachedData, error: attachError } = await service.rpc('attach_server_vault_provider_order', {
+    p_user_id: user.id,
     p_payment_id: reservation.payment_id,
     p_provider_order_id: providerOrder.id,
   })
