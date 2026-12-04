@@ -78,18 +78,21 @@ export async function POST(request: NextRequest) {
       unavailable ? 503 : 409)
   }
 
-  let { data, error } = await supabase.rpc('confirm_razorpay_payment', {
+  let service
+  try { service = createServiceRoleClient() } catch {
+    return json({ error: 'Unable to verify payment' }, 503)
+  }
+  let { data, error } = await service.rpc('confirm_verified_vault_payment', {
     p_payment_id: value.paymentId,
     p_provider_order_id: payment.provider_order_id,
-    p_provider_payment_id: value.razorpayPaymentId,
+    p_provider_payment_id: canonical.id,
+    p_user_id: user.id,
+    p_provider_amount: canonical.amount,
+    p_provider_currency: canonical.currency,
   })
   if (error || !data || (Array.isArray(data) && data.length === 0)) {
     // Only this server route possesses both canonical provider evidence and the
     // service credential needed to recover an expiry-generated terminal state.
-    let service
-    try { service = createServiceRoleClient() } catch {
-      return json({ error: 'Unable to verify payment' }, 503)
-    }
     const recovered = await service.rpc('recover_expired_captured_razorpay_payment', {
       p_payment_id: value.paymentId,
       p_provider_order_id: canonical.order_id,
