@@ -50,7 +50,7 @@ export const dailyPageSize = 12
 
 type ArticleTagRow = { article_id: string; tag_id: string }
 
-export async function getDailyLandingData(requestedCategory?: string, page = 1) {
+export async function getDailyLandingData(requestedCategory?: string, page = 1, homeLimit?: number) {
   const supabase = await createClient()
   const { data: categoryData, error: categoryError } = await supabase
     .from('evo_daily_categories')
@@ -79,9 +79,9 @@ export async function getDailyLandingData(requestedCategory?: string, page = 1) 
 
   const featuredRow = ((featuredData ?? []) as unknown as ArticleRow[])[0]
   const offset = (page - 1) * dailyPageSize
-  let articleQuery = publicArticles().range(offset, offset + dailyPageSize)
+  let articleQuery = publicArticles().range(offset, offset + (homeLimit ?? dailyPageSize))
   if (activeCategory) articleQuery = articleQuery.eq('category_id', activeCategory.id)
-  if (featuredRow) articleQuery = articleQuery.neq('id', featuredRow.id)
+  if (featuredRow && !homeLimit) articleQuery = articleQuery.neq('id', featuredRow.id)
   const { data: articleData, error: articleError } = await articleQuery
 
   const categoryMap = new Map(categories.map((category) => [category.id, category]))
@@ -90,7 +90,7 @@ export async function getDailyLandingData(requestedCategory?: string, page = 1) 
     category: article.category_id ? categoryMap.get(article.category_id) ?? null : null,
   })
   const articleRows = (articleData ?? []) as unknown as ArticleRow[]
-  const articles = articleRows.slice(0, dailyPageSize).map(toSummary)
+  const articles = articleRows.slice(0, homeLimit ?? dailyPageSize).map(toSummary)
   const featuredArticle = page === 1 && featuredRow ? toSummary(featuredRow) : null
 
   return {

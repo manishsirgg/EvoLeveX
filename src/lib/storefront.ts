@@ -134,16 +134,17 @@ function makeVariants(
   })
 }
 
-export async function getPublicStoreCatalog(currency: SupportedCurrency, categorySlug?: string) {
+export async function getPublicStoreCatalog(currency: SupportedCurrency, categorySlug?: string, homeLimit?: number) {
   try {
     const supabase = await createClient()
+    let productQuery = supabase.from('evo_store_products').select('id,category_id,name,slug,short_description,is_featured')
+      .eq('publication_status', 'published').eq('is_active', true).eq('product_mode', 'physical')
+    if (!homeLimit) productQuery = productQuery.order('sort_order', { ascending: true })
+    productQuery = productQuery.order('created_at', { ascending: false }).order('id', { ascending: true }).limit(homeLimit ?? CATALOG_LIMIT)
     const [categoryResult, productResult] = await Promise.all([
       supabase.from('evo_store_categories').select('id,name,slug,parent_id').eq('is_active', true)
         .order('sort_order', { ascending: true }).order('name', { ascending: true }).order('id', { ascending: true }),
-      supabase.from('evo_store_products').select('id,category_id,name,slug,short_description,is_featured')
-        .eq('publication_status', 'published').eq('is_active', true).eq('product_mode', 'physical')
-        .order('sort_order', { ascending: true }).order('created_at', { ascending: false }).order('id', { ascending: true })
-        .limit(CATALOG_LIMIT),
+      productQuery,
     ])
     if (categoryResult.error || productResult.error) return { products: [], categories: [], hasError: true }
     const categoryRows = (categoryResult.data ?? []) as CategoryRow[]

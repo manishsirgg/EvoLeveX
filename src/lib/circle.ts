@@ -141,24 +141,23 @@ export const getActiveCircleTopic = cache(async (slug: string): Promise<CircleTo
   return error ? null : data as CircleTopic | null
 })
 
-export async function getPublicCircleDiscussions(page: number, topicId?: string) {
+export async function getPublicCircleDiscussions(page: number, topicId?: string, homeLimit?: number) {
   const supabase = await createClient()
   const from = (page - 1) * CIRCLE_PAGE_SIZE
   let query = supabase
     .from('evo_circle_discussions')
     .select(discussionProjection)
     .eq('status', 'published')
-    .order('pinned', { ascending: false })
-    .order('created_at', { ascending: false })
-    .order('id', { ascending: false })
-    .range(from, from + CIRCLE_PAGE_SIZE)
+
+  if (!homeLimit) query = query.order('pinned', { ascending: false })
+  query = query.order('created_at', { ascending: false }).order('id', { ascending: false }).range(from, from + (homeLimit ?? CIRCLE_PAGE_SIZE))
   if (topicId) query = query.eq('topic_id', topicId)
 
   const { data, error } = await query
   if (error) return { discussions: [] as CircleDiscussionSummary[], hasError: true, hasNextPage: false }
 
   const rows = (data ?? []) as CircleDiscussionRow[]
-  const visibleRows = rows.slice(0, CIRCLE_PAGE_SIZE)
+  const visibleRows = rows.slice(0, homeLimit ?? CIRCLE_PAGE_SIZE)
   const topicIds = [...new Set(visibleRows.flatMap((row) => row.topic_id ? [row.topic_id] : []))]
   const authorIds = [...new Set(visibleRows.flatMap((row) => row.author_id ? [row.author_id] : []))]
   const [topicsResult, profilesResult] = await Promise.all([
