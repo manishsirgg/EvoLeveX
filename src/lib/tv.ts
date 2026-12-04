@@ -221,7 +221,7 @@ export async function getRelatedTvVideos(video: PublicTvVideo): Promise<TvVideoS
   return rows.slice(0, 3).map((row) => toSummary(row, categoryMap, seriesMap))
 }
 
-export async function getTvLandingData(requestedCategory?: string, page = 1): Promise<TvLandingData> {
+export async function getTvLandingData(requestedCategory?: string, page = 1, homeLimit?: number): Promise<TvLandingData> {
   const supabase = await createClient()
   const now = new Date().toISOString()
 
@@ -236,12 +236,12 @@ export async function getTvLandingData(requestedCategory?: string, page = 1): Pr
       .is('published_at', null)
       .order('created_at', { ascending: false })
       .order('id', { ascending: true })
-      .limit(discoveryCandidateLimit),
+      .limit(homeLimit ?? discoveryCandidateLimit),
     publicVideos()
       .not('published_at', 'is', null)
       .order('published_at', { ascending: false })
       .order('id', { ascending: true })
-      .limit(discoveryCandidateLimit),
+      .limit(homeLimit ?? discoveryCandidateLimit),
     supabase
       .from('evo_daily_categories')
       .select('id, name, slug, sort_order')
@@ -283,7 +283,7 @@ export async function getTvLandingData(requestedCategory?: string, page = 1): Pr
 
   const featuredRow = rows.find((row) => row.featured) ?? rows[0]
   const filteredRows = rows.filter((row) => (
-    activeCategory ? row.category_id === activeCategory.id : row.id !== featuredRow?.id
+    activeCategory ? row.category_id === activeCategory.id : homeLimit ? true : row.id !== featuredRow?.id
   ))
   const offset = (page - 1) * tvPageSize
   const pageRows = filteredRows.slice(offset, offset + tvPageSize + 1)
@@ -303,7 +303,7 @@ export async function getTvLandingData(requestedCategory?: string, page = 1): Pr
     activeCategory,
     categories,
     featuredVideo: featuredRow ? toSummary(featuredRow, categoryMap, seriesMap) : null,
-    videos: pageRows.slice(0, tvPageSize).map((row) => toSummary(row, categoryMap, seriesMap)),
+    videos: pageRows.slice(0, homeLimit ?? tvPageSize).map((row) => toSummary(row, categoryMap, seriesMap)),
     series,
     hasNextPage: pageRows.length > tvPageSize,
     hasError: false,

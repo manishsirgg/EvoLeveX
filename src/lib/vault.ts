@@ -79,15 +79,15 @@ type ProductRow = {
  * Loads the active public catalog through the request's normal Supabase client.
  * The projection deliberately excludes subtype records and all fulfillment data.
  */
-async function loadPublicVaultCatalog(): Promise<PublicVaultCatalog> {
+async function loadPublicVaultCatalog(homeLimit?: number): Promise<PublicVaultCatalog> {
   const supabase = await createClient()
-  const productResult = await supabase
+  let query = supabase
     .from('evo_vault_products')
     .select('id,category_id,name,slug,short_description,kind,product_mode,price,currency,cover_image_url,is_featured')
     .eq('is_active', true)
-    .order('sort_order', { ascending: true })
-    .order('name', { ascending: true })
-    .order('id', { ascending: true })
+  if (homeLimit) query = query.eq('kind', 'book').order('created_at', { ascending: false }).order('id').limit(homeLimit)
+  else query = query.order('sort_order', { ascending: true }).order('name', { ascending: true }).order('id', { ascending: true })
+  const productResult = await query
 
   if (productResult.error) return { products: [], hasError: true }
 
@@ -128,9 +128,9 @@ async function loadPublicVaultCatalog(): Promise<PublicVaultCatalog> {
   }
 }
 
-export async function getPublicVaultCatalog(): Promise<PublicVaultCatalog> {
+export async function getPublicVaultCatalog(homeLimit?: number): Promise<PublicVaultCatalog> {
   try {
-    return await loadPublicVaultCatalog()
+    return await loadPublicVaultCatalog(homeLimit)
   } catch {
     return { products: [], hasError: true }
   }
