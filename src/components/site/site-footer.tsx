@@ -11,6 +11,7 @@ export function SiteFooter() {
         <div>
           <Link href="/" className="site-wordmark">EvoLeveX</Link>
           <p>Evolve. Elevate. Excel.</p>
+          <p className="site-footer-positioning">Men&apos;s performance and life strategy. Intelligence, community and tools for deliberate growth.</p>
         </div>
         <nav aria-label="Footer navigation" className="site-footer-nav">
           {ecosystemLinks.map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}

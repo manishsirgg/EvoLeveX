@@ -2,7 +2,10 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ArticleCard } from '@/components/daily/article-card'
-import { FeaturedArticle } from '@/components/daily/featured-article'
+import { ArticleImage } from '@/components/daily/article-image'
+import { ArticleMeta } from '@/components/daily/article-meta'
+import { HomeIcon } from '@/components/site/home-icon'
+import { socialLinks } from '@/lib/social-links'
 import { VideoCard } from '@/components/tv/video-card'
 import { CircleDiscussionCard } from '@/components/circle/discussion-card'
 import { StorefrontProductCard } from '@/components/store/storefront-product-card'
@@ -42,11 +45,15 @@ async function sectionData<T>(load: () => Promise<T>): Promise<T | null> {
   try { return await load() } catch { return null }
 }
 
-function FeedSection({ id, label, title, href, empty, children, error }: { id: string; label: string; title: string; href: string; empty: string; children?: ReactNode; error?: boolean }) {
+function FeedSection({ id, label, title, href, empty, children, error }: { id: string; label: string; title: string; href: string; empty: ReactNode; children?: ReactNode; error?: boolean }) {
   return <section className="home-feed-section" aria-labelledby={id}>
     <header className="home-feed-heading"><div><p className="section-index">{label}</p><h2 id={id}>{title}</h2></div><Link href={href} className="home-feed-link">Explore {label} <span aria-hidden="true">↗</span></Link></header>
-    {error ? <p className="home-feed-empty">This section is temporarily unavailable. Explore the module or return shortly.</p> : children ?? <p className="home-feed-empty">{empty}</p>}
+    {error ? <p className="home-feed-empty">This section is temporarily unavailable. Explore the module or return shortly.</p> : children ?? empty}
   </section>
+}
+
+function PromoPanel({ icon, title, copy, href, action }: { icon: string; title: string; copy: string; href: string; action: string }) {
+  return <div className="home-promo"><div className="home-promo-symbol"><HomeIcon name={icon} /></div><div><p className="section-index">Discover more</p><h3>{title}</h3><p>{copy}</p><Link className="button button-secondary" href={href}>{action} <span aria-hidden="true">↗</span></Link></div></div>
 }
 
 const disciplineSlugs = ['psychology','dating-relationships','discipline-focus','body-performance','style-grooming','social-dynamics','wealth-finance','life-strategy']
@@ -72,9 +79,9 @@ export default async function HomePage() {
   const memberHref = member ? '/account' : '/auth/register'
   const memberLabel = member ? 'Your account' : 'Join EvoLeveX free'
   return (
-    <main>
+    <main className="premium-home">
       <section className="home-hero home-discovery-hero" aria-labelledby="home-title">
-        <div className="hero-rule" aria-hidden="true"><span>01</span><i /></div>
+        <div className="home-hero-content">
         <p className="section-kicker">Men&apos;s performance &amp; life strategy</p>
         <h1 id="home-title">Become the man you are capable of being.</h1>
         <p className="hero-tagline">Evolve. Elevate. Excel.</p>
@@ -84,6 +91,8 @@ export default async function HomePage() {
           <Link href={memberHref} className="button button-secondary">{memberLabel}</Link>
         </div>
         <p className="hero-manifesto">Think clearly <span>·</span> Act deliberately <span>·</span> Become more</p>
+        </div>
+        <div className="home-hero-art" aria-hidden="true"><div className="home-hero-orbit" /><span className="home-hero-art-x">X</span><span className="home-hero-art-label">THE WORK OF BECOMING MORE</span></div>
       </section>
 
       <section className="home-ecosystem home-discovery-nav" aria-labelledby="ecosystem-heading">
@@ -91,49 +100,52 @@ export default async function HomePage() {
         <div className="ecosystem-grid">
           {areas.map((area) => (
             <Link href={area.href} key={area.href} className="ecosystem-card">
-              <span>{area.number}</span>
+              <div className="home-module-top"><HomeIcon name={area.href.slice(1)} /><span>{area.number}</span></div>
               <h3>{area.title}</h3>
-              <p>{area.copy}</p>
+              <p>{area.copy}</p><span className="home-module-arrow" aria-hidden="true">↗</span>
             </Link>
           ))}
         </div>
       </section>
 
-      <FeedSection id="home-daily" label="Evo Daily" title="Latest intelligence" href="/daily" empty="New perspectives are being prepared." error={!daily || daily.hasError}>
-        {featured || latestArticles.length ? <>
-          {featured && <FeaturedArticle article={featured} />}
-          {latestArticles.length > 0 && <div className="article-grid home-feed-grid">{latestArticles.map(article => <ArticleCard key={article.id} article={article} />)}</div>}
-        </> : undefined}
+      <FeedSection id="home-daily" label="Evo Daily" title="Latest intelligence" href="/daily" empty={<PromoPanel icon="daily" title="Ideas worth acting on." copy="Explore practical perspectives on the disciplines of deliberate growth." href="/daily" action="Explore the journal" />} error={!daily || daily.hasError}>
+        {featured || latestArticles.length ? <div className={`home-editorial ${latestArticles.length ? 'home-editorial-with-more' : ''}`}>
+          {featured && <article className="home-editorial-lead">
+            <Link href={`/daily/${encodeURIComponent(featured.slug)}`} className="home-editorial-image" aria-label={`Read ${featured.title}`}><ArticleImage src={featured.featured_image_url} alt="" /></Link>
+            <div className="home-editorial-copy"><p className="section-index">Featured / {featured.category?.name ?? 'Evo Daily'}</p><h3><Link href={`/daily/${encodeURIComponent(featured.slug)}`}>{featured.title}</Link></h3>{featured.excerpt && <p className="home-editorial-excerpt">{featured.excerpt}</p>}<ArticleMeta publishedAt={featured.published_at} readTime={featured.read_time_minutes} /><Link className="home-feed-link" href={`/daily/${encodeURIComponent(featured.slug)}`}>Read the article ↗</Link></div>
+          </article>}
+          {latestArticles.length > 0 && <div className={`home-editorial-more count-${latestArticles.length}`}>{latestArticles.map(article => <ArticleCard key={article.id} article={article} />)}</div>}
+        </div> : undefined}
       </FeedSection>
-      <FeedSection id="home-tv" label="Evo TV" title="Watch. Learn. Evolve." href="/tv" empty="The next videos are being prepared." error={!tv || tv.hasError}>
-        {tv?.videos.length ? <div className="tv-video-grid home-feed-grid">{tv.videos.map(video => <VideoCard key={video.id} video={video} />)}</div> : undefined}
+      <FeedSection id="home-tv" label="Evo TV" title="Watch. Learn. Evolve." href="/tv" empty={<PromoPanel icon="tv" title="Watch. Reflect. Put it into practice." copy="While our on-site video library is being prepared, explore EvoLeveX videos on our official YouTube channel." href={socialLinks[0].href} action="Watch on YouTube" />} error={!tv || tv.hasError}>
+        {tv?.videos.length ? <div className={`tv-video-grid home-feed-grid home-adaptive-grid count-${tv.videos.length}`}>{tv.videos.map(video => <VideoCard key={video.id} video={video} />)}</div> : undefined}
       </FeedSection>
-      <FeedSection id="home-circle" label="Evo Circle" title="Conversations that matter" href="/circle" empty="Start a meaningful conversation in Evo Circle." error={!circle || circle.hasError}>
-        {circle?.discussions.length ? <div className="circle-discussion-list">{circle.discussions.map(discussion => <CircleDiscussionCard key={discussion.id} discussion={discussion} />)}</div> : undefined}
+      <FeedSection id="home-circle" label="Evo Circle" title="Conversations that matter" href="/circle" empty={<PromoPanel icon="circle" title="Start the conversation." copy="Share a thoughtful question or a lesson worth passing on." href="/circle" action="Explore the community" />} error={!circle || circle.hasError}>
+        {circle?.discussions.length ? <div className="home-circle-panel"><div className="home-circle-list">{circle.discussions.map(discussion => <CircleDiscussionCard key={discussion.id} discussion={discussion} />)}</div><aside className="home-circle-invite"><HomeIcon name="circle" /><h3>Growth is a conversation.</h3><p>Bring your questions, experience and perspective.</p><Link className="button button-secondary" href={member ? '/circle/new' : '/auth/login?next=%2Fcircle%2Fnew'}>Start a discussion ↗</Link></aside></div> : undefined}
       </FeedSection>
-      <FeedSection id="home-vault" label="Evo Vault" title="Tools for deeper evolution" href="/vault" empty="The next resources are being curated." error={!vault || vault.hasError}>
-        {vault?.products.length ? <div className="home-product-grid">{vault.products.map(product => <article className="home-resource" key={product.id}>
+      <FeedSection id="home-vault" label="Evo Vault" title="Tools for deeper evolution" href="/vault" empty={<PromoPanel icon="vault" title="Knowledge for the next level." copy="Our collection of practical books and resources is growing." href="/vault" action="Explore the Vault" />} error={!vault || vault.hasError}>
+        {vault?.products.length ? <div className={`home-product-grid home-vault-adaptive count-${vault.products.length}`}>{vault.products.map(product => <article className="home-resource" key={product.id}>
           <Link href={`/vault/${encodeURIComponent(product.slug)}`} className="home-resource-cover" aria-label={`View ${product.name}`}>
             {product.coverImageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={product.coverImageUrl} alt="" loading="lazy" width="300" height="420" />
             ) : <span>Evo Vault</span>}
           </Link>
-          <div className="home-resource-copy"><p className="section-index">{product.category?.name ?? 'Book'}</p><h3><Link href={`/vault/${encodeURIComponent(product.slug)}`}>{product.name}</Link></h3><p>{product.shortDescription}</p><strong>{product.formattedPrice}</strong></div>
+          <div className="home-resource-copy"><p className="section-index">{product.category?.name ?? 'Book'}</p><h3><Link href={`/vault/${encodeURIComponent(product.slug)}`}>{product.name}</Link></h3><p>{product.shortDescription}</p><strong>{product.formattedPrice}</strong><Link className="home-feed-link" href={`/vault/${encodeURIComponent(product.slug)}`}>Explore book ↗</Link></div>
         </article>)}</div> : undefined}
       </FeedSection>
-      <FeedSection id="home-store" label="Evo Store" title="Made with intention" href="/store" empty="Our merchandise collection is being prepared. Explore the Store for updates." error={!store || store.hasError}>
-        {store?.products.length ? <div className="store-grid home-product-grid">{store.products.map(product => <StorefrontProductCard key={product.id} product={product} />)}</div> : undefined}
+      <FeedSection id="home-store" label="Evo Store" title="Made with intention" href="/store" empty={<PromoPanel icon="store" title="The collection is coming." copy="Purposeful apparel and everyday essentials for men who value standards in every detail. Our merchandise collection is being prepared." href="/store" action="Explore Evo Store" />} error={!store || store.hasError}>
+        {store?.products.length ? <div className={`store-grid home-product-grid home-adaptive-grid count-${store.products.length}`}>{store.products.map(product => <StorefrontProductCard key={product.id} product={product} />)}</div> : undefined}
       </FeedSection>
 
-      <section className="home-disciplines" aria-labelledby="disciplines-heading">
+      <section className="home-disciplines home-discipline-discovery" aria-labelledby="disciplines-heading">
         <div>
           <p className="section-index">03 / The disciplines</p>
-          <h2 id="disciplines-heading">Master the areas<br />that shape a man.</h2>
+          <h2 id="disciplines-heading">Master every dimension of your life.</h2>
         </div>
         <ol>
           {disciplines.map((discipline, index) => (
-            <li key={discipline}><span>{String(index + 1).padStart(2, '0')}</span><Link href={daily?.categories.some(category => category.slug === disciplineSlugs[index]) ? `/daily?category=${disciplineSlugs[index]}` : '/daily'}>{discipline}</Link></li>
+            <li key={discipline}><Link href={daily?.categories.some(category => category.slug === disciplineSlugs[index]) ? `/daily?category=${disciplineSlugs[index]}` : '/daily'}><HomeIcon name={disciplineSlugs[index]} /><strong>{discipline}</strong><span aria-hidden="true">↗</span></Link></li>
           ))}
         </ol>
       </section>
