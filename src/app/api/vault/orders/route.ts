@@ -4,6 +4,7 @@ import { vaultPurchasesEnabled } from '@/lib/launch-commerce'
 import { getCurrencyPreference } from '@/lib/currency-preference'
 import { isSupportedCurrency } from '@/lib/currency'
 import { createClient } from '@/lib/supabase/server'
+import { createServiceRoleClient } from '@/lib/supabase/service-role'
 import { isSameOrigin } from '@/lib/view-tracking'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -44,8 +45,14 @@ export async function POST(request: NextRequest) {
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   if (authError || !user) return json({ error: 'Authentication required' }, 401)
 
+  let service
+  try { service = createServiceRoleClient() } catch {
+    return json({ error: 'Checkout temporarily unavailable' }, 503)
+  }
+
   const selectedCurrency = await getCurrencyPreference()
-  const { data, error } = await supabase.rpc('create_pending_evo_vault_order', {
+  const { data, error } = await service.rpc('create_server_vault_order', {
+    p_user_id: user.id,
     p_vault_product_id: body.productId,
     p_requested_currency: selectedCurrency,
   })
