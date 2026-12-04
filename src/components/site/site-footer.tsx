@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { policyLinks } from '@/lib/public-trust-pages'
 
 import { ecosystemLinks } from './site-links'
@@ -9,7 +10,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="site-footer-inner">
         <div>
-          <Link href="/" className="site-wordmark">EvoLeveX</Link>
+          <Link href="/" className="site-wordmark"><Image src="/brand/evolevex-logo.webp" alt="" width={48} height={36} className="site-brand-emblem" unoptimized /><span>EvoLeveX</span></Link>
           <p>Evolve. Elevate. Excel.</p>
           <p className="site-footer-positioning">Men&apos;s performance and life strategy. Intelligence, community and tools for deliberate growth.</p>
         </div>

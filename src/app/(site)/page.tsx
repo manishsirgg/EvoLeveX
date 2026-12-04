@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
 import type { ReactNode } from 'react'
 import { ArticleCard } from '@/components/daily/article-card'
 import { ArticleImage } from '@/components/daily/article-image'
@@ -92,7 +93,7 @@ export default async function HomePage() {
         </div>
         <p className="hero-manifesto">Think clearly <span>·</span> Act deliberately <span>·</span> Become more</p>
         </div>
-        <div className="home-hero-art" aria-hidden="true"><div className="home-hero-orbit" /><span className="home-hero-art-x">X</span><span className="home-hero-art-label">THE WORK OF BECOMING MORE</span></div>
+        <div className="home-hero-cinematic"><Image src="/brand/evolevex-hero.webp" alt="" width={1439} height={810} sizes="(max-width: 760px) 100vw, (max-width: 1280px) 45vw, 600px" preload className="home-hero-photo" /><span className="home-hero-photo-caption" aria-hidden="true">THE WORK OF BECOMING MORE</span></div>
       </section>
 
       <section className="home-ecosystem home-discovery-nav" aria-labelledby="ecosystem-heading">
