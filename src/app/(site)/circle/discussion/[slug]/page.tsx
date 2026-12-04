@@ -13,7 +13,7 @@ import { getCircleDiscussionConversation, getPublicCircleDiscussion } from '@/li
 import { createClient } from '@/lib/supabase/server'
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ created?: string | string[] }> }
-const canonical = (slug: string) => `https://evolevex.com/circle/discussion/${encodeURIComponent(slug)}`
+const canonical = (slug: string) => `https://www.evolevex.com/circle/discussion/${encodeURIComponent(slug)}`
 const description = (body: string) => {
   const plain = body.replace(/\s+/g, ' ').trim()
   if (!plain) return 'Join this public Evo Circle discussion with the EvoLeveX community.'

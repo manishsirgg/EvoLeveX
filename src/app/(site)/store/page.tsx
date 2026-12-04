@@ -8,8 +8,8 @@ import { getPublicStoreCatalog } from '@/lib/storefront'
 export const metadata: Metadata = {
   title: 'Evo Store — Physical Merchandise',
   description: 'Purposeful EvoLeveX merchandise and everyday essentials designed for deliberate living.',
-  alternates: { canonical: 'https://evolevex.com/store' },
-  openGraph: { title: 'Evo Store — Physical Merchandise', url: 'https://evolevex.com/store', type: 'website', images: [{ url: '/favicon.ico', alt: 'EvoLeveX' }] },
+  alternates: { canonical: 'https://www.evolevex.com/store' },
+  openGraph: { title: 'Evo Store — Physical Merchandise', url: 'https://www.evolevex.com/store', type: 'website', images: [{ url: '/favicon.ico', alt: 'EvoLeveX' }] },
 }
 
 export default async function StorePage({ searchParams }: { searchParams: Promise<{ category?: string | string[] }> }) {

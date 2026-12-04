@@ -11,8 +11,8 @@ const description = "EvoLeveX's video library for men's performance, strategy, p
 export const metadata: Metadata = {
   title: 'Evo TV',
   description,
-  alternates: { canonical: 'https://evolevex.com/tv' },
-  openGraph: { title: 'Evo TV | EvoLeveX', description, type: 'website', url: 'https://evolevex.com/tv' },
+  alternates: { canonical: 'https://www.evolevex.com/tv' },
+  openGraph: { title: 'Evo TV | EvoLeveX', description, type: 'website', url: 'https://www.evolevex.com/tv' },
   twitter: { card: 'summary_large_image', title: 'Evo TV | EvoLeveX', description },
 }
 

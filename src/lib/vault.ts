@@ -207,7 +207,7 @@ export const getPublicVaultBook = cache(async (slug: string): Promise<PublicVaul
 })
 
 export function vaultProductUrl(slug: string) {
-  return `https://evolevex.com/vault/${encodeURIComponent(slug)}`
+  return `https://www.evolevex.com/vault/${encodeURIComponent(slug)}`
 }
 
 export function vaultProductModeLabel(mode: string) {

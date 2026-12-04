@@ -17,7 +17,7 @@ type TvVideoPageProps = { params: Promise<{ slug: string }> }
 const genericDescription = 'Watch Evo TV for practical ideas on performance, strategy, relationships, discipline and purposeful living.'
 
 function canonicalUrl(slug: string) {
-  return `https://evolevex.com/tv/${encodeURIComponent(slug)}`
+  return `https://www.evolevex.com/tv/${encodeURIComponent(slug)}`
 }
 
 export async function generateMetadata({ params }: TvVideoPageProps): Promise<Metadata> {
