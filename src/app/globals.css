@@ -1061,3 +1061,20 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
  .home-discipline-discovery li strong { font-size:.85rem; }
 }
 @media(max-width:380px) { .home-vault-adaptive.count-1 .home-resource { grid-template-columns:minmax(0,1fr); } .site-footer-inner { grid-template-columns:1fr; } }
+
+/* Official EvoLeveX emblem and cinematic hero. */
+.site-wordmark { display:inline-flex; align-items:center; gap:.5rem; max-width:100%; letter-spacing:.045em; white-space:nowrap; }
+.site-brand-emblem { width:2.65rem; height:auto; aspect-ratio:256/191; object-fit:contain; flex-shrink:0; }
+.premium-home .home-discovery-hero { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(1rem,3vw,2.5rem); }
+.home-hero-cinematic { position:relative; isolation:isolate; min-width:0; overflow:hidden; border-radius:.4rem; aspect-ratio:16/10; background:#10131b; border:1px solid #30313a; box-shadow:0 1rem 3rem #0005; }
+.home-hero-photo { display:block; width:100%; height:100%; object-fit:cover; object-position:60% 50%; }
+.home-hero-cinematic::after { position:absolute; inset:0; content:""; pointer-events:none; background:linear-gradient(0deg,#07090eaa,transparent 28%); }
+.home-hero-photo-caption { position:absolute; z-index:1; bottom:.9rem; left:1rem; font-size:.62rem; letter-spacing:.13em; color:#fff; font-weight:600; }
+@media(max-width:760px) {
+ .site-brand-emblem { width:2.2rem; }
+ .site-wordmark { gap:.35rem; }
+ .premium-home .home-discovery-hero { grid-template-columns:minmax(0,1fr); gap:1.3rem; }
+ .home-hero-cinematic { width:100%; aspect-ratio:16/9; }
+ .home-hero-photo { object-position:center; }
+ .home-hero-photo-caption { font-size:.55rem; }
+}

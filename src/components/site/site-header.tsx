@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 
 import { createClient } from '@/lib/supabase/server'
 import { getAvatarPublicUrl } from '@/app/account/avatar'
@@ -39,7 +40,7 @@ export async function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <Link href="/" className="site-wordmark" aria-label="EvoLeveX home">EvoLeveX</Link>
+        <Link href="/" className="site-wordmark" aria-label="EvoLeveX home"><Image src="/brand/evolevex-logo.webp" alt="" width={48} height={36} className="site-brand-emblem" unoptimized /><span>EvoLeveX</span></Link>
 
         <nav aria-label="Primary navigation" className="site-desktop-nav">
           {ecosystemLinks.map((link) => (
