@@ -1,47 +1,58 @@
+export const legalOperator = {
+  name: 'Infinity Global Advisory',
+  email: 'info@evolevex.com',
+  phone: '+91 8989601701',
+  address: 'G3 Market Road, Near Bus Stand, Chhatarpur, Madhya Pradesh 471001, India',
+  minimumAge: 18,
+  version: '1.0',
+} as const
+
 export const policyPages = {
   'privacy-policy': {
     title: 'Privacy Policy',
     sections: [
-      { heading: 'About this notice', body: 'This draft describes data handling supported by the current EvoLeveX application. The operator identity, privacy contact, retention schedule and applicable rights process must be confirmed before publication.' },
-      { heading: 'Account and profile information', body: 'Registration uses your name, email address and password through Supabase Auth. Your account profile can contain a display name, username, biography and avatar. These details support account access, identification and participation in the platform.' },
-      { heading: 'Community and content activity', body: 'Discussions and replies may be visible to other visitors. Likes, bookmarks, reports and content views support interaction, moderation and platform features. Avoid posting private information about yourself or others.' },
-      { heading: 'Cookies and browser storage', body: 'Authentication uses session cookies. Content view tracking can use a randomly generated viewer-session cookie with a 30-day lifetime. Currency preferences and cart functionality may use browser storage or cookies.' },
-      { heading: 'Orders and external services', body: 'Where purchasing is available, the platform processes order and payment references, currency and amounts, and delivery addresses where needed. The application integrates with Supabase, Vercel and Razorpay and links to external social platforms. External services have their own privacy notices.' },
-      { heading: 'Managing your information', body: 'You can edit supported profile fields, remove your avatar and change your password through account settings. Account deletion, access requests, correction requests, retention and grievance handling require an approved operating procedure before public launch.' },
+      { heading: 'Who operates EvoLeveX', body: 'EvoLeveX is operated by Infinity Global Advisory in India. This notice covers the website, member accounts, editorial content, community and available commercial features.' },
+      { heading: 'Information we process and why', body: 'We use your name and email for registration, authentication, account communications and support. Supabase Auth handles passwords and sessions. Profile fields include display name, username, biography and avatar. Discussions, replies, likes, bookmarks, reports and view activity support participation, moderation and platform operation. Public posts and profile information displayed with them may be visible to visitors. Do not publish confidential or sensitive information.' },
+      { heading: 'Cookies and device storage', body: 'Session cookies support authentication. Random viewer identifiers can be stored in cookies for up to 30 days for content view tracking. Currency preferences and cart functions may use cookies or browser storage. Hosting and security services may process technical request information. Browser controls can restrict storage, but some features may stop working.' },
+      { heading: 'Service providers and international processing', body: 'The application uses Supabase for authentication, database and storage, Vercel for hosting, and Razorpay for available payment features. Embedded YouTube content and external social or messaging links may involve their own data processing. Providers may process information outside your country. Their own notices apply to their independent services.' },
+      { heading: 'Commerce and support', body: 'Where orders are available, order details, payment references, currency, amounts and necessary delivery addresses support fulfilment and transaction administration. Support communications may contain information you choose to provide. Never email passwords, card credentials or one-time codes.' },
+      { heading: 'Retention, security and your choices', body: 'Retention depends on the purpose of processing, account and transaction needs, security, disputes and applicable legal obligations. No fixed deletion timetable is stated here. Account settings support profile changes, avatar removal and password changes. You may contact the operator to request access, correction, deletion, withdrawal of consent where applicable or raise a privacy concern. Rights depend on applicable law; verification may be necessary. No online account-deletion facility or guaranteed response timetable is represented by this notice.' },
+      { heading: 'Age and changes', body: 'Membership is intended for people aged 18 or older. If you believe a younger person has registered, contact the operator. Review this notice for changes; applicable legal rights remain unaffected.' },
     ],
   },
   'terms-and-conditions': {
     title: 'Terms and Conditions',
     sections: [
-      { heading: 'Scope', body: 'EvoLeveX provides educational content, videos, community features and catalogs of resources and merchandise. Availability depends on the current release. Browsing a catalog does not guarantee that purchasing is enabled.' },
-      { heading: 'Your account', body: 'Provide accurate information, protect your credentials and do not access another person’s account. Do not bypass security controls, impersonate others or interfere with the service.' },
-      { heading: 'Content and conduct', body: 'Respect intellectual property rights and the Community Guidelines. Only submit material you are authorized to share. Do not redistribute protected paid resources without permission.' },
-      { heading: 'Purchases', body: 'Before placing an order, review the product format, price, currency and applicable purchase terms. Refund, cancellation, shipping, delivery and digital-access policies must be approved before activating the relevant commercial feature.' },
-      { heading: 'Before publication', body: 'The contracting operator, eligibility rules, content licence terms, governing law, dispute process and applicable consumer protections require operator and legal review. Nothing in this draft removes statutory rights.' },
+      { heading: 'Operator and eligibility', body: 'Infinity Global Advisory operates EvoLeveX from India for an international audience. You must be at least 18 to register. Membership is currently free; paid resources and merchandise are separate from membership. Availability varies by feature and location.' },
+      { heading: 'Your account', body: 'Provide accurate information, protect credentials, and do not use another person’s account or bypass security measures. You are responsible for your own lawful use. Contact support if you suspect unauthorized access.' },
+      { heading: 'Content and intellectual property', body: 'Platform materials are protected by applicable intellectual property rights. You may access them for personal use subject to any applicable product licence. Do not redistribute paid resources without permission. You retain rights in your own submissions and permit their display and technical processing as necessary to provide the community features. Submit only material you have permission to share.' },
+      { heading: 'Community conduct', body: 'Follow the Community Guidelines. Content may be restricted, removed or moderated and access may be restricted for abuse or security reasons, subject to applicable law. Contact support with concerns about moderation decisions.' },
+      { heading: 'Commercial availability', body: 'Digital products and physical merchandise are intended offerings. A listing does not guarantee availability or a right to purchase. Review the price, currency, product format and applicable delivery and purchase conditions before ordering. Specific commercial policies must be established for the relevant offer. Nothing here limits mandatory consumer rights or promises shipping to every country.' },
+      { heading: 'Applicable law and disputes', body: 'The operator is based in India. Indian law applies to the extent permitted by applicable law; mandatory protections and rights to competent courts or consumer forums in your jurisdiction remain unaffected. Contact the operator with disputes. Nothing in these terms excludes liability or rights that cannot lawfully be excluded.' },
     ],
   },
   'community-guidelines': {
     title: 'Community Guidelines',
     sections: [
-      { heading: 'Build better conversations', body: 'Evo Circle is for considered discussion about personal growth, relationships, discipline, performance and life strategy. Challenge ideas with evidence and respect rather than attacking people.' },
-      { heading: 'Protect people and privacy', body: 'Do not post threats, harassment, hate, private information, non-consensual intimate material, exploitation or encouragement of self-harm. Do not target individuals for abuse or publish another person’s identifying details without permission.' },
-      { heading: 'Contribute responsibly', body: 'Avoid spam, deceptive promotions, scams, impersonation, copyright infringement and dangerous misinformation. Disclose relevant commercial interests and do not present unqualified advice as professional guidance.' },
-      { heading: 'Reporting and moderation', body: 'Use the available report controls for problematic discussions or replies. Moderators may review reports and take action using the available moderation tools. Specific appeals and enforcement procedures require approval before launch.' },
+      { heading: 'Build better conversations', body: 'Evo Circle is for constructive discussion of personal growth, relationships, discipline, performance and life strategy. Challenge ideas respectfully. Membership is for adults aged 18 or older.' },
+      { heading: 'Protect people and privacy', body: 'Do not post threats, harassment, hatred, private information, non-consensual intimate material, exploitation or encouragement of self-harm. Do not target individuals or groups for abuse.' },
+      { heading: 'Contribute responsibly', body: 'No spam, scams, deceptive promotions, impersonation, copyright infringement or dangerous misinformation. Disclose relevant commercial interests. Do not present unqualified advice as professional guidance.' },
+      { heading: 'Reports and moderation', body: 'Use report controls for problematic discussions or replies. Moderators may review reports, lock discussions or remove content. Contact support about moderation decisions. Do not retaliate against reporters.' },
     ],
   },
   disclaimer: {
     title: 'Disclaimer',
     sections: [
-      { heading: 'Educational information', body: 'EvoLeveX content is provided for general education and reflection. It is not individualized medical, mental health, legal, investment or financial advice.' },
-      { heading: 'Decisions and results', body: 'Individual circumstances differ. No particular outcome in fitness, relationships, income, wellbeing or personal development is guaranteed. Seek appropriately qualified advice when necessary.' },
-      { heading: 'Community and external material', body: 'Member contributions reflect the contributor’s views. External links and embedded content may be governed by separate terms. Evaluate information critically before acting.' },
+      { heading: 'Educational information', body: 'EvoLeveX provides general education and reflection, not individualized medical, mental health, legal, investment or financial advice. Consult appropriately qualified professionals for personal decisions.' },
+      { heading: 'Decisions and results', body: 'No particular outcome in fitness, relationships, income, wellbeing or personal development is guaranteed. Circumstances differ and information may change. Evaluate information before acting.' },
+      { heading: 'Community and external material', body: 'Member contributions reflect their authors’ views. External links and embedded content may have separate terms. Nothing in this notice limits rights or liability that cannot lawfully be excluded.' },
     ],
   },
   contact: {
     title: 'Contact Us',
     sections: [
-      { heading: 'General enquiries', body: 'The official support email and operator contact details are pending confirmation. Do not send passwords, payment credentials or sensitive personal information through public discussions or social media.' },
-      { heading: 'Account and community support', body: 'Use account settings for supported profile and security changes, and Evo Circle reporting controls for community concerns. A dedicated privacy, grievance and commercial support channel must be confirmed before publication.' },
+      { heading: 'General enquiries', body: 'Contact Infinity Global Advisory for EvoLeveX enquiries, account support, privacy requests or purchase concerns. Use the official contact details below. Do not include passwords, payment credentials or sensitive documents in an initial message.' },
+      { heading: 'Account and community support', body: 'Use account settings for available profile and security changes, and Evo Circle report controls for community concerns. Include the relevant page or order reference when appropriate.' },
     ],
   },
 } as const

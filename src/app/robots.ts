@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/admin', '/account', '/auth', '/api', '/dev', '/circle/new', '/store/cart', '/store/checkout', '/privacy-policy', '/terms-and-conditions', '/community-guidelines', '/disclaimer', '/contact'],
+      disallow: ['/admin', '/account', '/auth', '/api', '/dev', '/circle/new', '/store/cart', '/store/checkout'],
     },
     sitemap: 'https://www.evolevex.com/sitemap.xml',
   }
