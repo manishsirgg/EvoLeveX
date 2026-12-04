@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { policyLinks } from '@/lib/public-trust-pages'
 
 import { DonationButton } from './donation-button'
 import { ecosystemLinks } from './site-links'
@@ -26,6 +27,9 @@ export function SiteFooter() {
         </div>
         <DonationButton />
       </div>
+      <nav aria-label="Legal and support" className="flex flex-wrap gap-x-5 gap-y-3 border-t border-white/10 py-5 text-sm text-zinc-300">
+        {policyLinks.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+      </nav>
       <div className="site-footer-meta">
         <p>© {new Date().getFullYear()} EvoLeveX</p>
         <p>Built for deliberate evolution.</p>

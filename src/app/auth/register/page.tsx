@@ -46,6 +46,7 @@ function getResendErrorMessage(message: string) {
 export default function RegisterPage() {
   const submittingRef = useRef(false)
   const resendingRef = useRef(false)
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -99,6 +100,10 @@ export default function RegisterPage() {
       return
     }
 
+    if (!acceptedTerms) {
+      setFormError('Confirm that you are 18 or older and agree to the terms before registering.')
+      return
+    }
     submittingRef.current = true
     setIsSubmitting(true)
 
@@ -241,6 +246,10 @@ export default function RegisterPage() {
             {errors.confirmPassword ? <p id="confirm-password-error" className="mt-2 text-sm text-rose-300">{errors.confirmPassword}</p> : null}
           </div>
 
+          <label className="flex items-start gap-3 text-sm leading-6 text-zinc-300">
+            <input type="checkbox" checked={acceptedTerms} onChange={event => setAcceptedTerms(event.target.checked)} required className="mt-1 h-5 w-5 shrink-0 accent-amber-400" />
+            <span>I confirm that I am 18 or older and agree to the <Link href="/terms-and-conditions" target="_blank" className="text-amber-300 underline">Terms and Conditions</Link>. I have read the <Link href="/privacy-policy" target="_blank" className="text-amber-300 underline">Privacy Policy</Link>.</span>
+          </label>
           {formError ? <p role="alert" className="border-l border-rose-400 pl-3 text-sm leading-6 text-rose-300">{formError}</p> : null}
 
           <button type="submit" disabled={isSubmitting} className="button-primary inline-flex w-full items-center justify-center px-5 py-3 text-sm">
