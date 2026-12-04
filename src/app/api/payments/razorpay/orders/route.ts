@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { vaultPurchasesEnabled } from '@/lib/launch-commerce'
 
 import {
   createRazorpayOrder,
@@ -30,6 +31,7 @@ function json(body: object, status = 200) {
 
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return json({ error: 'Invalid request origin' }, 403)
+  if (!vaultPurchasesEnabled()) return json({ error: 'New purchases are currently unavailable' }, 503)
 
   let body: unknown
   try {

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { vaultPurchasesEnabled } from '@/lib/launch-commerce'
 import { VaultBuyNow } from '@/components/vault/vault-buy-now'
 import { VaultProductCarousel, type CarouselImage } from '@/components/vault/vault-product-carousel'
 import { formatMoney } from '@/lib/currency'
@@ -109,7 +110,7 @@ export default async function VaultBookPage({ params }: VaultBookPageProps) {
           <div className="vault-purchase-card">
             <p className="vault-purchase-label">Price</p>
             <p className="vault-product-price">{price}</p>
-            {product.productMode === 'digital' ? (
+            {product.productMode === 'digital' && (isOwned || vaultPurchasesEnabled()) ? (
               <VaultBuyNow productId={product.id} productName={product.name}
                 returnPath={`/vault/${encodeURIComponent(product.slug)}`}
                 isAuthenticated={Boolean(user)} isOwned={isOwned}
@@ -117,7 +118,7 @@ export default async function VaultBookPage({ params }: VaultBookPageProps) {
             ) : (
               <>
                 <button className="button button-primary vault-buy-button" type="button" disabled>Unavailable</button>
-                <p className="vault-purchase-status">Purchasing for this format is coming soon.</p>
+                <p className="vault-purchase-status">New purchases are currently unavailable. Existing customers can access their resources in their account library.</p>
               </>
             )}
           </div>
