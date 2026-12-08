@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { HomeIcon } from '@/components/site/home-icon'
 
 import { StorefrontProductCard } from '@/components/store/storefront-product-card'
 import { getCurrencyPreference } from '@/lib/currency-preference'
@@ -30,16 +31,16 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
     ? 'No products are currently available in this category.'
     : 'The Store collection is being prepared.'
 
-  return <main className="store-page">
-    <header className="store-hero"><p className="section-kicker">Objects / Intention</p><h1>Evo <em>Store</em></h1><p>Purposeful merchandise and EvoLeveX essentials for men who value standards in every detail.</p></header>
+  return <main className="store-page commerce-library">
+    <header className="store-hero commerce-intro"><div><p className="section-kicker">Objects / Intention</p><h1>Evo <em>Store</em></h1><p>Purposeful merchandise and EvoLeveX essentials for men who value standards in every detail.</p></div><div className="commerce-intro-art" aria-hidden="true"><HomeIcon name="store" /><span>MADE WITH INTENTION</span></div></header>
     {catalog.categories.length > 0 && <nav className="store-categories" aria-label="Store categories">
       <Link href="/store" aria-current={!selectedCategory ? 'page' : undefined}>All</Link>
       {navigationCategories.map((category) => <Link key={category.id} href={`/store?category=${encodeURIComponent(category.slug)}`} aria-current={selectedCategory === category.slug ? 'page' : undefined}>{category.parent_id ? `↳ ${category.name}` : category.name}</Link>)}
     </nav>}
     {catalog.hasError ? <section className="store-empty"><h2>The Store is temporarily unavailable.</h2><p>Please try again shortly.</p></section>
-      : catalog.products.length === 0 ? <section className="store-empty"><h2>{emptyMessage}</h2></section> : <>
-        {featured.length > 0 && <section className="store-section" aria-labelledby="store-featured"><div className="store-section-heading"><p className="section-index">Featured</p><h2 id="store-featured">Selected essentials.</h2></div><div className="store-grid">{featured.map((product) => <StorefrontProductCard key={product.id} product={product} />)}</div></section>}
-        {collection.length > 0 && <section className="store-section" aria-labelledby="store-collection"><div className="store-section-heading"><p className="section-index">The collection</p><h2 id="store-collection">Made with intention.</h2></div><div className="store-grid">{collection.map((product) => <StorefrontProductCard key={product.id} product={product} />)}</div></section>}
+      : catalog.products.length === 0 ? <section className="store-empty"><div className="commerce-state-icon" aria-hidden="true"><HomeIcon name="store" /></div><div><p className="section-index">{selectedCategory ? "Category" : "Collection in development"}</p><h2>{emptyMessage}</h2><p>{selectedCategory ? "Explore other categories while this collection grows." : "Our merchandise catalogue is being prepared. In the meantime, explore books and practical resources in Evo Vault."}</p><Link className="button button-secondary" href={selectedCategory ? "/store" : "/vault"}>{selectedCategory ? "View all categories" : "Explore Evo Vault"} <span aria-hidden="true">↗</span></Link></div></section> : <>
+        {featured.length > 0 && <section className="store-section" aria-labelledby="store-featured"><div className="store-section-heading"><p className="section-index">Featured</p><h2 id="store-featured">Selected essentials.</h2></div><div className={`store-grid commerce-adaptive-grid count-${Math.min(featured.length,3)}`}>{featured.map((product) => <StorefrontProductCard key={product.id} product={product} />)}</div></section>}
+        {collection.length > 0 && <section className="store-section" aria-labelledby="store-collection"><div className="store-section-heading"><p className="section-index">The collection</p><h2 id="store-collection">Made with intention.</h2></div><div className={`store-grid commerce-adaptive-grid count-${Math.min(collection.length,3)}`}>{collection.map((product) => <StorefrontProductCard key={product.id} product={product} />)}</div></section>}
       </>}
   </main>
 }

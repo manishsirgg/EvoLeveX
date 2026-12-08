@@ -1,0 +1,2 @@
+# Premium commerce UI
+Shared compact catalogue introductions, adaptive featured/collection grids, disjoint Vault featured and remaining books, truthful Store empty state, responsive product details, existing customer account link, price readability and reduced-motion styling. No invented inventory, discounts or delivery promises. No new payment, checkout, entitlement, pricing, stock, variant, auth or database logic. Existing Vault purchase flag and Store cart availability checks unchanged. Cart and checkout functionality not expanded. CI and real browser acceptance pending.
