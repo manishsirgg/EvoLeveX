@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { HomeIcon } from '@/components/site/home-icon'
 import { redirect } from 'next/navigation'
 
 import { createClient } from '@/lib/supabase/server'
@@ -27,12 +28,25 @@ export default async function AccountPage() {
 
   return (
     <section aria-labelledby="account-title" className="space-y-8">
-      <div>
+      <div className="member-welcome">
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-amber-300">Account overview</p>
         <h1 id="account-title" className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Welcome back, {profile?.display_name?.split(' ')[0] || 'member'}.</h1>
-        <p className="mt-3 max-w-2xl text-base leading-7 text-zinc-400">Manage your identity and keep your EvoLeveX account secure.</p>
+        <p className="mt-3 max-w-2xl text-base leading-7 text-zinc-400">Your personal space for deliberate growth. Return to your resources, conversations and account settings.</p>
       </div>
 
+      <section aria-labelledby="member-shortcuts-title">
+        <h2 id="member-shortcuts-title" className="text-xl font-semibold text-white">Continue your evolution</h2>
+        <div className="member-shortcuts">
+          {[
+            {href:'/account/library',title:'My Library',copy:'Access your owned digital books.',icon:'vault'},
+            {href:'/account/orders',title:'Orders',copy:'Review purchase history and status.',icon:'store'},
+            {href:'/account/saved',title:'Saved articles',copy:'Return to your reading list.',icon:'daily'},
+            {href:'/account/saved-videos',title:'Saved videos',copy:'Continue your video discovery.',icon:'tv'},
+            {href:'/account/saved-discussions',title:'Saved discussions',copy:'Revisit meaningful conversations.',icon:'circle'},
+            {href:'/account/security',title:'Security',copy:'Manage your account protection.',icon:'discipline-focus'},
+          ].map(item => <Link key={item.href} href={item.href} className="member-shortcut"><HomeIcon name={item.icon} /><h3>{item.title}</h3><p>{item.copy}</p><span aria-hidden="true">↗</span></Link>)}
+        </div>
+      </section>
       {profileError || !profile ? (
         <div role="alert" className="border border-amber-300/20 bg-amber-300/[0.05] p-5 text-sm leading-6 text-amber-100">
           Your account is active, but your profile could not be loaded. Refresh the page or contact support if this continues.
@@ -58,7 +72,7 @@ export default async function AccountPage() {
           <article className="border border-white/10 bg-zinc-900/40 p-6 sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">Account standing</p>
             <div className="mt-5 flex items-center gap-3">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" aria-hidden="true" />
+              <span className={`h-2.5 w-2.5 rounded-full ${profile.status === "active" ? "bg-emerald-400" : "bg-amber-400"}`} aria-hidden="true" />
               <span className="capitalize text-base font-medium text-white">{profile.status}</span>
             </div>
             <p className="mt-3 text-sm leading-6 text-zinc-400">Your account and security settings are available from this member area.</p>

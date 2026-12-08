@@ -1334,3 +1334,36 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
  .commerce-library .commerce-state-icon { justify-content:start; }
 }
 @media(prefers-reduced-motion:reduce) { .commerce-library img,.commerce-detail img { transition:none; } }
+
+/* Member and authentication presentation, shared official brand assets. */
+.auth-premium { background:radial-gradient(ellipse at 10% 20%,#25223c,transparent 50%),radial-gradient(ellipse at 90% 80%,#243528,transparent 50%),#0b0c10; min-height:calc(100dvh - 2rem); }
+.auth-premium-card { max-width:30rem; background:#15161df5; border-color:#383945; box-shadow:0 1.25rem 5rem #0007; border-radius:.5rem; }
+.auth-premium-card a[aria-label="EvoLeveX home"],.auth-brand-link,.member-brand { display:inline-flex; align-items:center; gap:.65rem; color:#f4f3f8; text-transform:none; font-size:1rem; font-weight:750; letter-spacing:.045em; }
+.auth-brand-icon { width:2.5rem; height:auto; object-fit:contain; flex-shrink:0; }
+.auth-premium-card h1 { line-height:1.18; overflow-wrap:anywhere; }
+.auth-premium-card input:not([type="checkbox"]) { border-radius:.25rem; min-height:48px; background:#0d0e14; }
+.auth-premium-card button,.auth-premium-card .button-light,.auth-premium-card .button-primary,.auth-premium-card .button-secondary { min-height:44px; }
+.member-premium { background:#0b0c10; }
+.member-premium > header { background:#14151b; border-color:#30313a; }
+.member-return { color:var(--accent-bright); font-size:.78rem; font-weight:650; display:inline-flex; align-items:center; gap:.4rem; min-height:44px; }
+.member-sidebar { align-self:start; }
+.member-navigation { scrollbar-width:thin; scrollbar-color:#59513a #14151b; }
+.member-nav-link { display:flex; align-items:center; gap:.6rem; min-height:44px; }
+.member-nav-arrow { margin-left:auto; color:var(--accent); opacity:0; }
+.member-nav-link[aria-current] .member-nav-arrow,.member-nav-link:hover .member-nav-arrow { opacity:1; }
+.member-welcome { padding:clamp(1.2rem,3vw,2rem); border:1px solid #343541; background:radial-gradient(ellipse at 85% 20%,#2b2843,transparent 65%),#15161c; }
+.member-welcome h1 { overflow-wrap:anywhere; }
+.member-shortcuts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem; margin-top:1rem; }
+.member-shortcut { display:block; position:relative; min-width:0; padding:1rem; border:1px solid #343541; background:#15161c; }
+.member-shortcut:hover,.member-shortcut:focus-visible { border-color:var(--accent); background:#20212b; }
+.member-shortcut svg { width:1.6rem;height:1.6rem;color:var(--accent); }
+.member-shortcut h3 { margin:.7rem 0 .4rem; font-size:.95rem; font-weight:650; overflow-wrap:anywhere; }
+.member-shortcut p { font-size:.8rem; color:#b4b5bf; line-height:1.55; }
+.member-shortcut > span { position:absolute; right:.8rem; top:.8rem; color:var(--accent); }
+.member-library-single { grid-template-columns:minmax(0,1fr); }
+.member-library-single .member-library-card { display:grid; grid-template-columns:minmax(0,.6fr) minmax(0,1fr); gap:1.5rem; align-items:start; }
+.member-library-cover { background:radial-gradient(ellipse,#33291e,#14151b 70%); }
+.member-library-single .member-library-cover { max-width:15rem; width:100%; }
+@media(max-width:800px) { .member-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:480px) { .auth-premium { padding-inline:1rem; } .auth-premium-card { padding:1.25rem; } .member-library-single .member-library-card { grid-template-columns:minmax(0,1fr); } .member-return { font-size:.7rem; } }
+@media(prefers-reduced-motion:reduce) { .auth-premium *, .member-premium * { transition:none!important; } }
