@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { HomeIcon } from '@/components/site/home-icon'
 import { notFound } from 'next/navigation'
 
 import { CircleDiscussionCard } from '@/components/circle/discussion-card'
@@ -34,10 +35,10 @@ export default async function CircleTopicPage({ params, searchParams }: TopicPag
   const [discussionResult, startHref] = await Promise.all([getPublicCircleDiscussions(page, topic.id), getCircleStartHref()])
 
   return (
-    <main className="circle-page circle-topic-page">
+    <main className="circle-page circle-topic-page circle-community">
       <Link href="/circle" className="circle-back-link">← All Circle topics</Link>
       <header className="circle-topic-hero">
-        <div className="circle-topic-hero-icon" aria-hidden="true">{topic.icon || 'EC'}</div>
+        <div className="circle-topic-hero-icon" aria-hidden="true"><HomeIcon name="circle" /></div>
         <div>
           <p className="section-kicker">Evo Circle / Topic</p>
           <h1>{topic.name}</h1>
