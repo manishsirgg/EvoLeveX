@@ -31,14 +31,14 @@ export default async function LibraryPage() {
           <Link href="/vault" className="button-light mt-6 inline-flex px-5 py-3 text-sm">Explore Evo Vault</Link>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        <div className={`member-library-grid grid gap-6 sm:grid-cols-2 xl:grid-cols-3 ${library.books.length === 1 ? "member-library-single" : ""}`}>
           {library.books.map((book) => (
-            <article key={book.productId} className="flex flex-col border border-white/10 bg-zinc-900/60 p-5">
-              <div className="aspect-[3/4] overflow-hidden bg-zinc-800">
+            <article key={book.productId} className="member-library-card flex flex-col border border-white/10 bg-zinc-900/60 p-5">
+              <div className="member-library-cover aspect-[3/4] overflow-hidden bg-zinc-800">
                 {book.coverImageUrl ? (
                   // Public catalog covers use the existing Supabase image infrastructure.
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={book.coverImageUrl} alt={`Cover of ${book.name}`} className="h-full w-full object-cover" />
+                  <img src={book.coverImageUrl} alt={`Cover of ${book.name}`} className="h-full w-full object-contain" />
                 ) : <div className="flex h-full items-center justify-center p-6 text-center text-sm text-zinc-500">Evo Vault</div>}
               </div>
               <div className="flex flex-1 flex-col pt-5">

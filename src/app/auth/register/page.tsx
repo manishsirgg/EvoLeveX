@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { FormEvent, useRef, useState } from 'react'
 
 import { createClient } from '@/lib/supabase/client'
@@ -169,12 +170,12 @@ export default function RegisterPage() {
 
   if (confirmationEmail) {
     return (
-      <main className="flex flex-1 items-center justify-center bg-zinc-950 px-6 py-16 text-zinc-100">
+      <main className="auth-premium flex flex-1 items-center justify-center bg-zinc-950 px-6 py-16 text-zinc-100">
         <section
           aria-labelledby="confirmation-title"
-          className="w-full max-w-md border border-white/10 bg-zinc-900/70 p-8 shadow-2xl shadow-black/30 sm:p-10"
+          className="auth-premium-card w-full max-w-md border border-white/10 bg-zinc-900/70 p-8 shadow-2xl shadow-black/30 sm:p-10"
         >
-          <Link href="/" className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-400 hover:text-amber-300" aria-label="EvoLeveX home">EvoLeveX</Link>
+          <Link href="/" className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-400 hover:text-amber-300" aria-label="EvoLeveX home"><Image src="/brand/evolevex-logo.webp" width={48} height={36} alt="" unoptimized className="auth-brand-icon" />EvoLeveX</Link>
           <div className="mt-8 border-l border-amber-400 pl-5">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-amber-300">One last step</p>
             <h1 id="confirmation-title" className="mt-3 text-3xl font-semibold tracking-tight text-white">
@@ -213,9 +214,9 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center bg-zinc-950 px-6 py-12 text-zinc-100 sm:py-16">
-      <section aria-labelledby="register-title" className="w-full max-w-md border border-white/10 bg-zinc-900/70 p-8 shadow-2xl shadow-black/30 sm:p-10">
-        <Link href="/" className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-400 hover:text-amber-300" aria-label="EvoLeveX home">EvoLeveX</Link>
+    <main className="auth-premium flex flex-1 items-center justify-center bg-zinc-950 px-6 py-12 text-zinc-100 sm:py-16">
+      <section aria-labelledby="register-title" className="auth-premium-card w-full max-w-md border border-white/10 bg-zinc-900/70 p-8 shadow-2xl shadow-black/30 sm:p-10">
+        <Link href="/" className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-400 hover:text-amber-300" aria-label="EvoLeveX home"><Image src="/brand/evolevex-logo.webp" width={48} height={36} alt="" unoptimized className="auth-brand-icon" />EvoLeveX</Link>
         <p className="mt-3 text-sm font-medium tracking-wide text-amber-300">Evolve. Elevate. Excel.</p>
         <h1 id="register-title" className="mt-8 text-3xl font-semibold tracking-tight text-white">Create your account</h1>
         <p className="mt-3 text-base leading-7 text-zinc-400">Join EvoLeveX and begin your next level.</p>

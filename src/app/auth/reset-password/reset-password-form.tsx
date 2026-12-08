@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { FormEvent, useRef, useState } from 'react'
 
 import { createClient } from '@/lib/supabase/client'
@@ -61,9 +62,9 @@ export function ResetPasswordForm() {
 
   if (isComplete) {
     return (
-      <main className="flex flex-1 items-center justify-center bg-zinc-950 px-6 py-16 text-zinc-100">
-        <section aria-labelledby="password-updated-title" className="w-full max-w-md border border-white/10 bg-zinc-900/70 p-8 shadow-2xl shadow-black/30 sm:p-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-500">EvoLeveX</p>
+      <main className="auth-premium flex flex-1 items-center justify-center bg-zinc-950 px-6 py-16 text-zinc-100">
+        <section aria-labelledby="password-updated-title" className="auth-premium-card w-full max-w-md border border-white/10 bg-zinc-900/70 p-8 shadow-2xl shadow-black/30 sm:p-10">
+          <Link href="/" aria-label="EvoLeveX home" className="auth-brand-link"><Image src="/brand/evolevex-logo.webp" width={48} height={36} alt="" unoptimized className="auth-brand-icon" />EvoLeveX</Link>
           <div className="mt-8 border-l border-amber-400 pl-5">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-amber-300">Password updated</p>
             <h1 id="password-updated-title" className="mt-3 text-3xl font-semibold tracking-tight text-white">Your password has been changed successfully.</h1>
@@ -76,9 +77,9 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center bg-zinc-950 px-6 py-12 text-zinc-100 sm:py-16">
-      <section aria-labelledby="reset-password-title" className="w-full max-w-md border border-white/10 bg-zinc-900/70 p-8 shadow-2xl shadow-black/30 sm:p-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-500">EvoLeveX</p>
+    <main className="auth-premium flex flex-1 items-center justify-center bg-zinc-950 px-6 py-12 text-zinc-100 sm:py-16">
+      <section aria-labelledby="reset-password-title" className="auth-premium-card w-full max-w-md border border-white/10 bg-zinc-900/70 p-8 shadow-2xl shadow-black/30 sm:p-10">
+        <Link href="/" aria-label="EvoLeveX home" className="auth-brand-link"><Image src="/brand/evolevex-logo.webp" width={48} height={36} alt="" unoptimized className="auth-brand-icon" />EvoLeveX</Link>
         <p className="mt-3 text-sm font-medium tracking-wide text-amber-300">Secure your account</p>
         <h1 id="reset-password-title" className="mt-8 text-3xl font-semibold tracking-tight text-white">Choose a new password</h1>
         <p className="mt-3 text-base leading-7 text-zinc-400">Create a new password for your EvoLeveX account.</p>

@@ -20,7 +20,7 @@ export function AccountNav({ showAdmin = false }: { showAdmin?: boolean }) {
   const pathname = usePathname()
 
   return (
-    <nav aria-label="Account navigation" className="flex gap-1 overflow-x-auto lg:flex-col">
+    <nav aria-label="Account navigation" className="member-navigation flex gap-1 overflow-x-auto lg:flex-col">
       {accountLinks.map((link) => {
         const isActive = pathname === link.href
           || (link.href !== '/account' && pathname.startsWith(`${link.href}/`))
@@ -29,14 +29,14 @@ export function AccountNav({ showAdmin = false }: { showAdmin?: boolean }) {
           <Link
             key={link.href}
             href={link.href}
-            aria-current={isActive ? 'page' : undefined}
-            className={`min-w-max border-l-2 px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+            aria-current={isActive ? (pathname === link.href ? 'page' : 'location') : undefined}
+            className={`member-nav-link min-w-max border-l-2 px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
               isActive
                 ? 'border-amber-300 bg-white/[0.06] text-white'
                 : 'border-transparent text-zinc-400 hover:bg-white/[0.03] hover:text-zinc-100'
             }`}
           >
-            {link.label}
+            {link.label}<span aria-hidden="true" className="member-nav-arrow">↗</span>
           </Link>
         )
       })}
