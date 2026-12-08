@@ -84,7 +84,7 @@ export default async function VaultBookPage({ params }: VaultBookPageProps) {
   }
 
   return (
-    <main className="vault-product-page">
+    <main className="vault-product-page commerce-detail">
       <Link className="vault-product-back" href="/vault">← Back to Evo Vault</Link>
 
       <article className="vault-product-layout">
@@ -118,7 +118,7 @@ export default async function VaultBookPage({ params }: VaultBookPageProps) {
             ) : (
               <>
                 <button className="button button-primary vault-buy-button" type="button" disabled>Unavailable</button>
-                <p className="vault-purchase-status">New purchases are currently unavailable. Existing customers can access their resources in their account library.</p>
+                <p className="vault-purchase-status">New purchases are currently unavailable. Existing customers can access their resources in their account library.</p><Link className="commerce-library-link" href="/account">Go to your account <span aria-hidden="true">↗</span></Link>
               </>
             )}
           </div>

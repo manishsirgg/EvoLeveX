@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function StoreProductPage({ params }: Props) {
   const product = await getPublicStoreProduct((await params).slug, await getCurrencyPreference())
   if (!product) notFound()
-  return <main className="store-detail-page">
+  return <main className="store-detail-page commerce-detail">
     <nav className="store-breadcrumbs" aria-label="Breadcrumb"><Link href="/store">Evo Store</Link><span aria-hidden="true">/</span><Link href={`/store?category=${encodeURIComponent(product.category.slug)}`}>{product.category.name}</Link></nav>
     <article className="store-detail-layout">
       <section aria-label={`${product.name} imagery`}><StorefrontGallery images={product.images} productName={product.name} /></section>

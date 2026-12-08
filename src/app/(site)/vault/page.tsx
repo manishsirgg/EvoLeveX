@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { HomeIcon } from '@/components/site/home-icon'
 
 import { formatMoney } from '@/lib/currency'
 import { getCurrencyPreference } from '@/lib/currency-preference'
@@ -66,7 +67,7 @@ function ProductCard({ product }: { product: CatalogProduct }) {
 function CatalogState({ error = false }: { error?: boolean }) {
   return (
     <section className="vault-catalog-state" aria-live="polite">
-      <span aria-hidden="true">{error ? '!' : '01'}</span>
+      <span className="commerce-state-icon" aria-hidden="true"><HomeIcon name="vault" /></span>
       <div>
         <p className="section-index">{error ? 'Catalog unavailable' : 'Collection in progress'}</p>
         <h2>{error ? 'The Vault is temporarily closed.' : 'The next tools are being forged.'}</h2>
@@ -93,13 +94,14 @@ export default async function VaultPage() {
     return { ...product, formattedPrice: formatMoney(price.amount, price.currency) }
   }))
   const featured = products.filter((product) => product.isFeatured)
+  const collection = products.filter((product) => !product.isFeatured)
 
   return (
-    <main className="vault-catalog-page">
-      <header className="vault-catalog-hero">
+    <main className="vault-catalog-page commerce-library">
+      <header className="vault-catalog-hero commerce-intro"><div>
         <p className="section-kicker">Knowledge / Application</p>
         <h1>Evo <em>Vault</em></h1>
-        <p>Books, guides and courses engineered for practical application—built to help men think clearly, act deliberately and evolve with purpose.</p>
+        <p>Books, guides and courses engineered for practical application—built to help men think clearly, act deliberately and evolve with purpose.</p></div><div className="commerce-intro-art" aria-hidden="true"><HomeIcon name="vault" /><span>KNOWLEDGE INTO ACTION</span></div>
       </header>
 
       {catalog.hasError ? <CatalogState error /> : products.length === 0 ? <CatalogState /> : (
@@ -110,21 +112,21 @@ export default async function VaultPage() {
                 <div><p className="section-index">Featured</p><h2 id="vault-featured-title">Start here.</h2></div>
                 <p>Selected tools for deeper work and immediate, real-world application.</p>
               </div>
-              <div className="vault-featured-grid">
+              <div className={`vault-featured-grid commerce-adaptive-grid count-${Math.min(featured.length,3)}`}>
                 {featured.map((product) => <ProductCard key={product.id} product={product} />)}
               </div>
             </section>
           )}
 
-          <section className="vault-collection" aria-labelledby="vault-collection-title">
+          {collection.length > 0 && <section className="vault-collection" aria-labelledby="vault-collection-title">
             <div className="vault-catalog-section-heading">
               <div><p className="section-index">The collection</p><h2 id="vault-collection-title">Built to be used.</h2></div>
-              <p>{products.length} {products.length === 1 ? 'resource' : 'resources'} for the work that happens beyond inspiration.</p>
+              <p>{collection.length} {collection.length === 1 ? 'resource' : 'resources'} for the work that happens beyond inspiration.</p>
             </div>
-            <div className="vault-catalog-grid">
-              {products.map((product) => <ProductCard key={product.id} product={product} />)}
+            <div className={`vault-catalog-grid commerce-adaptive-grid count-${Math.min(collection.length,3)}`}>
+              {collection.map((product) => <ProductCard key={product.id} product={product} />)}
             </div>
-          </section>
+          </section>}
         </>
       )}
     </main>
