@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { HomeIcon } from '@/components/site/home-icon'
 
 import { ArticleCard } from '@/components/daily/article-card'
 import { CategoryNavigation } from '@/components/daily/category-navigation'
@@ -35,16 +36,16 @@ export default async function DailyPage({ searchParams }: DailyPageProps) {
   const { activeCategory, articles, categories, featuredArticle, hasError, hasNextPage } = await getDailyLandingData(categorySlug, page)
 
   return (
-    <main className="daily-page">
-      <header className="daily-hero">
+    <main className="daily-page editorial-library">
+      <header className="daily-hero library-intro"><div className="library-intro-copy">
         <p className="section-kicker">Intelligence / Every day</p>
         <h1>Evo Daily</h1>
-        <p>Clear thinking for the work of becoming more. Practical perspectives on performance, relationships, wealth and life strategy.</p>
+        <p>Clear thinking for the work of becoming more. Practical perspectives on performance, relationships, wealth and life strategy.</p></div><div className="library-intro-art" aria-hidden="true"><HomeIcon name="daily" /><span>READ · REFLECT · APPLY</span></div>
       </header>
 
       <CategoryNavigation categories={categories} activeSlug={activeCategory?.slug} />
 
-      {featuredArticle && <FeaturedArticle article={featuredArticle} />}
+      {!hasError && featuredArticle && <FeaturedArticle article={featuredArticle} />}
 
       <section className="daily-latest" aria-labelledby="latest-heading">
         <div className="daily-section-heading">
@@ -64,7 +65,7 @@ export default async function DailyPage({ searchParams }: DailyPageProps) {
         ) : articles.length === 0 ? (
           <DailyEmptyState categorySlug={activeCategory?.slug} filtered={Boolean(activeCategory)} page={page} featuredOnly={Boolean(featuredArticle)} />
         ) : (
-          <div className="article-grid">
+          <div className={`article-grid library-adaptive-grid count-${Math.min(articles.length, 3)}`}>
             {articles.map((article) => <ArticleCard article={article} key={article.id} />)}
           </div>
         )}

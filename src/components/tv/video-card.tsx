@@ -21,6 +21,7 @@ export function VideoCard({ video }: { video: TvVideoSummary }) {
           {/* Remote overrides and YouTube thumbnails intentionally use the native responsive element. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={video.thumbnailUrl} alt="" loading="lazy" />
+          <span className="tv-card-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 5v14l11-7z" /></svg></span>
           {duration && <span className="tv-duration">{duration}</span>}
         </span>
         <span className="tv-card-copy">

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { HomeIcon } from '@/components/site/home-icon'
 
 type DailyEmptyStateProps = {
   categorySlug?: string
@@ -22,7 +23,7 @@ export function DailyEmptyState({ categorySlug, filtered, page = 1, featuredOnly
 
   return (
     <div className="daily-empty">
-      <span aria-hidden="true">01</span>
+      <span className="daily-empty-symbol" aria-hidden="true"><HomeIcon name="daily" /></span>
       <div>
         <p className="section-index">The next edition</p>
         <h3>{title}</h3>

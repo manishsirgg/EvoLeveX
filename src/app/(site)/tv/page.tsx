@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { HomeIcon } from '@/components/site/home-icon'
+import { socialLinks } from '@/lib/social-links'
 
 import { FeaturedVideo } from '@/components/tv/featured-video'
 import { SeriesCard } from '@/components/tv/series-card'
@@ -40,23 +42,23 @@ export default async function TvPage({ searchParams }: TvPageProps) {
   const beyondResults = !data.hasError && page > 1 && data.videos.length === 0
 
   return (
-    <main className="tv-page">
-      <header className="tv-intro">
+    <main className="tv-page editorial-library">
+      <header className="tv-intro library-intro"><div className="library-intro-copy">
         <p className="section-kicker">Evo TV</p>
         <h1>Watch. Learn.<br /><em>Evolve.</em></h1>
-        <p>Sharp ideas, practical strategy and uncompromising conversations for men committed to becoming more.</p>
+        <p>Sharp ideas, practical strategy and uncompromising conversations for men committed to becoming more.</p></div><div className="library-intro-art" aria-hidden="true"><HomeIcon name="tv" /><span>WATCH · REFLECT · APPLY</span></div>
       </header>
-
-      {!data.hasError && data.featuredVideo && <FeaturedVideo video={data.featuredVideo} />}
 
       <nav className="tv-categories" aria-label="Evo TV categories">
         <div>
-          <Link className={!data.activeCategory ? 'active' : undefined} href="/tv">All</Link>
+          <Link className={!data.activeCategory ? 'active' : undefined} aria-current={!data.activeCategory ? 'page' : undefined} href="/tv">All</Link>
           {data.categories.map((category) => (
-            <Link className={data.activeCategory?.id === category.id ? 'active' : undefined} href={`/tv?category=${encodeURIComponent(category.slug)}`} key={category.id}>{category.name}</Link>
+            <Link className={data.activeCategory?.id === category.id ? 'active' : undefined} aria-current={data.activeCategory?.id === category.id ? 'page' : undefined} href={`/tv?category=${encodeURIComponent(category.slug)}`} key={category.id}>{category.name}</Link>
           ))}
         </div>
       </nav>
+
+      {!data.hasError && page === 1 && !data.activeCategory && data.featuredVideo && <FeaturedVideo video={data.featuredVideo} />}
 
       <section className="tv-latest" aria-labelledby="tv-latest-heading">
         <div className="tv-section-heading">
@@ -69,8 +71,8 @@ export default async function TvPage({ searchParams }: TvPageProps) {
         ) : beyondResults ? (
           <div className="tv-empty"><span>End of transmission</span><h3>There are no videos on this page.</h3><p>Return to the beginning to continue exploring Evo TV.</p><Link className="button button-secondary" href={pageHref(1, data.activeCategory?.slug)}>Back to page one</Link></div>
         ) : data.videos.length === 0 ? (
-          <div className="tv-empty"><span>Coming into focus</span><h3>{data.activeCategory ? 'No videos are available in this category.' : data.featuredVideo ? 'More Evo TV is being prepared.' : 'Evo TV is being prepared.'}</h3><p>{data.activeCategory ? 'Explore all videos or check back soon.' : 'New films, conversations and field-tested ideas are on the way.'}</p>{data.activeCategory && <Link className="button button-secondary" href="/tv">Explore all videos</Link>}</div>
-        ) : <div className="tv-video-grid">{data.videos.map((video) => <VideoCard video={video} key={video.id} />)}</div>}
+          <div className="tv-empty"><span>Coming into focus</span><h3>{data.activeCategory ? 'No videos are available in this category.' : data.featuredVideo ? 'More Evo TV is being prepared.' : 'Evo TV is being prepared.'}</h3><p>{data.activeCategory ? 'Explore all videos or check back soon.' : 'New films, conversations and field-tested ideas are on the way.'}</p>{data.activeCategory ? <Link className="button button-secondary" href="/tv">Explore all videos</Link> : <a className="button button-secondary" href={socialLinks[0].href} target="_blank" rel="noopener noreferrer">Watch on YouTube <span aria-hidden="true">↗</span></a>}</div>
+        ) : <div className={`tv-video-grid library-adaptive-grid count-${Math.min(data.videos.length, 3)}`}>{data.videos.map((video) => <VideoCard video={video} key={video.id} />)}</div>}
 
         {!data.hasError && !beyondResults && (page > 1 || data.hasNextPage) && (
           <nav className="tv-pagination" aria-label="Video pages">
@@ -84,7 +86,7 @@ export default async function TvPage({ searchParams }: TvPageProps) {
       {!data.hasError && data.series.length > 0 && (
         <section className="tv-series" aria-labelledby="tv-series-heading">
           <div className="tv-section-heading"><div><p className="section-index">Curated collections</p><h2 id="tv-series-heading">Explore the series</h2></div></div>
-          <div className="tv-series-grid">{data.series.map((series) => <SeriesCard series={series} key={series.id} />)}</div>
+          <div className={`tv-series-grid library-adaptive-grid count-${Math.min(data.series.length, 3)}`}>{data.series.map((series) => <SeriesCard series={series} key={series.id} />)}</div>
         </section>
       )}
     </main>
