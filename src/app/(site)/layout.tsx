@@ -6,8 +6,9 @@ import { StoreCartProvider } from '@/components/store/store-cart-provider'
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <StoreCartProvider><div className="site-shell">
+      <a className="site-skip-link" href="#site-content">Skip to content</a>
       <SiteHeader />
-      {children}
+      <div id="site-content" tabIndex={-1}>{children}</div>
       <SiteFooter />
       <FloatingActions />
     </div></StoreCartProvider>

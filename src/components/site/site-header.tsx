@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
 import { getAvatarPublicUrl } from '@/app/account/avatar'
 import { MobileNavigation } from './mobile-navigation'
-import { ecosystemLinks } from './site-links'
+import { DesktopNavigation } from './desktop-navigation'
 import { CurrencySwitcher } from './currency-switcher'
 import { getCurrencyPreference } from '@/lib/currency-preference'
 import { StoreCartIndicator } from '@/components/store/store-cart-indicator'
@@ -42,11 +42,7 @@ export async function SiteHeader() {
       <div className="site-header-inner">
         <Link href="/" className="site-wordmark" aria-label="EvoLeveX home"><Image src="/brand/evolevex-logo.webp" alt="" width={48} height={36} className="site-brand-emblem" unoptimized /><span>EvoLeveX</span></Link>
 
-        <nav aria-label="Primary navigation" className="site-desktop-nav">
-          {ecosystemLinks.map((link) => (
-            <Link key={link.href} href={link.href}>{link.label}</Link>
-          ))}
-        </nav>
+        <DesktopNavigation />
 
         <div className="site-account-actions">
           <StoreCartIndicator />
