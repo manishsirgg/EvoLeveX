@@ -45,14 +45,14 @@ export default async function CircleDiscussionPage({ params, searchParams }: Pro
   ]) : [null, null]
   const path = `/circle/discussion/${encodeURIComponent(discussion.slug)}`
   const topicHref = discussion.topic ? `/circle/topic/${encodeURIComponent(discussion.topic.slug)}` : '/circle'
-  return <main className="circle-page circle-detail-page">
+  return <main className="circle-page circle-detail-page circle-community">
     <Link href={topicHref} className="circle-back-link">← Back to {discussion.topic?.name ?? 'Evo Circle'}</Link>
     {(await searchParams).created === '1' && <p role="status" className="circle-success">Discussion published successfully.</p>}
     <article className="circle-detail">
       <header className="circle-detail-header">
         <div className="circle-detail-labels">{discussion.topic ? <Link href={topicHref}>{discussion.topic.name}</Link> : <span>Evo Circle</span>}{discussion.pinned ? <span>Pinned</span> : null}{discussion.locked ? <span>Replies locked</span> : null}</div>
         <h1>{discussion.title}</h1>
-        <div className="circle-detail-meta"><span>By {discussion.authorName}</span><time dateTime={discussion.created_at}>{formatDate(discussion.created_at)} UTC</time><CircleDiscussionViewTracker slug={discussion.slug} initialCount={viewCount} /></div>
+        <div className="circle-detail-meta"><span className="circle-author"><span className="circle-author-initial" aria-hidden="true">{Array.from(discussion.authorName.replace(/^@/, '').trim())[0]?.toUpperCase() || 'M'}</span>By {discussion.authorName}</span><time dateTime={discussion.created_at}>{formatDate(discussion.created_at)} UTC</time><CircleDiscussionViewTracker slug={discussion.slug} initialCount={viewCount} /></div>
       </header>
       <div className="circle-detail-body">{discussion.body}</div>
       <div className="circle-detail-actions"><CircleLikeControl id={discussion.id} path={path} authenticated={Boolean(conversation.user)} initiallyLiked={Boolean(discussionLike?.data)} initialCount={conversation.discussionLikeCount} kind="discussion" /><CircleDiscussionShare title={discussion.title} url={canonical(discussion.slug)} /><CircleDiscussionBookmark discussionId={discussion.id} path={path} authenticated={Boolean(conversation.user)} initiallySaved={Boolean(discussionBookmark?.data)} />{discussion.author_id !== conversation.user?.id ? <CircleReportControl targetType="discussion" targetId={discussion.id} path={path} authenticated={Boolean(conversation.user)} initiallyReported={conversation.discussionReported} /> : null}</div>

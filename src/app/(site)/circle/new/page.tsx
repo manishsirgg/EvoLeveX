@@ -19,7 +19,7 @@ export default async function NewCircleDiscussionPage() {
   const { topics, hasError } = await getActiveCircleTopics()
 
   return (
-    <main className="circle-page circle-new-page">
+    <main className="circle-page circle-new-page circle-community">
       <Link href="/circle" className="circle-back-link">← Back to Evo Circle</Link>
       <header className="circle-new-header">
         <p className="section-kicker">Evo Circle / Member discussion</p>

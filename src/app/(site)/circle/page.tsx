@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { HomeIcon } from '@/components/site/home-icon'
 
 import { CircleDiscussionCard } from '@/components/circle/discussion-card'
 import { CirclePagination } from '@/components/circle/pagination'
@@ -25,31 +26,18 @@ export default async function CirclePage({ searchParams }: { searchParams: Promi
   ])
 
   return (
-    <main className="circle-page">
+    <main className="circle-page circle-community">
       <header className="circle-hero">
         <div>
           <p className="section-kicker">Evo Circle</p>
           <h1>Better men build<br />better conversations.</h1>
           <p>Exchange perspective with men committed to thinking clearly, acting deliberately, and raising the standard in every arena of life.</p>
-          <Link href={startHref} className="button button-primary">Start a discussion <span aria-hidden="true">→</span></Link>
+          <div className="circle-hero-actions"><Link href={startHref} className="button button-primary">Start a discussion <span aria-hidden="true">→</span></Link><a href="#circle-topics-heading" className="button button-secondary">Browse topics</a></div>
         </div>
-        <p className="circle-hero-code" aria-hidden="true">EC / 01</p>
+        <div className="circle-community-art" aria-hidden="true"><HomeIcon name="circle" /><span>CONNECT · CHALLENGE · GROW</span></div>
       </header>
 
-      <section className="circle-topics" aria-labelledby="circle-topics-heading">
-        <div className="circle-section-heading">
-          <div><p className="section-index">Choose your arena</p><h2 id="circle-topics-heading">Topics</h2></div>
-          <p>Find the conversation where your experience, questions, and perspective can move the community forward.</p>
-        </div>
-        {topicResult.hasError ? (
-          <div className="circle-notice" role="status"><p>TOPICS UNAVAILABLE</p><h2>We&apos;re restoring the Circle.</h2><span>Please return shortly to explore the community topics.</span></div>
-        ) : topicResult.topics.length ? (
-          <div className="circle-topic-grid">{topicResult.topics.map((topic, index) => <CircleTopicCard key={topic.id} topic={topic} index={index} />)}</div>
-        ) : (
-          <div className="circle-empty"><span>01</span><div><p className="section-index">The rooms are being prepared</p><h3>Topics are coming soon.</h3><p>The first Evo Circle arenas will appear here as they open.</p></div></div>
-        )}
-      </section>
-
+      <div className="circle-community-layout">
       <section className="circle-discussions" aria-labelledby="circle-discussions-heading">
         <div className="circle-section-heading circle-discussion-heading">
           <div><p className="section-index">From the community</p><h2 id="circle-discussions-heading">Recent discussions</h2></div>
@@ -64,6 +52,23 @@ export default async function CirclePage({ searchParams }: { searchParams: Promi
         )}
         {!discussionResult.hasError ? <CirclePagination basePath="/circle" hasNextPage={discussionResult.hasNextPage} page={page} /> : null}
       </section>
+        <aside className="circle-discovery-sidebar" aria-label="Community discovery">
+      <section className="circle-topics" aria-labelledby="circle-topics-heading">
+        <div className="circle-section-heading">
+          <div><p className="section-index">Choose your arena</p><h2 id="circle-topics-heading">Topics</h2></div>
+          <p>Find the conversation where your experience, questions, and perspective can move the community forward.</p>
+        </div>
+        {topicResult.hasError ? (
+          <div className="circle-notice" role="status"><p>TOPICS UNAVAILABLE</p><h2>We&apos;re restoring the Circle.</h2><span>Please return shortly to explore the community topics.</span></div>
+        ) : topicResult.topics.length ? (
+          <div className="circle-topic-grid">{topicResult.topics.map((topic, index) => <CircleTopicCard key={topic.id} topic={topic} index={index} />)}</div>
+        ) : (
+          <div className="circle-empty"><span>01</span><div><p className="section-index">The rooms are being prepared</p><h3>Topics are coming soon.</h3><p>The first Evo Circle arenas will appear here as they open.</p></div></div>
+        )}
+      </section>
+          <section className="circle-community-guide" aria-labelledby="circle-guide-heading"><p className="section-index">The Circle standard</p><h2 id="circle-guide-heading">Make every contribution count.</h2><p>Ask thoughtful questions, share useful experience and challenge ideas respectfully.</p><Link href="/community-guidelines" className="text-link">Community guidelines <span aria-hidden="true">↗</span></Link></section>
+        </aside>
+      </div>
     </main>
   )
 }

@@ -7,9 +7,10 @@ function formatDate(value: string) {
 }
 
 export function CircleDiscussionCard({ discussion, showTopic = true }: { discussion: CircleDiscussionSummary; showTopic?: boolean }) {
+  const initial = Array.from(discussion.authorName.replace(/^@/, '').trim())[0]?.toUpperCase() || 'M'
   return (
     <article className={`circle-discussion-card${discussion.pinned ? ' circle-discussion-pinned' : ''}`}>
-      <div className="circle-discussion-mark" aria-hidden="true">{discussion.pinned ? '◆' : '○'}</div>
+      <div className="circle-discussion-mark" aria-hidden="true">{initial}</div>
       <div className="circle-discussion-copy">
         <div className="circle-discussion-labels">
           {discussion.pinned ? <span className="circle-pinned-label">Pinned</span> : null}
@@ -22,6 +23,7 @@ export function CircleDiscussionCard({ discussion, showTopic = true }: { discuss
           <time dateTime={discussion.created_at}>{formatDate(discussion.created_at)} UTC</time>
           <span>{discussion.view_count.toLocaleString('en')} {discussion.view_count === 1 ? 'view' : 'views'}</span>
         </div>
+        <Link className="circle-discussion-open" href={`/circle/discussion/${encodeURIComponent(discussion.slug)}`}>Read discussion <span aria-hidden="true">↗</span></Link>
       </div>
     </article>
   )
