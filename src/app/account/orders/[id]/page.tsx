@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import {getStoreShipment} from '@/lib/store-shipment'
+import {StoreShipmentSummary} from '@/components/store/store-shipment-summary'
 import { notFound, redirect } from 'next/navigation'
 
 import { createClient } from '@/lib/supabase/server'
@@ -18,6 +20,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
     <div role="alert" className="border border-amber-300/20 bg-amber-300/[0.05] p-5 text-sm text-amber-100">This order could not be loaded. Refresh the page or try again shortly.</div>
   </section>
   const order = result.data
+  const shipping = process.env.STORE_MANUAL_FULFILMENT_ENABLED==='true' && order.items.some(i=>i.source==='store') ? await getStoreShipment(supabase,order.id) : null
 
   return <section aria-labelledby="order-title" className="space-y-8">
     <div>
@@ -55,6 +58,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       </section>
     </div>
 
+    {shipping&&<section className="space-y-4 border border-white/10 p-5"><h2 className="text-xl font-semibold">Shipment tracking</h2><StoreShipmentSummary {...shipping}/></section>}
     <section aria-labelledby="items-heading">
       <h2 id="items-heading" className="text-xl font-semibold text-white">Items</h2>
       <ul className="mt-4 divide-y divide-white/10 border border-white/10 bg-zinc-900/50">{order.items.map((item) => {
