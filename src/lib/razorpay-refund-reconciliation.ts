@@ -70,7 +70,9 @@ export async function reconcileRazorpayRefundReceipt(
   if(localError||!local){await fail('local_payment_unavailable');return {outcome:'unavailable',retryable:true}}
   const {data:lines,error:linesError}=await supabase.from('order_items').select('source').eq('order_id',local.order_id)
   if(linesError||!lines?.length){await fail('local_order_unavailable');return {outcome:'unavailable',retryable:true}}
-  if(!lines.every(line=>line.source==='evo_vault')){await fail('store_refund_reconciliation_required');return {outcome:'unavailable',retryable:true}}
+  const isStore=lines.every(line=>line.source==='store')
+  if(!isStore&&!lines.every(line=>line.source==='evo_vault')){await fail('mixed_order_unsupported');return {outcome:'failed',retryable:false}}
+  if(isStore&&!process.env.RAZORPAY_KEY_ID?.startsWith('rzp_live_')){await fail('store_refund_reconciliation_required');return {outcome:'unavailable',retryable:true}}
   let canonicalRefund
   let canonicalPayment
   try {
@@ -99,6 +101,17 @@ export async function reconcileRazorpayRefundReceipt(
     return { outcome: 'failed', retryable: false }
   }
 
+  if(isStore){
+    const {data:result,error}=await supabase.rpc('reconcile_server_store_refund_event',{
+      p_provider_event_id:input.providerEventId,p_payload_sha256:input.payloadSha256,
+      p_provider_refund_id:canonicalRefund.id,p_provider_payment_id:canonicalRefund.payment_id,
+      p_provider_order_id:canonicalPayment.order_id,p_refund_amount:canonicalRefund.amount,
+      p_canonical_refunded:canonicalPayment.amount_refunded,p_provider_currency:canonicalRefund.currency,
+      p_provider_created_at:new Date(canonicalRefund.created_at*1000).toISOString(),
+    })
+    if(error||result?.processing_status!=='processed'){await fail('store_refund_reconciliation_required');return {outcome:'unavailable',retryable:true}}
+    return {outcome:'processed',retryable:false}
+  }
   const { data: reconciled, error: reconcileError } = await supabase.rpc(
     'reconcile_processed_razorpay_refund',
     {

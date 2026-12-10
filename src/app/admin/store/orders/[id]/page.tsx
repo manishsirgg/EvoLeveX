@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import {StoreExpiryControl} from './expiry-control'
 import {notFound} from 'next/navigation'
 import {requireAdmin} from '@/lib/admin-auth'
 import {getAdminStoreOrderDetail} from '@/lib/admin-store-order-detail'
@@ -27,9 +28,11 @@ export default async function AdminStoreOrderDetailPage({params}:{params:Promise
   <div>
    <Link href="/admin/store/orders" className="text-sm font-semibold text-amber-300 hover:text-amber-200">← Store orders</Link>
    <h1 id="store-order-detail-title" className="mt-4 break-words text-3xl font-semibold">Order {order?orderReference(order.id):'details'}</h1>
-   <p className="mt-3 text-sm text-zinc-400">Read-only order inspection. Payment and fulfilment actions are not available here.</p>
+   <p className="mt-3 text-sm text-zinc-400">Order inspection and authorized reconciliation.</p>
   </div>
   {error||!order?<p role="alert" className="border border-rose-400/30 p-5 text-sm text-rose-200">The order could not be loaded. No records were changed.</p>:<>
+   {order.status==='cancelled'&&['paid','partially_refunded'].includes(order.payment_status)&&<p role="alert" className="border border-amber-300/40 p-4">Late payment captured. Do not ship. Reconcile and refund through Razorpay.</p>}
+   {process.env.STORE_OPERATOR_EXPIRY_ENABLED==='true'&&order.status==='pending'&&order.payment_status==='pending'&&<StoreExpiryControl orderId={order.id}/>}
    <div className="grid gap-5 lg:grid-cols-2">
     <section className="border border-white/10 bg-zinc-900/40 p-5" aria-label="Order and payment summary">
      <h2 className="text-lg font-semibold">Order summary</h2>
