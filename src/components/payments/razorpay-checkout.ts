@@ -91,6 +91,7 @@ function loadCheckoutScript() {
 
 export async function openRazorpayCheckout(
   order: TrustedRazorpayOrder,
+  description = 'Evo Vault digital book',
 ): Promise<RazorpayCheckoutResult> {
   await loadCheckoutScript()
   if (!window.Razorpay) throw new Error('Razorpay Checkout is unavailable.')
@@ -109,7 +110,7 @@ export async function openRazorpayCheckout(
       amount: order.amount,
       currency: order.currency,
       name: 'EvoLeveX',
-      description: 'Evo Vault digital book',
+      description,
       handler: (response) => complete({ outcome: 'success', response }),
       modal: { ondismiss: () => complete({ outcome: 'dismissed' }) },
       theme: { color: '#fbbf24' },

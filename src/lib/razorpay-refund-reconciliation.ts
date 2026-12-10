@@ -66,6 +66,11 @@ export async function reconcileRazorpayRefundReceipt(
     return { outcome: 'unavailable', retryable: true }
   }
 
+  const {data:local,error:localError}=await supabase.from('payments').select('order_id').eq('id',receipt.payment_id).maybeSingle()
+  if(localError||!local){await fail('local_payment_unavailable');return {outcome:'unavailable',retryable:true}}
+  const {data:lines,error:linesError}=await supabase.from('order_items').select('source').eq('order_id',local.order_id)
+  if(linesError||!lines?.length){await fail('local_order_unavailable');return {outcome:'unavailable',retryable:true}}
+  if(!lines.every(line=>line.source==='evo_vault')){await fail('store_refund_reconciliation_required');return {outcome:'unavailable',retryable:true}}
   let canonicalRefund
   let canonicalPayment
   try {

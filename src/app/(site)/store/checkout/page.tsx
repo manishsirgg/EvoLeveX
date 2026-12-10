@@ -1,3 +1,4 @@
+import { storeCustomerPaymentEnabled } from '@/lib/store-customer-payment-enabled'
 import type { Metadata } from 'next'
 import { StoreCheckoutReview } from '@/components/store/store-checkout-review'
 import { getCurrencyPreference } from '@/lib/currency-preference'
@@ -40,6 +41,7 @@ export default async function StoreCheckoutPage() {
     finalizationEnabled={finalizationEnabled}
     paymentPreflightEnabled={paymentPreflightEnabled}
     intentClaimEnabled={intentClaimEnabled}
+    customerPaymentEnabled={storeCustomerPaymentEnabled()}
     addresses={addresses}
     addressLoadFailed={addressLoadFailed}
     isSignedIn={isSignedIn}

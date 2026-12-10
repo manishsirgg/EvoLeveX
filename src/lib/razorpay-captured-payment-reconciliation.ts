@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { fetchRazorpayPayment, RazorpayRequestError } from '@/lib/razorpay'
+import { validateStoreCapture } from '@/lib/store-capture-verification'
 import { safeWebhookErrorCode, validateCanonicalRazorpayPayment } from '@/lib/razorpay-webhook'
 
 type ServiceRoleClient = ReturnType<typeof import('@/lib/supabase/service-role').createServiceRoleClient>
@@ -62,6 +63,12 @@ export async function reconcileRazorpayCapturedPaymentReceipt(
     return { outcome: 'unavailable', retryable: true }
   }
 
+  const {data:local,error:localError}=await supabase.from('payments').select('order_id').eq('id',receipt.payment_id).maybeSingle()
+  if(localError||!local){await fail('local_payment_unavailable');return {outcome:'unavailable',retryable:true}}
+  const {data:lines,error:linesError}=await supabase.from('order_items').select('source').eq('order_id',local.order_id)
+  if(linesError||!lines?.length){await fail('local_order_unavailable');return {outcome:'unavailable',retryable:true}}
+  const isStore=lines.every(line=>line.source==='store')
+  if(!isStore&&!lines.every(line=>line.source==='evo_vault')){await fail('mixed_order_unsupported');return {outcome:'failed',retryable:false}}
   let canonical
   try {
     canonical = await fetchRazorpayPayment(input.providerPaymentId)
@@ -72,7 +79,9 @@ export async function reconcileRazorpayCapturedPaymentReceipt(
   }
 
   try {
-    validateCanonicalRazorpayPayment(canonical, {
+    const validate=isStore?validateStoreCapture:validateCanonicalRazorpayPayment
+    if(isStore&&!process.env.RAZORPAY_KEY_ID?.startsWith('rzp_live_'))throw new Error('store_live_mode_required')
+    validate(canonical, {
       paymentId: input.providerPaymentId,
       orderId: input.providerOrderId,
       amount: String(receipt.amount),
@@ -83,6 +92,13 @@ export async function reconcileRazorpayCapturedPaymentReceipt(
     return { outcome: 'failed', retryable: false }
   }
 
+  if(isStore){
+    const {data:result,error}=await supabase.rpc('reconcile_server_store_capture_event',{
+      p_provider_event_id:input.providerEventId,p_payload_sha256:input.payloadSha256,p_provider_order_id:canonical.order_id,
+      p_provider_payment_id:canonical.id,p_amount_subunits:canonical.amount,p_currency:canonical.currency})
+    if(error||result?.processing_status!=='processed'){await fail('store_capture_reconciliation_required');return {outcome:'unavailable',retryable:true}}
+    return {outcome:'processed',retryable:false}
+  }
   const { data: reconciled, error: reconcileError } = await supabase.rpc(
     'reconcile_captured_razorpay_payment',
     {

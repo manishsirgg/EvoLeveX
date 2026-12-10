@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import {StorePayButton} from './store-pay-button'
 import {useEffect,useRef,useState} from 'react'
 import {useStoreCart} from './store-cart-provider'
 import type {SupportedCurrency} from '@/lib/currency'
@@ -12,7 +13,7 @@ type Resolution={lines:ResolvedStoreCartLine[];summary:StoreCartSummary}
 type ShippingAddressSummary={id:string;is_default:boolean;full_name:string;address_line1:string;city:string;state:string;postal_code:string;country:string}
 type NonpayableQuote={checkout_id:string;country:string;currency:string;subtotal_tax_inclusive:number|string;included_product_tax:number|string;shipping_before_any_applicable_shipping_tax:number|string;shipping_tax_status:string;quote_payable:false}
 
-export function StoreCheckoutReview({currency,reservationEnabled,finalizationEnabled,paymentPreflightEnabled,intentClaimEnabled,addresses,addressLoadFailed,isSignedIn}:{currency:SupportedCurrency;reservationEnabled:boolean;finalizationEnabled:boolean;paymentPreflightEnabled:boolean;intentClaimEnabled:boolean;addresses:ShippingAddressSummary[];addressLoadFailed:boolean;isSignedIn:boolean}) {
+export function StoreCheckoutReview({currency,reservationEnabled,finalizationEnabled,paymentPreflightEnabled,intentClaimEnabled,customerPaymentEnabled=false,addresses,addressLoadFailed,isSignedIn}:{currency:SupportedCurrency;reservationEnabled:boolean;finalizationEnabled:boolean;paymentPreflightEnabled:boolean;intentClaimEnabled:boolean;customerPaymentEnabled?:boolean;addresses:ShippingAddressSummary[];addressLoadFailed:boolean;isSignedIn:boolean}) {
   const {items,isHydrated}=useStoreCart()
   const [addressId,setAddressId]=useState('')
   const [submitting,setSubmitting]=useState(false)
@@ -176,7 +177,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
   return <main className="mx-auto max-w-3xl space-y-6 px-5 py-12">
     <p className="text-xs font-bold uppercase tracking-widest text-amber-300">Evo Store · Checkout foundation</p>
     <h1 className="text-3xl font-semibold">Review your physical order</h1>
-    <p className="text-zinc-300">{reservationEnabled?'Controlled unpaid checkout reservation pilot. Payments are not available yet.':'This is an order-readiness preview. Payment and order submission are not yet available.'}</p>
+    <p className="text-zinc-300">{customerPaymentEnabled?'Review your delivery details and final total before paying.':reservationEnabled?'Controlled unpaid checkout reservation pilot. Payments are not available yet.':'This is an order-readiness preview. Payment and order submission are not yet available.'}</p>
     {!isHydrated?<p>Loading your cart…</p>:!items.length?<p>Your cart is empty. <Link href="/store" className="text-amber-300">Continue shopping</Link></p>:<>
       {error&&<p role="alert" className="text-rose-300">{error}</p>}
       {!quote&&!error&&<p role="status">Verifying prices and availability…</p>}
@@ -223,16 +224,16 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
       {finalError&&<p role="alert">Final order charges are unavailable or have changed. No payment was initiated.</p>}
       {intentClaimEnabled&&finalOrder&&preflightStatus==='reviewed'&&<div className="space-y-2">
         <button type="button" className="button-secondary px-4 py-3" disabled={claimStatus==='claiming'||claimStatus==='reserved'} onClick={()=>void claimPaymentIntent()}>{claimStatus==='claiming'?'Reserving intent…':'Reserve payment intent — no charge'}</button>
-        {claimStatus==='reserved'&&<p role="status">Internal intent reserved. No Razorpay order or payment was created.</p>}
+        {claimStatus==='reserved'&&<p role="status">Internal intent reserved.</p>}
         {claimStatus==='unavailable'&&<p role="alert">Intent reservation could not be confirmed. No charge was attempted.</p>}
       </div>}
       {paymentPreflightEnabled&&finalOrder&&<div className="space-y-2">
         <button type="button" className="button-secondary px-4 py-3" disabled={preflightStatus==='checking'} onClick={()=>void checkPaymentReadiness()}>{preflightStatus==='checking'?'Checking…':'Check payment readiness — no charge'}</button>
-        {preflightStatus==='reviewed'&&<p role="status">Order passed database preflight. Provider capability verification and actual payment activation are still required.</p>}
+        {preflightStatus==='reviewed'&&<p role="status">Order passed database preflight.</p>}
         {preflightStatus==='unavailable'&&<p role="alert">Payment readiness could not be confirmed. No charge was attempted.</p>}
       </div>}
       {finalOrder&&<div role="status" className="space-y-2 border border-amber-300/30 p-4">
-        <h3 className="font-semibold">Final order total — payment disabled</h3>
+        <h3 className="font-semibold">Final order total</h3>
         <p>Order: {finalOrder.order_id}</p>
         <p>Final amount: {finalOrder.currency} {finalOrder.amount}</p>
         <p>This order is pending and has not been paid. No fulfilment is initiated.</p>
@@ -256,6 +257,6 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
       {!reservationEnabled?<p className="mt-3 text-xs text-amber-200">This is a delivery-readiness preview. Checkout reservations and payment remain unavailable.</p>:null}
     </section>
     <div className="flex flex-wrap gap-3"><Link className="button-secondary px-4 py-3" href="/store/cart">Back to cart</Link>
-      <button type="button" disabled className="button-primary px-4 py-3 opacity-40">Payment unavailable — testing in progress</button></div>
+      {customerPaymentEnabled&&finalOrder&&claimStatus==='reserved'?<StorePayButton key={finalOrder.order_id} order={finalOrder}/>:<button type="button" disabled className="button-primary px-4 py-3 opacity-40">{customerPaymentEnabled?'Complete order review first':'Payment unavailable — testing in progress'}</button>}</div>
   </main>
 }
