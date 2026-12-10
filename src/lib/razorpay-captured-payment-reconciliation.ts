@@ -79,14 +79,21 @@ export async function reconcileRazorpayCapturedPaymentReceipt(
   }
 
   try {
-    const validate=isStore?validateStoreCapture:validateCanonicalRazorpayPayment
-    if(isStore&&!process.env.RAZORPAY_KEY_ID?.startsWith('rzp_live_'))throw new Error('store_live_mode_required')
-    validate(canonical, {
+    validateCanonicalRazorpayPayment(canonical, {
       paymentId: input.providerPaymentId,
       orderId: input.providerOrderId,
       amount: String(receipt.amount),
       currency: receipt.currency,
     })
+    if (isStore) {
+      if (!process.env.RAZORPAY_KEY_ID?.startsWith('rzp_live_')) throw new Error('store_live_mode_required')
+      validateStoreCapture(canonical, {
+        paymentId: input.providerPaymentId,
+        orderId: input.providerOrderId,
+        amount: String(receipt.amount),
+        currency: receipt.currency,
+      })
+    }
   } catch (error) {
     await fail(safeWebhookErrorCode(error))
     return { outcome: 'failed', retryable: false }
