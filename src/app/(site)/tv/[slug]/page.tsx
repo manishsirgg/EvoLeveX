@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { EditorialDiscoverySidebar } from '@/components/site/editorial-discovery-sidebar'
 import { RelatedVideos } from '@/components/tv/related-videos'
 import { VideoBookmark } from '@/components/tv/video-bookmark'
 import { VideoLike } from '@/components/tv/video-like'
@@ -9,7 +10,7 @@ import { VideoPlayer } from '@/components/tv/video-player'
 import { VideoShare } from '@/components/tv/video-share'
 import { VideoViewCount } from '@/components/tv/video-view-count'
 import { formatDuration } from '@/components/tv/video-card'
-import { getPublicTvVideo, getRelatedTvVideos } from '@/lib/tv'
+import { getPublicTvVideo, getRelatedTvVideos, getTvDetailDiscovery } from '@/lib/tv'
 import { createClient } from '@/lib/supabase/server'
 
 type TvVideoPageProps = { params: Promise<{ slug: string }> }
@@ -42,11 +43,12 @@ export default async function TvVideoPage({ params }: TvVideoPageProps) {
   if (!video) notFound()
 
   const supabase = await createClient()
-  const [{ data: { user } }, likeCountResult, viewCountResult, relatedVideos] = await Promise.all([
+  const [{ data: { user } }, likeCountResult, viewCountResult, relatedVideos, discovery] = await Promise.all([
     supabase.auth.getUser(),
     supabase.rpc('get_evo_tv_video_like_count', { video_uuid: video.id }),
     supabase.rpc('get_evo_tv_video_view_count', { video_uuid: video.id }),
     getRelatedTvVideos(video),
+    getTvDetailDiscovery(video.id),
   ])
   const rawLikeCount = Number(likeCountResult.data ?? 0)
   const likeCount = likeCountResult.error || !Number.isSafeInteger(rawLikeCount) || rawLikeCount < 0 ? 0 : rawLikeCount
@@ -62,7 +64,7 @@ export default async function TvVideoPage({ params }: TvVideoPageProps) {
   const description = video.description?.trim()
   const canonical = canonicalUrl(video.slug)
 
-  return <main className="tv-page tv-detail-page">
+  return <main className="tv-page tv-detail-page editorial-detail-layout">
     <article className="tv-detail">
       <Link className="tv-back-link" href="/tv">← Back to Evo TV</Link>
       <header className="tv-detail-header">
@@ -103,7 +105,8 @@ export default async function TvVideoPage({ params }: TvVideoPageProps) {
           <VideoShare title={video.title} description={video.description} url={canonical} />
         </div>
       </div>
+      <RelatedVideos videos={relatedVideos} />
     </article>
-    <RelatedVideos videos={relatedVideos} />
+    <EditorialDiscoverySidebar module="tv" {...discovery} latest={discovery.latest.map(item=>({...item,duration:formatDuration(item.durationSeconds)}))} currentCategory={video.category?.slug}/>
   </main>
 }
