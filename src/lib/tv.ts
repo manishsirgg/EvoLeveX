@@ -388,3 +388,17 @@ export const getTvSeriesPageData = cache(async (slug: string, page = 1): Promise
     hasNextPage: pageRows.length > tvPageSize,
   }
 })
+
+/** Latest public videos use the same effective publication ordering as the library. */
+export async function getTvDetailDiscovery(videoId:string){
+ const supabase=await createClient()
+ const now=new Date().toISOString()
+ const candidates=()=>supabase.from('evo_tv_videos').select(videoFields).eq('active',true).or(publicAt(now)).neq('id',videoId)
+ const [categories,undated,dated]=await Promise.all([
+  supabase.from('evo_daily_categories').select('id,name,slug').eq('is_active',true).order('sort_order').order('name').order('id'),
+  candidates().is('published_at',null).order('created_at',{ascending:false}).order('id').limit(5),
+  candidates().not('published_at','is',null).order('published_at',{ascending:false}).order('id').limit(5),
+ ])
+ const rows=[...(undated.data??[]),...(dated.data??[])] as VideoRow[]
+ return {categories:(categories.data??[]) as TvCategory[],latest:rows.sort(latestFirst).slice(0,5).map(row=>({id:row.id,title:row.title,slug:row.slug,image:thumbnailFor(row),date:row.published_at??row.created_at,durationSeconds:row.duration_seconds})),hasError:Boolean(categories.error||undated.error||dated.error)}
+}

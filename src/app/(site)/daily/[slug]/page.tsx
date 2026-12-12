@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { EditorialDiscoverySidebar } from '@/components/site/editorial-discovery-sidebar'
 import { MagazineArticle } from '@/components/daily/magazine-article'
 import { getArticleBlocks, getBlockResources } from '@/lib/daily-block-data'
-import { articleCanonicalUrl, getDailyArticle, getRelatedDailyArticles, normalizeKeywords } from '@/lib/daily'
+import { articleCanonicalUrl, getDailyArticle, getDailyDetailDiscovery, getRelatedDailyArticles, normalizeKeywords } from '@/lib/daily'
 import { createClient } from '@/lib/supabase/server'
 
 type ArticlePageProps = { params: Promise<{ slug: string }> }
@@ -45,12 +46,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   if (!article) notFound()
 
   const supabase = await createClient()
-  const [{ blocks }, viewCountResult, likeCountResult, userResult, relatedArticles] = await Promise.all([
+  const [{ blocks }, viewCountResult, likeCountResult, userResult, relatedArticles, discovery] = await Promise.all([
     getArticleBlocks(article.id),
     supabase.rpc('get_evo_daily_article_view_count', { article_uuid: article.id }),
     supabase.rpc('get_evo_daily_article_like_count', { article_uuid: article.id }),
     supabase.auth.getUser(),
     getRelatedDailyArticles(article),
+    getDailyDetailDiscovery(article.id),
   ])
   const rawViewCount = Number(viewCountResult.data ?? 0)
   const viewCount = viewCountResult.error || !Number.isSafeInteger(rawViewCount) || rawViewCount < 0 ? 0 : rawViewCount
@@ -65,5 +67,5 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     ])
     : [null, null]
 
-  return <MagazineArticle article={article} blocks={blocks} resources={await getBlockResources(blocks)} viewCount={viewCount} like={{ authenticated: Boolean(user), liked: Boolean(likeResult?.data), count: likeCount }} bookmark={{ authenticated: Boolean(user), saved: Boolean(bookmarkResult?.data) }} shareUrl={articleCanonicalUrl(article.slug, article.canonical_url)} relatedArticles={relatedArticles} />
+  return <MagazineArticle article={article} blocks={blocks} resources={await getBlockResources(blocks)} viewCount={viewCount} like={{ authenticated: Boolean(user), liked: Boolean(likeResult?.data), count: likeCount }} bookmark={{ authenticated: Boolean(user), saved: Boolean(bookmarkResult?.data) }} shareUrl={articleCanonicalUrl(article.slug, article.canonical_url)} relatedArticles={relatedArticles} sidebar={<EditorialDiscoverySidebar module="daily" {...discovery} currentCategory={article.category?.slug}/>} />
 }

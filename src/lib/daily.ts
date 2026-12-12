@@ -244,3 +244,13 @@ export function validCanonicalUrl(value: string | null) {
 export function articleCanonicalUrl(slug: string, canonicalUrl: string | null) {
   return validCanonicalUrl(canonicalUrl) ?? `https://www.evolevex.com/daily/${encodeURIComponent(slug)}`
 }
+
+/** Bounded public discovery list, excluding the article currently being read. */
+export async function getDailyDetailDiscovery(articleId:string){
+ const supabase=await createClient()
+ const [categories,latest]=await Promise.all([
+  supabase.from('evo_daily_categories').select('id,name,slug').eq('is_active',true).order('sort_order').order('name').order('id'),
+  supabase.from('evo_daily_articles').select('id,title,slug,featured_image_url,published_at').eq('status','published').not('published_at','is',null).lte('published_at',new Date().toISOString()).neq('id',articleId).order('published_at',{ascending:false}).order('id').limit(5),
+ ])
+ return {categories:(categories.data??[]) as DailyCategory[],latest:(latest.data??[]).map(row=>({id:row.id,title:row.title,slug:row.slug,image:row.featured_image_url,date:row.published_at})),hasError:Boolean(categories.error||latest.error)}
+}
