@@ -1,3 +1,4 @@
+import { ExperienceSidebar } from '@/components/site/experience-sidebar'
 import { MobileTabBar } from '@/components/site/mobile-tab-bar'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
@@ -9,7 +10,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     <StoreCartProvider><div className="site-shell experience-v2">
       <a className="site-skip-link" href="#site-content">Skip to content</a>
       <SiteHeader />
-      <div id="site-content" tabIndex={-1}>{children}</div>
+      <div className="experience-workspace"><ExperienceSidebar/><div id="site-content" tabIndex={-1}>{children}</div></div>
       <SiteFooter />
       <FloatingActions />
       <MobileTabBar />
