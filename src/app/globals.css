@@ -1470,11 +1470,11 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
 .editorial-detail-layout .article-back,.editorial-detail-layout .tv-back-link { margin:0; padding:.3rem 0; color:#a9aab1; }
 .editorial-detail-layout .article-header,.editorial-detail-layout .tv-detail-header { max-width:none; padding:.8rem 0 1.15rem; }
 .editorial-detail-layout .article-header h1,.editorial-detail-layout .tv-detail-header h1 { margin:.65rem 0 0; font-family:var(--font-montserrat),sans-serif; font-weight:700; font-size:clamp(1.65rem,2.35vw,2.65rem); line-height:1.2; letter-spacing:-.035em; }
-.editorial-detail-layout .article-deck { max-width:70ch; font-size:1.03rem; line-height:1.65; margin:.8rem 0 0; }
+.editorial-detail-layout .article-deck { width:100%; max-width:none; font-size:1.03rem; line-height:1.65; margin:.8rem 0 0; }
 .editorial-detail-layout .article-meta,.editorial-detail-layout .tv-detail-meta { margin-top:.85rem; font-size:.73rem; color:#b0b1b9; line-height:1.55; }
 .editorial-detail-layout .article-actions { margin-top:1rem; }
 .editorial-detail-layout .article-hero-image,.editorial-detail-layout .tv-player { border-radius:.3rem; box-shadow:none; }
-.editorial-detail-layout .magazine-body { max-width:75ch; margin:1.6rem 0 0; font-size:1.05rem; line-height:1.75; }
+.editorial-detail-layout .magazine-body { width:100%; max-width:none; margin:1.6rem 0 0; font-size:1.05rem; line-height:1.75; }
 .editorial-detail-layout .article-paragraph { margin:0 0 1.2rem; }
 .editorial-prose-block { overflow-wrap:anywhere; }
 .editorial-prose-block .editorial-prose-heading { margin:1.4rem 0 .65rem; font-size:1.35rem; font-weight:700; line-height:1.4; color:#f4f2eb; }
@@ -1484,7 +1484,7 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
 .editorial-prose-bullet > span:first-child { color:var(--accent); }
 .editorial-detail-layout .tv-detail-body { padding-top:.9rem; gap:1rem; }
 .editorial-detail-layout .tv-action-row { padding-bottom:.85rem; border-bottom:1px solid #30313a; }
-.editorial-detail-layout .tv-description { max-width:75ch; color:#c5c6ce; font-size:1rem; line-height:1.7; }
+.editorial-detail-layout .tv-description { width:100%; max-width:none; color:#c5c6ce; font-size:1rem; line-height:1.7; }
 .editorial-detail-layout .tv-description > h2 { font-family:var(--font-montserrat),sans-serif; font-size:1.15rem; font-weight:700; letter-spacing:0; text-transform:none; color:var(--foreground); margin:0 0 .75rem; }
 .editorial-formatted-text .editorial-prose-block + .editorial-prose-block { margin-top:.8rem; }
 .editorial-detail-layout .editorial-discovery-panel { border-radius:.35rem; padding:1rem; }
@@ -1505,3 +1505,20 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
 .editorial-commerce-action { font-size:.78rem; color:#c3c3cc; }
 @media(max-width:1023px) { .editorial-detail-layout { grid-template-columns:minmax(0,1fr); } .editorial-commerce { grid-column:1/-1; grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .editorial-detail-layout { padding-inline:.75rem; } .editorial-detail-layout > article { padding:.85rem; } .editorial-commerce { grid-template-columns:minmax(0,1fr); } .editorial-detail-layout .editorial-category-list a { min-height:44px; } }
+
+/* Match prose, header and media edges. Limit the overall workspace instead of
+   leaving an unused column inside the article. Never justify or stretch words. */
+.editorial-detail-layout { max-width:94rem; grid-template-columns:minmax(0,1fr) minmax(17rem,22rem); gap:1.5rem; }
+.editorial-detail-layout .editorial-formatted-text,
+.editorial-detail-layout .editorial-prose-block { width:100%; max-width:none; text-align:start; }
+.editorial-detail-layout .article-header h1,
+.editorial-detail-layout .tv-detail-header h1 { max-width:none; }
+.editorial-detail-layout .magazine-body,
+.editorial-detail-layout .tv-description { overflow-wrap:anywhere; }
+@media(max-width:1023px) {
+ .editorial-detail-layout { grid-template-columns:minmax(0,1fr); gap:1.5rem; }
+}
+@media(min-width:1440px) and (pointer:fine) {
+ .editorial-detail-layout .magazine-body,
+ .editorial-detail-layout .tv-description { font-size:1.12rem; line-height:1.75; }
+}
