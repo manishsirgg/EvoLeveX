@@ -105,7 +105,7 @@ export default async function HomePage() {
       </section>}/>
 
       <aside className="experience-quick-rail" aria-label="Explore the ecosystem">
-       {areas.filter(area=>area.href!=='/daily').map(area=><Link key={area.href} href={area.href} className="experience-rail-card"><span className="experience-rail-art" aria-hidden="true">{area.href==='/tv'&&latestVideo?.thumbnailUrl?<ArticleImage src={latestVideo.thumbnailUrl} alt=""/>:area.href==='/vault'&&vault?.products[0]?.coverImageUrl?<ArticleImage src={vault.products[0].coverImageUrl} alt=""/>:<HomeIcon name={area.href.slice(1)}/>}</span><div className="experience-rail-copy"><h2>{area.title}</h2><p>{area.copy}</p><span>Explore →</span></div></Link>)}
+       {areas.filter(area=>area.href!=='/daily').map(area=><Link key={area.href} href={area.href} className="experience-rail-card"><span className="experience-rail-art" aria-hidden="true">{area.href==='/tv'&&latestVideo?.thumbnailUrl?<ArticleImage src={latestVideo.thumbnailUrl} alt=""/>:area.href==='/vault'&&vault?.products[0]?.coverImageUrl?<ArticleImage src={vault.products[0].coverImageUrl} alt=""/>:<Image src={`/brand/discovery/${area.href.slice(1)}.svg`} alt="" width={512} height={256} unoptimized loading="lazy"/>}</span><div className="experience-rail-copy"><h2>{area.title}</h2><p>{area.copy}</p><span>Explore →</span></div></Link>)}
       </aside>
       </div>
       <section className="experience-briefing" aria-label="Featured intelligence">
@@ -135,8 +135,8 @@ export default async function HomePage() {
           {disciplines.map((discipline, index) => {
  const slug=disciplineSlugs[index]
  const category=daily?.categories.find(c=>c.slug===slug)
- const article=[featured,...(daily?.articles??[])].find(a=>a?.category?.slug===slug&&a.featured_image_url)
- return <li key={discipline}><Link className="experience-category-card" href={category?`/daily?category=${encodeURIComponent(slug)}`:'/daily'}><span className="experience-category-art">{article?.featured_image_url?<ArticleImage src={article.featured_image_url} alt=""/>:<span className="experience-category-symbol" data-category={slug}><HomeIcon name={slug}/></span>}</span><span className="experience-category-copy"><strong>{category?.name??discipline}</strong><small>{disciplineDescriptions[index]}</small><span>Explore →</span></span></Link></li>
+ 
+ return <li key={discipline}><Link className="experience-category-card" href={category?`/daily?category=${encodeURIComponent(slug)}`:'/daily'}><span className="experience-category-art"><Image src={`/brand/discovery/${slug}.svg`} alt="" width={512} height={256} unoptimized loading="lazy"/></span><span className="experience-category-copy"><strong>{category?.name??discipline}</strong><small>{disciplineDescriptions[index]}</small><span>Explore →</span></span></Link></li>
  })}
         </ol>
       </section>
