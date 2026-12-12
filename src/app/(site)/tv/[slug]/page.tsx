@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { getCrossEditorialDiscovery } from '@/lib/editorial-cross-discovery'
+import { EditorialCrossSection } from '@/components/site/editorial-cross-section'
 import { EditorialDiscoverySidebar } from '@/components/site/editorial-discovery-sidebar'
 import { RelatedVideos } from '@/components/tv/related-videos'
 import { VideoBookmark } from '@/components/tv/video-bookmark'
@@ -43,12 +45,13 @@ export default async function TvVideoPage({ params }: TvVideoPageProps) {
   if (!video) notFound()
 
   const supabase = await createClient()
-  const [{ data: { user } }, likeCountResult, viewCountResult, relatedVideos, discovery] = await Promise.all([
+  const [{ data: { user } }, likeCountResult, viewCountResult, relatedVideos, discovery, cross] = await Promise.all([
     supabase.auth.getUser(),
     supabase.rpc('get_evo_tv_video_like_count', { video_uuid: video.id }),
     supabase.rpc('get_evo_tv_video_view_count', { video_uuid: video.id }),
     getRelatedTvVideos(video),
     getTvDetailDiscovery(video.id),
+    getCrossEditorialDiscovery('daily',video.category?.id??null),
   ])
   const rawLikeCount = Number(likeCountResult.data ?? 0)
   const likeCount = likeCountResult.error || !Number.isSafeInteger(rawLikeCount) || rawLikeCount < 0 ? 0 : rawLikeCount
@@ -106,7 +109,8 @@ export default async function TvVideoPage({ params }: TvVideoPageProps) {
         </div>
       </div>
       <RelatedVideos videos={relatedVideos} />
+      <EditorialCrossSection target="daily" entries={cross.related} categorySlug={video.category?.slug} hasError={cross.hasError}/>
     </article>
-    <EditorialDiscoverySidebar module="tv" {...discovery} latest={discovery.latest.map(item=>({...item,duration:formatDuration(item.durationSeconds)}))} currentCategory={video.category?.slug}/>
+    <EditorialDiscoverySidebar module="tv" {...discovery} suggested={cross.suggested} suggestedError={cross.hasError} latest={discovery.latest.map(item=>({...item,duration:formatDuration(item.durationSeconds)}))} currentCategory={video.category?.slug}/>
   </main>
 }
