@@ -1367,3 +1367,49 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
 @media(max-width:800px) { .member-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:480px) { .auth-premium { padding-inline:1rem; } .auth-premium-card { padding:1.25rem; } .member-library-single .member-library-card { grid-template-columns:minmax(0,1fr); } .member-return { font-size:.7rem; } }
 @media(prefers-reduced-motion:reduce) { .auth-premium *, .member-premium * { transition:none!important; } }
+
+
+/* Compact desktop density: normal browser zoom, relative typography and spacing.
+   Preserve default root size and touch controls on smaller/coarse-pointer screens.
+   Percentages respect the user's browser font preference; no CSS zoom or transform. */
+@media (min-width: 1024px) and (pointer: fine) {
+  html { font-size: 87.5%; }
+  :root { --content-width: 104rem; }
+  .site-header-inner { min-height: 4.65rem; }
+  .site-desktop-nav { gap: clamp(1rem,1.5vw,1.8rem); }
+  .site-account-actions { gap: .9rem; }
+  .site-footer { padding-block: 2.75rem 1.5rem; }
+  .site-footer-inner { padding-bottom: 2.25rem; gap: 2rem; }
+  .premium-home .home-discovery-hero { min-height: 0; padding-block: 2.25rem; gap: 2.5rem; }
+  .premium-home .home-hero h1 { font-size: clamp(2.5rem,3.5vw,4rem); }
+  .home-hero-cinematic { max-height: 29rem; }
+  .home-feed-section { padding-block: 2.25rem; }
+  .home-feed-heading { margin-bottom: 1rem; }
+  .home-feed-heading h2 { font-size: clamp(1.7rem,2.5vw,2.5rem); }
+  .home-feed-section .home-feed-grid { gap: 1rem; }
+  .editorial-library .library-intro,
+  .circle-community .circle-hero,
+  .commerce-library .commerce-intro { margin-block: 1rem; padding: 1.5rem 2rem; gap: 1.25rem; }
+  .editorial-library .library-intro h1,
+  .circle-community .circle-hero h1,
+  .commerce-library .commerce-intro h1 { font-size: clamp(2.4rem,3.4vw,3.5rem); }
+  .editorial-library .daily-latest,.editorial-library .tv-latest,.editorial-library .tv-series,
+  .commerce-library .vault-featured,.commerce-library .vault-collection,.commerce-library .store-section { padding-top: 1.75rem; }
+  .editorial-library .featured-copy h2,.editorial-library .tv-featured-copy h2,
+  .editorial-library .daily-section-heading h2,.editorial-library .tv-section-heading h2,
+  .commerce-library .vault-catalog-section-heading h2,.commerce-library .store-section-heading h2,
+  .circle-community .circle-section-heading h2 { font-size: clamp(1.5rem,2.2vw,2.2rem); }
+  .editorial-library .featured-image,.editorial-library .tv-featured-visual { max-height: 25rem; }
+  .commerce-detail .vault-product-panel h1,.commerce-detail .store-detail-panel h1 { font-size: clamp(1.8rem,2.6vw,2.8rem); }
+  .commerce-detail .vault-product-cover img { max-height: 28rem; }
+  .member-premium .member-shell,.admin-premium .admin-shell { gap: 1.5rem; padding-block: 1.5rem; }
+  .member-premium > header > div,.admin-premium > header > div { padding-block: .85rem; }
+  .admin-premium main,.member-premium .member-content { line-height: 1.5; }
+  .admin-premium main :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea),
+  .member-premium .member-content :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) { font-size: max(.875rem, 13px); }
+  .admin-premium main :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select),
+  .member-premium .member-content :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select) { min-height: 36px; }
+  .admin-premium :is(button,a.button-primary,a.button-secondary,a.button-light,a.button-danger),
+  .member-premium :is(button,a.button-primary,a.button-secondary,a.button-light,a.button-danger) { min-height: 32px; }
+  .admin-premium main :is(h1,h2,h3),.member-premium .member-content :is(h1,h2,h3) { overflow-wrap: anywhere; }
+}
