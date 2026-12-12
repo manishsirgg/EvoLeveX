@@ -11,7 +11,7 @@ import { DailyBlock, DailyBlockResources } from '@/lib/daily-blocks'
 import { splitEditorialParagraphs } from '@/lib/daily-paragraphs'
 import { RelatedArticles } from './related-articles'
 
-export function MagazineArticle({ article, blocks, resources, preview = false, viewCount, like, bookmark, shareUrl, relatedArticles = [], sidebar }: { article: DailyArticle; blocks: DailyBlock[]; resources: DailyBlockResources; preview?: boolean; viewCount?: number; like?: { authenticated: boolean; liked: boolean; count: number }; bookmark?: { authenticated: boolean; saved: boolean }; shareUrl?: string; relatedArticles?: DailyArticleSummary[]; sidebar?: React.ReactNode }) {
+export function MagazineArticle({ article, blocks, resources, preview = false, viewCount, like, bookmark, shareUrl, relatedArticles = [], sidebar, crossContent }: { article: DailyArticle; blocks: DailyBlock[]; resources: DailyBlockResources; preview?: boolean; viewCount?: number; like?: { authenticated: boolean; liked: boolean; count: number }; bookmark?: { authenticated: boolean; saved: boolean }; shareUrl?: string; relatedArticles?: DailyArticleSummary[]; sidebar?: React.ReactNode; crossContent?: React.ReactNode }) {
   const paragraphs = splitEditorialParagraphs(article.content)
   const grouped = new Map<number, DailyBlock[]>()
   for (const block of blocks) { const position = Math.min(Math.max(0, block.position_after_paragraph), paragraphs.length); grouped.set(position, [...(grouped.get(position) ?? []), block]) }
@@ -25,5 +25,6 @@ export function MagazineArticle({ article, blocks, resources, preview = false, v
     <div className="magazine-body">{slot(0)}{paragraphs.length ? paragraphs.map((paragraph, index) => <div key={`${index}-${paragraph.slice(0, 20)}`}><p className="article-paragraph">{paragraph.split('\n').map((line, lineIndex) => <span key={lineIndex}>{line}{lineIndex < paragraph.split('\n').length - 1 && <br />}</span>)}</p>{slot(index + 1)}</div>) : <p className="article-content-empty">This article has no body content yet.</p>}</div>
     {article.tags.length > 0 && <footer className="article-tags" aria-label="Article topics"><p>Topics</p><ul>{article.tags.map((tag) => <li key={tag.id}>{tag.name}</li>)}</ul></footer>}
     {!preview && <RelatedArticles articles={relatedArticles} />}
+    {!preview && crossContent}
   </article>{!preview&&sidebar}</main>
 }
