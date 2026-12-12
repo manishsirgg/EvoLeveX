@@ -1,3 +1,4 @@
+import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { HomeIcon } from '@/components/site/home-icon'
@@ -69,6 +70,7 @@ export default async function CirclePage({ searchParams }: { searchParams: Promi
           <section className="circle-community-guide" aria-labelledby="circle-guide-heading"><p className="section-index">The Circle standard</p><h2 id="circle-guide-heading">Make every contribution count.</h2><p>Ask thoughtful questions, share useful experience and challenge ideas respectfully.</p><Link href="/community-guidelines" className="text-link">Community guidelines <span aria-hidden="true">↗</span></Link></section>
         </aside>
       </div>
+      <EcosystemDiscovery current="circle"/>
     </main>
   )
 }

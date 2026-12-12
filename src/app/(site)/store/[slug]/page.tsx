@@ -1,3 +1,4 @@
+import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -42,5 +43,6 @@ export default async function StoreProductPage({ params }: Props) {
       </section>
     </article>
     {product.description && <section className="store-description" aria-labelledby="store-description-title"><p className="section-index">Details</p><h2 id="store-description-title">Designed for deliberate living.</h2><p>{product.description}</p></section>}
-  </main>
+    <EcosystemDiscovery current="store"/>
+    </main>
 }

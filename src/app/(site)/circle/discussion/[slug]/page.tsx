@@ -1,3 +1,4 @@
+import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -63,5 +64,6 @@ export default async function CircleDiscussionPage({ params, searchParams }: Pro
       {discussion.locked ? <p className="circle-locked-notice">This discussion is closed to new replies.</p> : conversation.user ? <CircleReplyComposer discussionId={discussion.id} /> : <div className="circle-sign-in"><p>Join the conversation with your perspective.</p><Link className="button button-secondary" href={`/auth/login?next=${encodeURIComponent(path)}`}>Sign in to reply</Link></div>}
       {conversation.truncated ? <p className="circle-truncated">Showing the first 100 replies in chronological order.</p> : null}
     </section>
-  </main>
+    <EcosystemDiscovery current="circle"/>
+    </main>
 }

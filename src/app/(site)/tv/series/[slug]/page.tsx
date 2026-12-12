@@ -1,3 +1,4 @@
+import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -89,5 +90,6 @@ export default async function TvSeriesPage({ params, searchParams }: TvSeriesPag
         <div>{data.hasNextPage && <Link href={pageHref(data.series.slug, page + 1)} rel="next">Next →</Link>}</div>
       </nav>}
     </section>
-  </main>
+    <EcosystemDiscovery current="tv"/>
+    </main>
 }

@@ -1532,3 +1532,24 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
 @media(max-width:480px) { .site-footer-inner { grid-template-columns:minmax(0,1fr); } }
 
 @media(min-width:1024px) { .site-footer-inner.site-footer-without-donation { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.85fr) minmax(0,.65fr); } }
+
+
+/* Shared cross-module discovery, secondary to each page's primary purpose. */
+.ecosystem-discovery { margin:2.25rem 0 0; padding:1.5rem 0; border-top:1px solid var(--border); min-width:0; }
+.ecosystem-discovery > header { margin-bottom:1rem; }
+.ecosystem-discovery > header h2 { font-size:clamp(1.5rem,2.5vw,2.15rem); font-weight:700; line-height:1.2; margin:.4rem 0; }
+.ecosystem-discovery > header > p:last-child { color:#a5a6ad; font-size:.9rem; }
+.ecosystem-discovery-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start; gap:1rem; }
+.ecosystem-commerce { display:contents; }
+.ecosystem-panel { border-radius:.35rem; }
+.ecosystem-panel h3 { font-size:.85rem; font-weight:650; margin:.8rem 0 .45rem; color:#d4d4db; }
+.ecosystem-discussions { list-style:none; padding:0; margin:0; }
+.ecosystem-discussions li+li { border-top:1px solid #30313a; }
+.ecosystem-discussions a { display:grid; gap:.3rem; padding:.65rem 0; overflow-wrap:anywhere; }
+.ecosystem-discussions strong { font-size:.9rem; line-height:1.4; }
+.ecosystem-discussions span { font-size:.73rem; color:#a5a6ad; }
+.ecosystem-topics { display:flex; flex-wrap:wrap; gap:.35rem; }
+.ecosystem-topics a { display:inline-flex; align-items:center; min-height:32px; border:1px solid #393944; padding:.3rem .55rem; font-size:.76rem; line-height:1.3; }
+.ecosystem-topics a:hover,.ecosystem-discussions a:hover { color:var(--accent-bright); border-color:var(--accent); }
+@media(max-width:1200px) { .ecosystem-discovery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) { .ecosystem-discovery-grid { grid-template-columns:minmax(0,1fr); } .ecosystem-topics a { min-height:44px; } }
