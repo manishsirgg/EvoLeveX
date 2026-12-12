@@ -1,3 +1,4 @@
+import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { HomeIcon } from '@/components/site/home-icon'
@@ -42,5 +43,6 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
         {featured.length > 0 && <section className="store-section" aria-labelledby="store-featured"><div className="store-section-heading"><p className="section-index">Featured</p><h2 id="store-featured">Selected essentials.</h2></div><div className={`store-grid commerce-adaptive-grid count-${Math.min(featured.length,3)}`}>{featured.map((product) => <StorefrontProductCard key={product.id} product={product} />)}</div></section>}
         {collection.length > 0 && <section className="store-section" aria-labelledby="store-collection"><div className="store-section-heading"><p className="section-index">The collection</p><h2 id="store-collection">Made with intention.</h2></div><div className={`store-grid commerce-adaptive-grid count-${Math.min(collection.length,3)}`}>{collection.map((product) => <StorefrontProductCard key={product.id} product={product} />)}</div></section>}
       </>}
-  </main>
+    <EcosystemDiscovery current="store"/>
+    </main>
 }

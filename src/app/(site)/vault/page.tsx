@@ -1,3 +1,4 @@
+import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { HomeIcon } from '@/components/site/home-icon'
@@ -129,6 +130,7 @@ export default async function VaultPage() {
           </section>}
         </>
       )}
+      <EcosystemDiscovery current="vault"/>
     </main>
   )
 }

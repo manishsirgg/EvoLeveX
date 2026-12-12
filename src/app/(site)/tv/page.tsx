@@ -1,3 +1,4 @@
+import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { HomeIcon } from '@/components/site/home-icon'
@@ -89,6 +90,7 @@ export default async function TvPage({ searchParams }: TvPageProps) {
           <div className={`tv-series-grid library-adaptive-grid count-${Math.min(data.series.length, 3)}`}>{data.series.map((series) => <SeriesCard series={series} key={series.id} />)}</div>
         </section>
       )}
+      <EcosystemDiscovery current="tv"/>
     </main>
   )
 }

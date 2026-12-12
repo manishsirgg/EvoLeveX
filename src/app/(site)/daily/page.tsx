@@ -1,3 +1,4 @@
+import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
 import { HomeIcon } from '@/components/site/home-icon'
 
@@ -71,6 +72,7 @@ export default async function DailyPage({ searchParams }: DailyPageProps) {
         )}
         {!hasError && <DailyPagination categorySlug={activeCategory?.slug} hasNextPage={hasNextPage} page={page} />}
       </section>
+      <EcosystemDiscovery current="daily"/>
     </main>
   )
 }

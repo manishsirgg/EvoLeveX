@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import {Suspense} from 'react'
+import {CircleDiscovery} from './ecosystem-discovery'
 import {EditorialCommerce} from './editorial-commerce'
 import {ArticleImage} from '@/components/daily/article-image'
 
@@ -26,6 +27,7 @@ export function EditorialDiscoverySidebar({module,categories,latest,currentCateg
    {suggested.length?<ul className="editorial-latest-list">{suggested.map(item=><li key={item.id}><Link href={crossBase+'/'+encodeURIComponent(item.slug)}><span className="editorial-latest-image"><ArticleImage src={item.image} alt=""/>{item.duration&&<span className="editorial-latest-duration">{item.duration}</span>}</span><span className="editorial-latest-copy"><strong>{item.title}</strong>{item.date&&<time dateTime={item.date}>{new Intl.DateTimeFormat('en',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(item.date))}</time>}</span></Link></li>)}</ul>:<p className="editorial-discovery-note">{suggestedError?'Suggestions temporarily unavailable.':`Explore the ${crossNoun} library for more content.`}</p>}
    <Link className="editorial-discovery-all" href={crossBase}>View all {crossNoun} →</Link>
   </section>
+  <Suspense fallback={null}><CircleDiscovery/></Suspense>
   <Suspense fallback={<p className="editorial-discovery-note">Loading Evo Vault &amp; Store…</p>}><EditorialCommerce/></Suspense>
  </aside>
 }

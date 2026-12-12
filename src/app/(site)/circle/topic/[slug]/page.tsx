@@ -1,3 +1,4 @@
+import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { HomeIcon } from '@/components/site/home-icon'
@@ -63,6 +64,7 @@ export default async function CircleTopicPage({ params, searchParams }: TopicPag
         )}
         {!discussionResult.hasError ? <CirclePagination basePath={`/circle/topic/${encodeURIComponent(topic.slug)}`} hasNextPage={discussionResult.hasNextPage} page={page} /> : null}
       </section>
+      <EcosystemDiscovery current="circle"/>
     </main>
   )
 }

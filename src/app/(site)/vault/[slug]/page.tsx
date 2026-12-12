@@ -1,3 +1,4 @@
+import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -143,6 +144,7 @@ export default async function VaultBookPage({ params }: VaultBookPageProps) {
           )}
         </div>
       )}
+      <EcosystemDiscovery current="vault"/>
     </main>
   )
 }
