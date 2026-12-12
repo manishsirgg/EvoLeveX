@@ -1,7 +1,7 @@
+import {ModuleArt} from '@/components/site/module-art'
 import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { HomeIcon } from '@/components/site/home-icon'
 
 import { CircleDiscussionCard } from '@/components/circle/discussion-card'
 import { CirclePagination } from '@/components/circle/pagination'
@@ -27,7 +27,7 @@ export default async function CirclePage({ searchParams }: { searchParams: Promi
   ])
 
   return (
-    <main className="circle-page circle-community">
+    <main className="circle-page circle-community experience-module-library" data-module="circle">
       <header className="circle-hero">
         <div>
           <p className="section-kicker">Evo Circle</p>
@@ -35,7 +35,7 @@ export default async function CirclePage({ searchParams }: { searchParams: Promi
           <p>Exchange perspective with men committed to thinking clearly, acting deliberately, and raising the standard in every arena of life.</p>
           <div className="circle-hero-actions"><Link href={startHref} className="button button-primary">Start a discussion <span aria-hidden="true">→</span></Link><a href="#circle-topics-heading" className="button button-secondary">Browse topics</a></div>
         </div>
-        <div className="circle-community-art" aria-hidden="true"><HomeIcon name="circle" /><span>CONNECT · CHALLENGE · GROW</span></div>
+        <div className="circle-community-art" aria-hidden="true"><ModuleArt module="circle"/><span>CONNECT · CHALLENGE · GROW</span></div>
       </header>
 
       <div className="circle-community-layout">

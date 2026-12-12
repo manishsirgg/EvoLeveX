@@ -1,6 +1,6 @@
+import {ModuleArt} from '@/components/site/module-art'
 import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
-import { HomeIcon } from '@/components/site/home-icon'
 
 import { ArticleCard } from '@/components/daily/article-card'
 import { CategoryNavigation } from '@/components/daily/category-navigation'
@@ -37,11 +37,11 @@ export default async function DailyPage({ searchParams }: DailyPageProps) {
   const { activeCategory, articles, categories, featuredArticle, hasError, hasNextPage } = await getDailyLandingData(categorySlug, page)
 
   return (
-    <main className="daily-page editorial-library">
+    <main className="daily-page editorial-library experience-module-library" data-module="daily">
       <header className="daily-hero library-intro"><div className="library-intro-copy">
         <p className="section-kicker">Intelligence / Every day</p>
         <h1>Evo Daily</h1>
-        <p>Clear thinking for the work of becoming more. Practical perspectives on performance, relationships, wealth and life strategy.</p></div><div className="library-intro-art" aria-hidden="true"><HomeIcon name="daily" /><span>READ · REFLECT · APPLY</span></div>
+        <p>Clear thinking for the work of becoming more. Practical perspectives on performance, relationships, wealth and life strategy.</p></div><div className="library-intro-art" aria-hidden="true"><ModuleArt module="daily"/><span>READ · REFLECT · APPLY</span></div>
       </header>
 
       <CategoryNavigation categories={categories} activeSlug={activeCategory?.slug} />
