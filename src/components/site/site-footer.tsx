@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
+import { donationsEnabled } from '@/lib/launch-commerce'
 import { DonationButton } from './donation-button'
 import { legalOperator, policyLinks } from '@/lib/public-trust-pages'
 
@@ -12,7 +13,7 @@ export async function SiteFooter() {
   const { data: { user } } = await supabase.auth.getUser()
   return (
     <footer className="site-footer">
-      <div className="site-footer-inner">
+      <div className={`site-footer-inner${donationsEnabled() ? "" : " site-footer-without-donation"}`}>
         <div>
           <Link href="/" className="site-wordmark"><Image src="/brand/evolevex-logo.webp" alt="" width={48} height={36} className="site-brand-emblem" unoptimized /><span>EvoLeveX</span></Link>
           <p>Evolve. Elevate. Excel.</p>
@@ -35,7 +36,7 @@ export async function SiteFooter() {
             <Link href="/auth/register">Join EvoLeveX</Link>
           </>}
         </div>
-        <DonationButton />
+        {donationsEnabled() ? <DonationButton /> : null}
       </div>
       <nav aria-label="Legal and support" className="flex flex-wrap gap-x-5 gap-y-3 border-t border-white/10 py-5 text-sm text-zinc-300">
         {policyLinks.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
