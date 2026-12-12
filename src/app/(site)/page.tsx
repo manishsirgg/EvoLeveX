@@ -76,12 +76,14 @@ export default async function HomePage() {
     sectionData(async () => { const client = await createClient(); const {data} = await client.auth.getUser(); return Boolean(data.user) }),
   ])
   const featured = daily && !daily.hasError ? daily.featuredArticle ?? daily.articles[0] : null
+  const latestVideo = tv && !tv.hasError ? tv.videos[0] ?? tv.featuredVideo : null
   const latestArticles = daily?.articles.filter(article => article.id !== featured?.id).slice(0, 3) ?? []
   const memberHref = member ? '/account' : '/auth/register'
   const memberLabel = member ? 'Your account' : 'Join EvoLeveX free'
   return (
-    <main className="premium-home">
-      <section className="home-hero home-discovery-hero" aria-labelledby="home-title">
+    <main className="premium-home experience-home">
+      <div className="experience-lead-grid">
+      <section className="home-hero home-discovery-hero experience-cinematic" aria-labelledby="home-title">
         <div className="home-hero-content">
         <p className="section-kicker">Men&apos;s performance &amp; life strategy</p>
         <h1 id="home-title">Become the man you are capable of being.</h1>
@@ -96,6 +98,15 @@ export default async function HomePage() {
         <div className="home-hero-cinematic"><Image src="/brand/evolevex-hero.webp" alt="" width={1439} height={810} sizes="(max-width: 760px) 100vw, (max-width: 1280px) 45vw, 600px" preload className="home-hero-photo" /><span className="home-hero-photo-caption" aria-hidden="true">THE WORK OF BECOMING MORE</span></div>
       </section>
 
+      <aside className="experience-quick-rail" aria-label="Explore the ecosystem">
+       {areas.filter(area=>area.href!=='/daily').map(area=><Link key={area.href} href={area.href} className="experience-rail-card"><HomeIcon name={area.href.slice(1)}/><div><h2>{area.title}</h2><p>{area.copy}</p><span>Explore →</span></div></Link>)}
+      </aside>
+      </div>
+      <section className="experience-briefing" aria-label="Featured intelligence">
+        {featured&&<article className="experience-brief-card"><p className="section-index">Featured article</p><Link href={'/daily/'+encodeURIComponent(featured.slug)}><ArticleImage src={featured.featured_image_url} alt=""/><h2>{featured.title}</h2></Link><ArticleMeta publishedAt={featured.published_at} readTime={featured.read_time_minutes}/></article>}
+        {latestVideo&&<article className="experience-brief-card"><p className="section-index">Latest video</p><VideoCard video={latestVideo}/></article>}
+        <section className="experience-brief-card"><p className="section-index">From the community</p><h2>Ideas are stronger together.</h2>{circle&&!circle.hasError&&circle.discussions.length>0?<ul>{circle.discussions.map(d=><li key={d.id}><Link href={'/circle/discussion/'+encodeURIComponent(d.slug)}>{d.title} →</Link></li>)}</ul>:<p>Explore Evo Circle and bring your perspective.</p>}<Link className="home-feed-link" href="/circle">Explore discussions →</Link></section>
+      </section>
       <section className="home-ecosystem home-discovery-nav" aria-labelledby="ecosystem-heading">
         <h2 id="ecosystem-heading" className="sr-only">Explore the EvoLeveX ecosystem</h2>
         <div className="ecosystem-grid">
@@ -107,6 +118,18 @@ export default async function HomePage() {
             </Link>
           ))}
         </div>
+      </section>
+
+      <section className="home-disciplines home-discipline-discovery" aria-labelledby="disciplines-heading">
+        <div>
+          <p className="section-index">03 / The disciplines</p>
+          <h2 id="disciplines-heading">Explore by category.</h2>
+        </div>
+        <ol>
+          {disciplines.map((discipline, index) => (
+            <li key={discipline}><Link href={daily?.categories.some(category => category.slug === disciplineSlugs[index]) ? `/daily?category=${disciplineSlugs[index]}` : '/daily'}><HomeIcon name={disciplineSlugs[index]} /><strong>{daily?.categories.find(c=>c.slug===disciplineSlugs[index])?.name??discipline}</strong><span aria-hidden="true">↗</span></Link></li>
+          ))}
+        </ol>
       </section>
 
       <FeedSection id="home-daily" label="Evo Daily" title="Latest intelligence" href="/daily" empty={<PromoPanel icon="daily" title="Ideas worth acting on." copy="Explore practical perspectives on the disciplines of deliberate growth." href="/daily" action="Explore the journal" />} error={!daily || daily.hasError}>
@@ -138,18 +161,6 @@ export default async function HomePage() {
       <FeedSection id="home-store" label="Evo Store" title="Made with intention" href="/store" empty={<PromoPanel icon="store" title="The collection is coming." copy="Purposeful apparel and everyday essentials for men who value standards in every detail. Our merchandise collection is being prepared." href="/store" action="Explore Evo Store" />} error={!store || store.hasError}>
         {store?.products.length ? <div className={`store-grid home-product-grid home-adaptive-grid count-${store.products.length}`}>{store.products.map(product => <StorefrontProductCard key={product.id} product={product} />)}</div> : undefined}
       </FeedSection>
-
-      <section className="home-disciplines home-discipline-discovery" aria-labelledby="disciplines-heading">
-        <div>
-          <p className="section-index">03 / The disciplines</p>
-          <h2 id="disciplines-heading">Master every dimension of your life.</h2>
-        </div>
-        <ol>
-          {disciplines.map((discipline, index) => (
-            <li key={discipline}><Link href={daily?.categories.some(category => category.slug === disciplineSlugs[index]) ? `/daily?category=${disciplineSlugs[index]}` : '/daily'}><HomeIcon name={disciplineSlugs[index]} /><strong>{discipline}</strong><span aria-hidden="true">↗</span></Link></li>
-          ))}
-        </ol>
-      </section>
 
       <section className="home-cta" aria-labelledby="cta-heading">
         <p className="section-kicker">Your next level is built</p>

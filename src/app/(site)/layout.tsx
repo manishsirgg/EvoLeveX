@@ -1,3 +1,4 @@
+import { MobileTabBar } from '@/components/site/mobile-tab-bar'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
 import { FloatingActions } from '@/components/site/floating-actions'
@@ -5,12 +6,13 @@ import { StoreCartProvider } from '@/components/store/store-cart-provider'
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <StoreCartProvider><div className="site-shell">
+    <StoreCartProvider><div className="site-shell experience-v2">
       <a className="site-skip-link" href="#site-content">Skip to content</a>
       <SiteHeader />
       <div id="site-content" tabIndex={-1}>{children}</div>
       <SiteFooter />
       <FloatingActions />
+      <MobileTabBar />
     </div></StoreCartProvider>
   )
 }

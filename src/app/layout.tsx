@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Montserrat, Geist_Mono } from "next/font/google";
+import { Inter, Montserrat, Geist_Mono, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -12,6 +12,8 @@ const montserrat = Montserrat({
   subsets: ["latin"],
   display: "swap",
 });
+
+const display = Barlow_Condensed({variable:"--font-display",subsets:["latin"],weight:["600","700"],display:"swap"});
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -36,7 +38,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${montserrat.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${montserrat.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

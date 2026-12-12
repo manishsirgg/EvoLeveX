@@ -1,5 +1,7 @@
 // Small decorative line icons; labels are supplied by surrounding links.
 const paths: Record<string, string> = {
+  home: 'M3 11 12 3l9 8v10h-6v-7H9v7H3z',
+  account: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-2a8 8 0 0 1 16 0v2',
   daily: 'M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h5',
   tv: 'M3 5h18v14H3z M10 9l5 3-5 3z',
   circle: 'M7 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M17 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20v-2a5 5 0 0 1 10 0v2 M12 20v-2a5 5 0 0 1 10 0v2',
