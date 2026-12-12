@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { vaultPurchasesEnabled } from '../src/lib/launch-commerce.ts'
+import { vaultPurchasesEnabled, donationsEnabled } from '../src/lib/launch-commerce.ts'
 const read = path => readFileSync(new URL('../src/' + path, import.meta.url), 'utf8')
 test('vault purchase switch defaults off and requires explicit true', () => {
   const previous = process.env.EVO_VAULT_PURCHASES_ENABLED
@@ -24,8 +24,22 @@ test('purchase initiation endpoints gate before order or payment mutation', () =
     assert.ok(source.includes("currently unavailable' }, 503)"))
   }
 })
-test('existing owner access survives purchase pause and footer no longer mounts donation form', () => {
+test('existing owner access survives purchase pause and footer mounts donation form only after independent release approval', () => {
   assert.ok(read('app/(site)/vault/[slug]/page.tsx').includes('(isOwned || vaultPurchasesEnabled())'))
-  assert.ok(!read('components/site/site-footer.tsx').includes('DonationButton'))
+  assert.ok(read('components/site/site-footer.tsx').includes('{donationsEnabled() ? <DonationButton /> : null}'))
   assert.ok(!read('app/api/payments/razorpay/verify/route.ts').includes('vaultPurchasesEnabled'))
+})
+
+test('donation release switch defaults off and requires explicit true', () => {
+ const previous=process.env.EVO_DONATIONS_ENABLED
+ try {
+  for(const value of [undefined,'','false','TRUE','1','true']) {
+   if(value===undefined) delete process.env.EVO_DONATIONS_ENABLED
+   else process.env.EVO_DONATIONS_ENABLED=value
+   assert.equal(donationsEnabled(),value==='true')
+  }
+ } finally {
+  if(previous===undefined) delete process.env.EVO_DONATIONS_ENABLED
+  else process.env.EVO_DONATIONS_ENABLED=previous
+ }
 })
