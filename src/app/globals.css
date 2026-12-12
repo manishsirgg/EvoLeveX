@@ -1685,3 +1685,22 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
  .experience-workspace:has(.experience-sidebar) .experience-quick-rail { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:none; }
  .experience-workspace:has(.experience-sidebar) .editorial-detail-layout { grid-template-columns:minmax(0,1fr) minmax(14rem,18rem); gap:1rem; }
 }
+
+.experience-search-link { display:grid; place-items:center; min-width:32px; min-height:36px; color:#e1b94f; }
+.experience-search-link svg { width:1.35rem; height:1.35rem; }
+.experience-search { width:100%; max-width:94rem; margin:auto; padding:2rem clamp(1rem,3vw,3rem); }
+.experience-search h1 { font-family:var(--font-display),sans-serif; font-size:clamp(2.5rem,5vw,4rem); line-height:1.1; margin:.5rem 0; }
+.experience-search header p:last-child { color:#b9bec6; }
+.experience-search-form { display:flex; gap:.75rem; margin:1.5rem 0 1rem; }
+.experience-search-form input { min-width:0; flex:1; border:1px solid #454951; background:#14181d; color:#fff; padding:.8rem 1rem; border-radius:.3rem; }
+.experience-search-filters { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+.experience-search-filters a { display:inline-flex; align-items:center; min-height:40px; padding:.5rem .8rem; border:1px solid #343940; border-radius:.3rem; font-size:.9rem; }
+.experience-search-filters a[aria-current] { border-color:#e1b94f; color:#e1b94f; }
+.experience-search-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:1rem; }
+.experience-search-results ul { list-style:none; padding:0; margin:0; }
+.experience-search-results li+li { border-top:1px solid #343940; }
+.experience-search-results li a { display:grid; grid-template-columns:5rem minmax(0,1fr) 1rem; gap:.6rem; align-items:center; padding:.8rem 0; }
+.experience-search-results li a span { font-size:.75rem; color:#b9bec6; }
+.experience-search-results li a strong { font-size:.95rem; overflow-wrap:anywhere; }
+.experience-search-results li a:hover { color:#e1b94f; }
+@media(max-width:760px) { .experience-search-results { grid-template-columns:minmax(0,1fr); } .experience-search-filters a { min-height:44px; } }
