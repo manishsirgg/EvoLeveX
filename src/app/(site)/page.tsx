@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { ArticleCard } from '@/components/daily/article-card'
 import { ArticleImage } from '@/components/daily/article-image'
 import { ArticleMeta } from '@/components/daily/article-meta'
+import { FeaturedCarousel, type FeaturedSlide } from '@/components/site/featured-carousel'
 import { HomeIcon } from '@/components/site/home-icon'
 import { socialLinks } from '@/lib/social-links'
 import { VideoCard } from '@/components/tv/video-card'
@@ -79,12 +80,16 @@ export default async function HomePage() {
   const featured = daily && !daily.hasError ? daily.featuredArticle ?? daily.articles[0] : null
   const latestVideo = tv && !tv.hasError ? tv.videos[0] ?? tv.featuredVideo : null
   const latestArticles = daily?.articles.filter(article => article.id !== featured?.id).slice(0, 3) ?? []
+  const slides:FeaturedSlide[]=[]
+  if(featured?.featured_image_url)slides.push({id:'daily-'+featured.id,title:featured.title,label:'Featured · Evo Daily',copy:featured.excerpt??null,image:featured.featured_image_url,href:'/daily/'+encodeURIComponent(featured.slug),action:'Read full article'})
+  if(latestVideo?.thumbnailUrl)slides.push({id:'tv-'+latestVideo.id,title:latestVideo.title,label:'Latest · Evo TV',copy:null,image:latestVideo.thumbnailUrl,href:'/tv/'+encodeURIComponent(latestVideo.slug),action:'Watch video'})
+  for(const article of latestArticles){if(slides.length>=3)break;if(article.featured_image_url)slides.push({id:'daily-'+article.id,title:article.title,label:'Discover · Evo Daily',copy:article.excerpt??null,image:article.featured_image_url,href:'/daily/'+encodeURIComponent(article.slug),action:'Read full article'})}
   const memberHref = member ? '/account' : '/auth/register'
   const memberLabel = member ? 'Your account' : 'Join EvoLeveX free'
   return (
     <main className="premium-home experience-home">
       <div className="experience-lead-grid">
-      <section className="home-hero home-discovery-hero experience-cinematic" aria-labelledby="home-title">
+      <FeaturedCarousel slides={slides} intro={<section className="home-hero home-discovery-hero experience-cinematic" aria-labelledby="home-title">
         <div className="home-hero-content">
         <p className="section-kicker">Men&apos;s performance &amp; life strategy</p>
         <h1 id="home-title">Become the man you are capable of being.</h1>
@@ -97,7 +102,7 @@ export default async function HomePage() {
         <p className="hero-manifesto">Think clearly <span>·</span> Act deliberately <span>·</span> Become more</p>
         </div>
         <div className="home-hero-cinematic"><Image src="/brand/evolevex-hero.webp" alt="" width={1439} height={810} sizes="(max-width: 760px) 100vw, (max-width: 1280px) 45vw, 600px" preload className="home-hero-photo" /><span className="home-hero-photo-caption" aria-hidden="true">THE WORK OF BECOMING MORE</span></div>
-      </section>
+      </section>}/>
 
       <aside className="experience-quick-rail" aria-label="Explore the ecosystem">
        {areas.filter(area=>area.href!=='/daily').map(area=><Link key={area.href} href={area.href} className="experience-rail-card"><span className="experience-rail-art" aria-hidden="true">{area.href==='/tv'&&latestVideo?.thumbnailUrl?<ArticleImage src={latestVideo.thumbnailUrl} alt=""/>:area.href==='/vault'&&vault?.products[0]?.coverImageUrl?<ArticleImage src={vault.products[0].coverImageUrl} alt=""/>:<HomeIcon name={area.href.slice(1)}/>}</span><div className="experience-rail-copy"><h2>{area.title}</h2><p>{area.copy}</p><span>Explore →</span></div></Link>)}

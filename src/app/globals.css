@@ -1640,3 +1640,20 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
 .experience-home .experience-rail-copy p { color:#d3d6db; }
 @media(max-width:1023px) { .experience-home .home-discipline-discovery ol { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media(max-width:600px) { .experience-home .home-discipline-discovery ol { grid-template-columns:repeat(2,minmax(0,1fr)); } .experience-home .experience-rail-card { min-height:5rem; } .experience-category-copy { padding:.65rem; } }
+
+/* Featured carousel: manual rotation, stable stage, readable foreground. */
+.experience-featured-carousel { position:relative; min-width:0; display:grid; border-radius:.3rem; overflow:hidden; }
+.experience-slide { display:grid; min-width:0; }
+.experience-slide > .experience-cinematic { height:100%; padding-bottom:4rem; }
+.experience-feature-slide { position:relative; isolation:isolate; display:flex; align-items:end; min-height:25rem; overflow:hidden; border:1px solid var(--experience-edge); border-radius:.3rem; padding:2rem 2rem 4rem; background:#111820; }
+.experience-feature-image { position:absolute; inset:0; z-index:-2; overflow:hidden; }
+.experience-feature-image > :is(img,div) { width:100%; height:100%; object-fit:cover; }
+.experience-feature-slide::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#080a0df5,#080a0dbb 45%,#080a0d15),linear-gradient(0deg,#080a0dd9,transparent 85%); }
+.experience-feature-copy { max-width:38rem; min-width:0; }
+.experience-feature-copy h2 { font-family:var(--font-display),sans-serif; font-weight:700; font-size:clamp(2rem,3.5vw,3.7rem); line-height:1.08; margin:.6rem 0; overflow-wrap:anywhere; }
+.experience-feature-excerpt { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; max-width:48ch; color:#e1e1df; font-size:.95rem; line-height:1.55; margin-bottom:1rem; }
+.experience-carousel-controls { position:absolute; bottom:.65rem; right:1rem; display:flex; align-items:center; gap:.7rem; z-index:2; background:#090b0ddd; padding:.25rem; border-radius:.3rem; }
+.experience-carousel-controls button { border:1px solid #777; border-radius:50%; color:#fff; width:40px; height:40px; display:grid; place-items:center; }
+.experience-carousel-controls button:hover,.experience-carousel-controls button:focus-visible { border-color:#e1b94f; color:#e1b94f; }
+.experience-carousel-count { color:#f2f2ef; font-size:.8rem; font-variant-numeric:tabular-nums; }
+@media(max-width:760px) { .experience-feature-slide { min-height:23rem; padding:1rem 1rem 4rem; } .experience-feature-slide::after { background:linear-gradient(0deg,#080a0df5,#080a0dbb 50%,#080a0d22); } .experience-slide > .experience-cinematic { padding-bottom:4rem; } .experience-carousel-controls button { width:44px; height:44px; } }
