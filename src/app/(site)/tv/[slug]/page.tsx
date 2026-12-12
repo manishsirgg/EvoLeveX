@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 
 import { getCrossEditorialDiscovery } from '@/lib/editorial-cross-discovery'
 import { EditorialCrossSection } from '@/components/site/editorial-cross-section'
+import { EditorialFormattedText } from '@/components/site/editorial-formatted-text'
 import { EditorialDiscoverySidebar } from '@/components/site/editorial-discovery-sidebar'
 import { RelatedVideos } from '@/components/tv/related-videos'
 import { VideoBookmark } from '@/components/tv/video-bookmark'
@@ -86,10 +87,6 @@ export default async function TvVideoPage({ params }: TvVideoPageProps) {
       <VideoPlayer youtubeVideoId={video.youtubeVideoId} title={video.title} slug={video.slug} />
 
       <div className="tv-detail-body">
-        {description && <section className="tv-description" aria-labelledby="tv-description-heading">
-          <h2 id="tv-description-heading">About this video</h2>
-          <p>{description}</p>
-        </section>}
         <div className="tv-action-row">
           <VideoViewCount slug={video.slug} initialCount={viewCount} />
           <VideoLike
@@ -107,6 +104,7 @@ export default async function TvVideoPage({ params }: TvVideoPageProps) {
           />
           <VideoShare title={video.title} description={video.description} url={canonical} />
         </div>
+        {description && <section className="tv-description" aria-labelledby="tv-description-heading"><h2 id="tv-description-heading">About this video</h2><EditorialFormattedText text={description}/></section>}
       </div>
       <RelatedVideos videos={relatedVideos} />
       <EditorialCrossSection target="daily" entries={cross.related} categorySlug={video.category?.slug} hasError={cross.hasError}/>
