@@ -1614,3 +1614,29 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
  .experience-mobile-tabs a[aria-current] { color:var(--experience-gold); }
  .experience-v2:has(.experience-mobile-tabs) .floating-actions { bottom:calc(4.5rem + env(safe-area-inset-bottom)); }
 }
+
+/* Image-led discovery cards: actual editorial imagery where available, designed
+   decorative category emblems otherwise; never invent catalogue products. */
+.experience-home .home-discipline-discovery ol { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; }
+.experience-home .home-discipline-discovery li { min-width:0; padding:0; background:none; border:0; }
+.experience-home .home-discipline-discovery .experience-category-card { display:flex; flex-direction:column; align-items:stretch; gap:0; padding:0; overflow:hidden; border:1px solid #343940; border-radius:.3rem; background:#14181d; height:100%; }
+.experience-category-art { display:block; position:relative; aspect-ratio:2.25; overflow:hidden; background:#18212b; }
+.experience-category-art > :is(img,div) { width:100%; height:100%; object-fit:cover; }
+.experience-category-symbol { display:grid; place-items:center; width:100%; height:100%; background:radial-gradient(ellipse at 65% 35%,#465361 0%,#18212b 55%,#0d1015 100%); }
+.experience-category-symbol[data-category="dating-relationships"],.experience-category-symbol[data-category="life-strategy"] { background:radial-gradient(ellipse at 65% 30%,#755c42,#24201e 55%,#101115); }
+.experience-category-symbol[data-category="wealth-finance"],.experience-category-symbol[data-category="discipline-focus"] { background:radial-gradient(ellipse at 65% 30%,#514770,#1d2132 55%,#101115); }
+.experience-home .experience-category-symbol svg { width:3.5rem; height:3.5rem; color:#e1b94f; filter:drop-shadow(0 0 12px #e1b94f44); }
+.experience-category-copy { display:grid; gap:.35rem; padding:.7rem .85rem; }
+.experience-home .experience-category-copy strong { font-family:var(--font-display),sans-serif; font-size:1.35rem; line-height:1.15; color:#f2f2ef; }
+.experience-category-copy small { color:#b9bec6; font-size:.8rem; }
+.experience-home .experience-category-copy > span { color:#e1b94f; font-size:.75rem; }
+.experience-category-card:hover,.experience-category-card:focus-visible { border-color:#e1b94f!important; }
+.experience-home .experience-rail-card { position:relative; display:flex; align-items:center; isolation:isolate; overflow:hidden; min-height:6.5rem; }
+.experience-rail-art { position:absolute; inset:0 0 0 42%; z-index:-2; display:grid; place-items:center; overflow:hidden; background:radial-gradient(ellipse at 70% 50%,#494235,#15191e 75%); }
+.experience-rail-art > :is(img,div) { width:100%; height:100%; object-fit:cover; }
+.experience-rail-art svg { width:4rem; height:4rem; opacity:.55; }
+.experience-rail-card::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#11151a 20%,#11151ae8 45%,#11151a22 100%); }
+.experience-rail-copy { max-width:80%; }
+.experience-home .experience-rail-copy p { color:#d3d6db; }
+@media(max-width:1023px) { .experience-home .home-discipline-discovery ol { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:600px) { .experience-home .home-discipline-discovery ol { grid-template-columns:repeat(2,minmax(0,1fr)); } .experience-home .experience-rail-card { min-height:5rem; } .experience-category-copy { padding:.65rem; } }

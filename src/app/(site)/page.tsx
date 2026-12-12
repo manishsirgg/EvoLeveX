@@ -37,6 +37,7 @@ const areas = [
   { href: '/store', number: '05', title: 'Evo Store', copy: 'Purposeful EvoLeveX merchandise and products, selected with intention.' },
 ]
 
+const disciplineDescriptions = ['Understand your mind','Build genuine connections','Master your attention','Train for a stronger life','Present yourself with intention','Navigate people with confidence','Build financial resilience','Live with direction']
 const disciplines = [
   'Psychology & Mindset', 'Dating & Relationships', 'Discipline & Focus', 'Body & Performance',
   'Style & Grooming', 'Social Dynamics', 'Wealth & Finance', 'Life Strategy',
@@ -99,7 +100,7 @@ export default async function HomePage() {
       </section>
 
       <aside className="experience-quick-rail" aria-label="Explore the ecosystem">
-       {areas.filter(area=>area.href!=='/daily').map(area=><Link key={area.href} href={area.href} className="experience-rail-card"><HomeIcon name={area.href.slice(1)}/><div><h2>{area.title}</h2><p>{area.copy}</p><span>Explore →</span></div></Link>)}
+       {areas.filter(area=>area.href!=='/daily').map(area=><Link key={area.href} href={area.href} className="experience-rail-card"><span className="experience-rail-art" aria-hidden="true">{area.href==='/tv'&&latestVideo?.thumbnailUrl?<ArticleImage src={latestVideo.thumbnailUrl} alt=""/>:area.href==='/vault'&&vault?.products[0]?.coverImageUrl?<ArticleImage src={vault.products[0].coverImageUrl} alt=""/>:<HomeIcon name={area.href.slice(1)}/>}</span><div className="experience-rail-copy"><h2>{area.title}</h2><p>{area.copy}</p><span>Explore →</span></div></Link>)}
       </aside>
       </div>
       <section className="experience-briefing" aria-label="Featured intelligence">
@@ -126,9 +127,12 @@ export default async function HomePage() {
           <h2 id="disciplines-heading">Explore by category.</h2>
         </div>
         <ol>
-          {disciplines.map((discipline, index) => (
-            <li key={discipline}><Link href={daily?.categories.some(category => category.slug === disciplineSlugs[index]) ? `/daily?category=${disciplineSlugs[index]}` : '/daily'}><HomeIcon name={disciplineSlugs[index]} /><strong>{daily?.categories.find(c=>c.slug===disciplineSlugs[index])?.name??discipline}</strong><span aria-hidden="true">↗</span></Link></li>
-          ))}
+          {disciplines.map((discipline, index) => {
+ const slug=disciplineSlugs[index]
+ const category=daily?.categories.find(c=>c.slug===slug)
+ const article=[featured,...(daily?.articles??[])].find(a=>a?.category?.slug===slug&&a.featured_image_url)
+ return <li key={discipline}><Link className="experience-category-card" href={category?`/daily?category=${encodeURIComponent(slug)}`:'/daily'}><span className="experience-category-art">{article?.featured_image_url?<ArticleImage src={article.featured_image_url} alt=""/>:<span className="experience-category-symbol" data-category={slug}><HomeIcon name={slug}/></span>}</span><span className="experience-category-copy"><strong>{category?.name??discipline}</strong><small>{disciplineDescriptions[index]}</small><span>Explore →</span></span></Link></li>
+ })}
         </ol>
       </section>
 
