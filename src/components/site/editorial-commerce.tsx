@@ -24,7 +24,7 @@ export async function EditorialCommerce({exclude,integrated=false}:{exclude?:'va
    {!resources.length&&<p className="editorial-discovery-note">{vault.hasError?'Resources temporarily unavailable.':'Our collection of books and courses is growing.'}</p>}
    <Link className="editorial-discovery-all" href="/vault">Discover Evo Vault →</Link>
   </section>}
-  <section className="editorial-discovery-panel editorial-commerce-panel">
+  {exclude!=='store'&&<section className="editorial-discovery-panel editorial-commerce-panel">
    <p className="section-index">Evo Store · Merchandise</p><h2>Wear your standards.</h2><p className="editorial-discovery-note">Purposeful apparel and everyday essentials.</p>
    {store.products.length>0&&<div className="editorial-commerce-list">{store.products.map(p=><Link className="editorial-commerce-item" key={p.id} href={'/store/'+encodeURIComponent(p.slug)}><span className="editorial-commerce-image">
     {p.image? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.image.url} alt="" loading="lazy"/>:<HomeIcon name="store"/>}
