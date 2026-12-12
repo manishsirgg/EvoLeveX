@@ -53,6 +53,7 @@ export function MobileNavigation({ currency, isSignedIn, unreadNotificationCount
       {
         <nav hidden={!isOpen} id="mobile-site-navigation" aria-label="Mobile navigation" className="site-mobile-panel">
           <div className="site-mobile-links">
+            <Link href="/search" onClick={()=>setOpenPath(null)}><span>Search EvoLeveX</span><span aria-hidden="true">↗</span></Link>
             <StoreCartIndicator mobile onNavigate={() => setOpenPath(null)} />
             {ecosystemLinks.map((link) => (
               <Link key={link.href} href={link.href} aria-current={isModulePath(pathname, link.href) ? (pathname === link.href ? 'page' : 'location') : undefined} onClick={() => setOpenPath(null)}><HomeIcon name={link.href.slice(1)} /><span>{link.label}</span><span aria-hidden="true" className="site-mobile-arrow">↗</span></Link>

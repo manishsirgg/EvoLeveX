@@ -5,7 +5,7 @@ import {useState} from 'react'
 import {HomeIcon} from './home-icon'
 import {ecosystemLinks} from './site-links'
 import {isModulePath} from './navigation-state'
-const links=[{href:'/',label:'Home',icon:'home'},...ecosystemLinks.map(l=>({...l,icon:l.href.slice(1)})),{href:'/account',label:'Account',icon:'account'}]
+const links=[{href:'/',label:'Home',icon:'home'},{href:'/search',label:'Search',icon:'search'},...ecosystemLinks.map(l=>({...l,icon:l.href.slice(1)})),{href:'/account',label:'Account',icon:'account'}]
 export function ExperienceSidebar(){
  const path=usePathname()
  const [compact,setCompact]=useState(false)
