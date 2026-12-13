@@ -68,7 +68,7 @@ export default async function TvVideoPage({ params }: TvVideoPageProps) {
   const description = video.description?.trim()
   const canonical = canonicalUrl(video.slug)
 
-  return <main className="tv-page tv-detail-page editorial-detail-layout">
+  return <main className="tv-page tv-detail-page editorial-detail-layout experience-detail">
     <article className="tv-detail">
       <Link className="tv-back-link" href="/tv">← Back to Evo TV</Link>
       <header className="tv-detail-header">
