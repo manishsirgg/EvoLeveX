@@ -1,3 +1,4 @@
+import {DiscoveryArt} from '@/components/site/discovery-art'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -56,7 +57,7 @@ function FeedSection({ id, label, title, href, empty, children, error }: { id: s
 }
 
 function PromoPanel({ icon, title, copy, href, action }: { icon: string; title: string; copy: string; href: string; action: string }) {
-  return <div className="home-promo"><div className="home-promo-symbol"><Image src={`/brand/discovery/${icon}.svg`} alt="" width={512} height={256} unoptimized loading="lazy"/></div><div><p className="section-index">Discover more</p><h3>{title}</h3><p>{copy}</p><Link className="button button-secondary" href={href}>{action} <span aria-hidden="true">↗</span></Link></div></div>
+  return <div className="home-promo"><div className="home-promo-symbol"><DiscoveryArt name={icon}/></div><div><p className="section-index">Discover more</p><h3>{title}</h3><p>{copy}</p><Link className="button button-secondary" href={href}>{action} <span aria-hidden="true">↗</span></Link></div></div>
 }
 
 const disciplineSlugs = ['psychology','dating-relationships','discipline-focus','body-performance','style-grooming','social-dynamics','wealth-finance','life-strategy']
@@ -105,7 +106,7 @@ export default async function HomePage() {
       </section>}/>
 
       <aside className="experience-quick-rail" aria-label="Explore the ecosystem">
-       {areas.filter(area=>area.href!=='/daily').map(area=><Link key={area.href} href={area.href} className="experience-rail-card"><span className="experience-rail-art" aria-hidden="true">{area.href==='/tv'&&latestVideo?.thumbnailUrl?<ArticleImage src={latestVideo.thumbnailUrl} alt=""/>:area.href==='/vault'&&vault?.products[0]?.coverImageUrl?<ArticleImage src={vault.products[0].coverImageUrl} alt=""/>:<Image src={`/brand/discovery/${area.href.slice(1)}.svg`} alt="" width={512} height={256} unoptimized loading="lazy"/>}</span><div className="experience-rail-copy"><h2>{area.title}</h2><p>{area.copy}</p><span>Explore →</span></div></Link>)}
+       {areas.filter(area=>area.href!=='/daily').map(area=><Link key={area.href} href={area.href} className="experience-rail-card"><span className="experience-rail-art" aria-hidden="true">{area.href==='/tv'&&latestVideo?.thumbnailUrl?<ArticleImage src={latestVideo.thumbnailUrl} alt=""/>:area.href==='/vault'&&vault?.products[0]?.coverImageUrl?<ArticleImage src={vault.products[0].coverImageUrl} alt=""/>:<DiscoveryArt name={area.href.slice(1)}/>}</span><div className="experience-rail-copy"><h2>{area.title}</h2><p>{area.copy}</p><span>Explore →</span></div></Link>)}
       </aside>
       </div>
       <section className="experience-briefing" aria-label="Featured intelligence">
@@ -136,7 +137,7 @@ export default async function HomePage() {
  const slug=disciplineSlugs[index]
  const category=daily?.categories.find(c=>c.slug===slug)
  
- return <li key={discipline}><Link className="experience-category-card" href={category?`/daily?category=${encodeURIComponent(slug)}`:'/daily'}><span className="experience-category-art"><Image src={`/brand/discovery/${slug}.svg`} alt="" width={512} height={256} unoptimized loading="lazy"/></span><span className="experience-category-copy"><strong>{category?.name??discipline}</strong><small>{disciplineDescriptions[index]}</small><span>Explore →</span></span></Link></li>
+ return <li key={discipline}><Link className="experience-category-card" href={category?`/daily?category=${encodeURIComponent(slug)}`:'/daily'}><span className="experience-category-art"><DiscoveryArt name={slug}/></span><span className="experience-category-copy"><strong>{category?.name??discipline}</strong><small>{disciplineDescriptions[index]}</small><span>Explore →</span></span></Link></li>
  })}
         </ol>
       </section>
@@ -154,7 +155,7 @@ export default async function HomePage() {
         {tv?.videos.length ? <div className={`tv-video-grid home-feed-grid home-adaptive-grid count-${tv.videos.length}`}>{tv.videos.map(video => <VideoCard key={video.id} video={video} />)}</div> : undefined}
       </FeedSection>
       <FeedSection id="home-circle" label="Evo Circle" title="Conversations that matter" href="/circle" empty={<PromoPanel icon="circle" title="Start the conversation." copy="Share a thoughtful question or a lesson worth passing on." href="/circle" action="Explore the community" />} error={!circle || circle.hasError}>
-        {circle?.discussions.length ? <div className="home-circle-panel"><div className="home-circle-list">{circle.discussions.map(discussion => <CircleDiscussionCard key={discussion.id} discussion={discussion} />)}</div><aside className="home-circle-invite"><Image src="/brand/discovery/circle.svg" alt="" width={512} height={256} unoptimized loading="lazy"/><h3>Growth is a conversation.</h3><p>Bring your questions, experience and perspective.</p><Link className="button button-secondary" href={member ? '/circle/new' : '/auth/login?next=%2Fcircle%2Fnew'}>Start a discussion ↗</Link></aside></div> : undefined}
+        {circle?.discussions.length ? <div className="home-circle-panel"><div className="home-circle-list">{circle.discussions.map(discussion => <CircleDiscussionCard key={discussion.id} discussion={discussion} />)}</div><aside className="home-circle-invite"><DiscoveryArt name="circle"/><h3>Growth is a conversation.</h3><p>Bring your questions, experience and perspective.</p><Link className="button button-secondary" href={member ? '/circle/new' : '/auth/login?next=%2Fcircle%2Fnew'}>Start a discussion ↗</Link></aside></div> : undefined}
       </FeedSection>
       <FeedSection id="home-vault" label="Evo Vault" title="Tools for deeper evolution" href="/vault" empty={<PromoPanel icon="vault" title="Knowledge for the next level." copy="Our collection of practical books and resources is growing." href="/vault" action="Explore the Vault" />} error={!vault || vault.hasError}>
         {vault?.products.length ? <div className={`home-product-grid home-vault-adaptive count-${vault.products.length}`}>{vault.products.map(product => <article className="home-resource" key={product.id}>
