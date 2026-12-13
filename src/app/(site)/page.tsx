@@ -51,7 +51,7 @@ async function sectionData<T>(load: () => Promise<T>): Promise<T | null> {
 
 function FeedSection({ id, label, title, href, empty, children, error }: { id: string; label: string; title: string; href: string; empty: ReactNode; children?: ReactNode; error?: boolean }) {
   return <section className="home-feed-section experience-feed" data-module={href.slice(1)} aria-labelledby={id}>
-    <header className="home-feed-heading"><div className="experience-feed-title"><span className="experience-feed-icon"><HomeIcon name={href.slice(1)}/></span><div><p className="section-index">{label}</p><h2 id={id}>{title}</h2></div></div><Link href={href} className="home-feed-link">Explore {label} <span aria-hidden="true">↗</span></Link></header>
+    <header className="home-feed-heading"><div className="experience-feed-title"><span className="experience-feed-icon"><HomeIcon name={href.slice(1)}/></span><div><p className="section-index">{label}</p><h2 id={id}><Link href={href}>{title}</Link></h2></div></div><Link href={href} className="home-feed-link">Explore {label} <span aria-hidden="true">↗</span></Link></header>
     {error ? <p className="home-feed-empty">This section is temporarily unavailable. Explore the module or return shortly.</p> : children ?? empty}
   </section>
 }
@@ -112,7 +112,7 @@ export default async function HomePage() {
       <section className="experience-briefing" aria-label="Featured intelligence">
         {featured&&<article className="experience-brief-card"><p className="section-index">Featured article</p><Link href={'/daily/'+encodeURIComponent(featured.slug)}><ArticleImage src={featured.featured_image_url} alt=""/><h2>{featured.title}</h2></Link><ArticleMeta publishedAt={featured.published_at} readTime={featured.read_time_minutes}/></article>}
         {latestVideo&&<article className="experience-brief-card"><p className="section-index">Latest video</p><VideoCard video={latestVideo}/></article>}
-        <section className="experience-brief-card"><p className="section-index">From the community</p><h2>Ideas are stronger together.</h2>{circle&&!circle.hasError&&circle.discussions.length>0?<ul>{circle.discussions.map(d=><li key={d.id}><Link href={'/circle/discussion/'+encodeURIComponent(d.slug)}>{d.title} →</Link></li>)}</ul>:<p>Explore Evo Circle and bring your perspective.</p>}<Link className="home-feed-link" href="/circle">Explore discussions →</Link></section>
+        <section className="experience-brief-card"><p className="section-index">From the community</p><h2><Link href="/circle">Ideas are stronger together.</Link></h2>{circle&&!circle.hasError&&circle.discussions.length>0?<ul>{circle.discussions.map(d=><li key={d.id}><Link href={'/circle/discussion/'+encodeURIComponent(d.slug)}>{d.title} →</Link></li>)}</ul>:<p>Explore Evo Circle and bring your perspective.</p>}<Link className="home-feed-link" href="/circle">Explore discussions →</Link></section>
       </section>
       <section className="home-ecosystem home-discovery-nav" aria-labelledby="ecosystem-heading">
         <h2 id="ecosystem-heading" className="sr-only">Explore the EvoLeveX ecosystem</h2>
