@@ -49,14 +49,14 @@ async function sectionData<T>(load: () => Promise<T>): Promise<T | null> {
 }
 
 function FeedSection({ id, label, title, href, empty, children, error }: { id: string; label: string; title: string; href: string; empty: ReactNode; children?: ReactNode; error?: boolean }) {
-  return <section className="home-feed-section" aria-labelledby={id}>
-    <header className="home-feed-heading"><div><p className="section-index">{label}</p><h2 id={id}>{title}</h2></div><Link href={href} className="home-feed-link">Explore {label} <span aria-hidden="true">↗</span></Link></header>
+  return <section className="home-feed-section experience-feed" data-module={href.slice(1)} aria-labelledby={id}>
+    <header className="home-feed-heading"><div className="experience-feed-title"><span className="experience-feed-icon"><HomeIcon name={href.slice(1)}/></span><div><p className="section-index">{label}</p><h2 id={id}>{title}</h2></div></div><Link href={href} className="home-feed-link">Explore {label} <span aria-hidden="true">↗</span></Link></header>
     {error ? <p className="home-feed-empty">This section is temporarily unavailable. Explore the module or return shortly.</p> : children ?? empty}
   </section>
 }
 
 function PromoPanel({ icon, title, copy, href, action }: { icon: string; title: string; copy: string; href: string; action: string }) {
-  return <div className="home-promo"><div className="home-promo-symbol"><HomeIcon name={icon} /></div><div><p className="section-index">Discover more</p><h3>{title}</h3><p>{copy}</p><Link className="button button-secondary" href={href}>{action} <span aria-hidden="true">↗</span></Link></div></div>
+  return <div className="home-promo"><div className="home-promo-symbol"><Image src={`/brand/discovery/${icon}.svg`} alt="" width={512} height={256} unoptimized loading="lazy"/></div><div><p className="section-index">Discover more</p><h3>{title}</h3><p>{copy}</p><Link className="button button-secondary" href={href}>{action} <span aria-hidden="true">↗</span></Link></div></div>
 }
 
 const disciplineSlugs = ['psychology','dating-relationships','discipline-focus','body-performance','style-grooming','social-dynamics','wealth-finance','life-strategy']
@@ -154,7 +154,7 @@ export default async function HomePage() {
         {tv?.videos.length ? <div className={`tv-video-grid home-feed-grid home-adaptive-grid count-${tv.videos.length}`}>{tv.videos.map(video => <VideoCard key={video.id} video={video} />)}</div> : undefined}
       </FeedSection>
       <FeedSection id="home-circle" label="Evo Circle" title="Conversations that matter" href="/circle" empty={<PromoPanel icon="circle" title="Start the conversation." copy="Share a thoughtful question or a lesson worth passing on." href="/circle" action="Explore the community" />} error={!circle || circle.hasError}>
-        {circle?.discussions.length ? <div className="home-circle-panel"><div className="home-circle-list">{circle.discussions.map(discussion => <CircleDiscussionCard key={discussion.id} discussion={discussion} />)}</div><aside className="home-circle-invite"><HomeIcon name="circle" /><h3>Growth is a conversation.</h3><p>Bring your questions, experience and perspective.</p><Link className="button button-secondary" href={member ? '/circle/new' : '/auth/login?next=%2Fcircle%2Fnew'}>Start a discussion ↗</Link></aside></div> : undefined}
+        {circle?.discussions.length ? <div className="home-circle-panel"><div className="home-circle-list">{circle.discussions.map(discussion => <CircleDiscussionCard key={discussion.id} discussion={discussion} />)}</div><aside className="home-circle-invite"><Image src="/brand/discovery/circle.svg" alt="" width={512} height={256} unoptimized loading="lazy"/><h3>Growth is a conversation.</h3><p>Bring your questions, experience and perspective.</p><Link className="button button-secondary" href={member ? '/circle/new' : '/auth/login?next=%2Fcircle%2Fnew'}>Start a discussion ↗</Link></aside></div> : undefined}
       </FeedSection>
       <FeedSection id="home-vault" label="Evo Vault" title="Tools for deeper evolution" href="/vault" empty={<PromoPanel icon="vault" title="Knowledge for the next level." copy="Our collection of practical books and resources is growing." href="/vault" action="Explore the Vault" />} error={!vault || vault.hasError}>
         {vault?.products.length ? <div className={`home-product-grid home-vault-adaptive count-${vault.products.length}`}>{vault.products.map(product => <article className="home-resource" key={product.id}>

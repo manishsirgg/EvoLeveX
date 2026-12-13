@@ -1740,3 +1740,73 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
  .experience-module-library :is(.library-intro-art,.commerce-intro-art,.circle-community-art) { display:none; }
  .experience-module-library:is(.editorial-library,.commerce-library) :is(.library-adaptive-grid,.commerce-adaptive-grid):not(.count-1),.experience-module-library .ecosystem-discovery-grid { grid-template-columns:minmax(0,1fr); }
 }
+
+
+/* Premium V2: the home feeds use the same card vocabulary as the category
+   deck and module libraries. Scoped to the public home and detail routes. */
+.experience-home { container-type:inline-size; }
+.experience-home .experience-feed { border-top:1px solid #343940; padding:1.3rem 0; margin:0; }
+.experience-home .experience-feed .home-feed-heading { display:flex; align-items:center; justify-content:space-between; gap:.7rem; margin:0 0 .85rem; }
+.experience-feed-title { display:flex; align-items:center; gap:.7rem; min-width:0; }
+.experience-feed-icon { display:grid; place-items:center; width:2.5rem; height:2.5rem; flex:none; border:1px solid #544a31; border-radius:.3rem; color:#e1b94f; background:#242219; }
+.experience-feed-icon svg { width:1.45rem; height:1.45rem; }
+.experience-home .experience-feed .home-feed-heading h2 { font-family:var(--font-display),sans-serif; font-size:clamp(1.5rem,2.5vw,2.15rem); line-height:1.05; margin:.2rem 0 0; }
+.experience-home .experience-feed .home-feed-link { color:#e1b94f; font-size:.78rem; letter-spacing:0; font-weight:650; text-transform:none; }
+.experience-home .experience-feed :is(.home-editorial-lead,.article-card,.tv-video-card,.circle-discussion-card,.home-resource,.store-card,.home-promo,.home-circle-invite,.home-feed-empty) { min-width:0; border:1px solid #343940; border-radius:.35rem; background:#14181d; overflow:hidden; }
+.experience-home .experience-feed :is(.home-editorial-copy,.article-card-body,.tv-card-copy,.store-card-copy,.home-resource-copy) { padding:.85rem 1rem; min-width:0; }
+.experience-home .experience-feed :is(.home-editorial-copy,.article-card,.tv-video-card,.store-card,.home-resource,.circle-discussion-card) h3 { font-family:var(--font-montserrat),sans-serif; font-size:1.1rem; font-weight:650; line-height:1.3; letter-spacing:0; margin:.5rem 0; overflow-wrap:anywhere; }
+.experience-home .experience-feed .home-editorial-lead h3 { font-size:clamp(1.25rem,2vw,1.7rem); }
+.experience-home .experience-feed :is(.home-editorial-image,.article-card-image,.tv-thumbnail) { aspect-ratio:16/9; }
+.experience-home .experience-feed :is(.home-editorial-excerpt,.article-card-excerpt,.tv-card-description,.store-card-description,.home-resource-copy p:not(.section-index)) { font-size:.83rem; line-height:1.5; color:#b9bec6; }
+.experience-home .experience-feed .home-editorial-more .article-card { padding:0; gap:0; }
+.experience-home .experience-feed .home-editorial-more .article-card-body { padding:.65rem .8rem; }
+.experience-home .experience-feed .home-editorial-more.count-1 .article-card { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); }
+.experience-home .experience-feed :is(.home-adaptive-grid,.home-vault-adaptive) { display:grid; grid-auto-flow:row; grid-auto-columns:auto; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); overflow:visible; scroll-snap-type:none; gap:.8rem; padding:0; }
+.experience-home .experience-feed :is(.home-adaptive-grid,.home-vault-adaptive).count-1 { grid-template-columns:minmax(0,1fr); }
+.experience-home .experience-feed :is(.home-adaptive-grid,.home-vault-adaptive).count-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.experience-home .experience-feed .home-vault-adaptive.count-1 .home-resource { grid-template-columns:minmax(0,11rem) minmax(0,1fr); gap:1rem; padding:.85rem; }
+.experience-home .experience-feed .home-resource-cover { background:#101318; border-radius:.25rem; }
+.experience-home .experience-feed .home-resource-cover img { object-fit:contain; }
+.experience-home .experience-feed .home-resource-copy strong { color:#e1b94f; font-size:1.1rem; }
+.experience-home .experience-feed .home-circle-list { display:grid; gap:.55rem; }
+.experience-home .experience-feed .circle-discussion-card { padding:.75rem; margin:0; }
+.experience-home .experience-feed .home-circle-invite { padding:1rem; }
+.experience-home .experience-feed .home-circle-invite img { width:100%; max-height:9rem; object-fit:cover; border-radius:.25rem; }
+.experience-home .experience-feed .home-promo { grid-template-columns:minmax(0,12rem) minmax(0,1fr); gap:1rem; padding:.9rem; background:linear-gradient(105deg,#202b36,#14181d 60%); }
+.experience-home .experience-feed .home-promo-symbol { min-height:0; }
+.experience-home .experience-feed .home-promo-symbol img { width:100%; height:auto; border-radius:.25rem; }
+.experience-home .experience-feed :is(.home-promo,.home-circle-invite) h3 { font-family:var(--font-display),sans-serif; font-size:1.45rem; line-height:1.15; }
+.experience-home .experience-feed .home-feed-empty { padding:1rem; color:#b9bec6; }
+@container (max-width:850px) {
+ .experience-home .experience-feed .home-editorial-with-more,.experience-home .experience-feed .home-circle-panel { grid-template-columns:minmax(0,1fr); }
+}
+@container (max-width:520px) {
+ .experience-home .experience-feed :is(.home-adaptive-grid,.home-vault-adaptive).count-2 { grid-template-columns:minmax(0,1fr); }
+ .experience-home .experience-feed .home-promo { grid-template-columns:minmax(0,1fr); }
+ .experience-home .experience-feed .home-promo-symbol img { max-height:7rem; object-fit:cover; }
+ .experience-home .experience-feed .home-vault-adaptive.count-1 .home-resource { grid-template-columns:minmax(0,1fr); }
+ .experience-home .experience-feed .home-vault-adaptive.count-1 .home-resource-cover { max-width:9rem; }
+}
+/* Public detail workspace, without touching editorial body width, admin previews,
+   playback, variant selection, purchase controls or community permissions. */
+.experience-detail { min-width:0; }
+.experience-detail :is(.article-header,.tv-detail-header,.circle-detail-header,.vault-product-panel,.store-detail-panel,.tv-series-hero,.circle-topic-hero) h1 { font-family:var(--font-display),var(--font-montserrat),sans-serif; font-size:clamp(2rem,3.4vw,3rem); line-height:1.12; letter-spacing:0; overflow-wrap:anywhere; }
+.experience-detail :is(.article-header,.tv-detail-header,.circle-detail-header) { border-bottom:1px solid #343940; margin-bottom:1rem; }
+.experience-detail.editorial-detail-layout > article,.experience-detail :is(.circle-detail,.circle-conversation,.vault-product-panel,.store-detail-panel,.vault-product-description,.vault-product-preview,.store-description) { border:1px solid #343940; border-radius:.35rem; background:#14181d; }
+.experience-detail :is(.circle-detail,.circle-conversation,.vault-product-description,.vault-product-preview,.store-description) { padding:clamp(1rem,2vw,1.5rem); }
+.experience-detail :is(.circle-detail-body,.vault-product-description > div,.store-description > p) { overflow-wrap:anywhere; line-height:1.7; }
+.experience-detail :is(.related-articles-heading,.tv-section-heading,.circle-conversation-heading,.vault-product-reading,.store-description) h2 { font-family:var(--font-display),sans-serif; font-size:clamp(1.5rem,2.5vw,2rem); line-height:1.15; }
+.experience-detail :is(.related-articles,.tv-related) :is(.article-card,.tv-video-card) { background:#101318; border:1px solid #343940; border-radius:.3rem; overflow:hidden; }
+.experience-detail :is(.related-articles,.tv-related) :is(.article-card-body,.tv-card-copy) { padding:.8rem; }
+.experience-detail :is(.vault-product-layout,.store-detail-layout) > * { min-width:0; }
+.experience-detail .vault-purchase-card { border:1px solid #544a31; background:#101318; border-radius:.3rem; }
+.experience-detail .vault-product-price { color:#e1b94f; }
+@media (max-width:1100px) {
+ .experience-detail.editorial-detail-layout { grid-template-columns:minmax(0,1fr); }
+ .experience-workspace:has(.experience-sidebar) .experience-detail.editorial-detail-layout { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:760px) {
+ .experience-detail :is(.article-header,.tv-detail-header,.circle-detail-header,.vault-product-panel,.store-detail-panel) h1 { font-size:clamp(1.8rem,6.5vw,2.5rem); }
+ .experience-detail .editorial-discovery-sidebar { grid-template-columns:minmax(0,1fr); }
+ .experience-detail :is(.vault-product-layout,.store-detail-layout) { grid-template-columns:minmax(0,1fr); }
+}

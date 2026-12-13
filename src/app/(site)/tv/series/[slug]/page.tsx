@@ -56,7 +56,7 @@ export default async function TvSeriesPage({ params, searchParams }: TvSeriesPag
   const description = data.series.description?.trim()
   const beyondResults = page > 1 && data.videos.length === 0
 
-  return <main className="tv-page tv-series-page">
+  return <main className="tv-page tv-series-page experience-detail">
     <Link className="tv-back-link" href="/tv">← Back to Evo TV</Link>
 
     <header className={`tv-series-hero${data.series.thumbnailUrl ? ' tv-series-hero-with-image' : ''}`}>

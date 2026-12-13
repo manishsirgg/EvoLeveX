@@ -36,7 +36,7 @@ export default async function CircleTopicPage({ params, searchParams }: TopicPag
   const [discussionResult, startHref] = await Promise.all([getPublicCircleDiscussions(page, topic.id), getCircleStartHref()])
 
   return (
-    <main className="circle-page circle-topic-page circle-community">
+    <main className="circle-page circle-topic-page circle-community experience-detail">
       <Link href="/circle" className="circle-back-link">← All Circle topics</Link>
       <header className="circle-topic-hero">
         <div className="circle-topic-hero-icon" aria-hidden="true"><HomeIcon name="circle" /></div>

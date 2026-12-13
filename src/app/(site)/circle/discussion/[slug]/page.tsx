@@ -46,7 +46,7 @@ export default async function CircleDiscussionPage({ params, searchParams }: Pro
   ]) : [null, null]
   const path = `/circle/discussion/${encodeURIComponent(discussion.slug)}`
   const topicHref = discussion.topic ? `/circle/topic/${encodeURIComponent(discussion.topic.slug)}` : '/circle'
-  return <main className="circle-page circle-detail-page circle-community">
+  return <main className="circle-page circle-detail-page circle-community experience-detail">
     <Link href={topicHref} className="circle-back-link">← Back to {discussion.topic?.name ?? 'Evo Circle'}</Link>
     {(await searchParams).created === '1' && <p role="status" className="circle-success">Discussion published successfully.</p>}
     <article className="circle-detail">

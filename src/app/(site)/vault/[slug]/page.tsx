@@ -85,7 +85,7 @@ export default async function VaultBookPage({ params }: VaultBookPageProps) {
   }
 
   return (
-    <main className="vault-product-page commerce-detail">
+    <main className="vault-product-page commerce-detail experience-detail">
       <Link className="vault-product-back" href="/vault">← Back to Evo Vault</Link>
 
       <article className="vault-product-layout">
