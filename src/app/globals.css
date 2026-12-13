@@ -1810,3 +1810,12 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
  .experience-detail .editorial-discovery-sidebar { grid-template-columns:minmax(0,1fr); }
  .experience-detail :is(.vault-product-layout,.store-detail-layout) { grid-template-columns:minmax(0,1fr); }
 }
+
+/* Cinematic hero: keep copy in the artwork's left negative space. */
+.experience-home .experience-cinematic { align-items:flex-start; text-align:left; }
+.experience-home .experience-cinematic .home-hero-content { align-self:flex-start; margin-inline:0; width:min(100%,30rem); text-align:left; }
+.experience-home .experience-cinematic .hero-actions { justify-content:flex-start; }
+@media (min-width:761px) {
+  .experience-home .experience-cinematic .home-hero-content { width:min(52%,30rem); }
+  .experience-home .experience-cinematic h1 { font-size:clamp(2.1rem,3.4vw,4rem); }
+}
