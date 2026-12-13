@@ -6,7 +6,7 @@ test('all five home feeds share the premium card treatment',()=>{
  const home=read('app/(site)/page.tsx')
  assert.ok(home.includes('home-feed-section experience-feed'))
  for(const m of ['daily','tv','circle','vault','store'])assert.ok(home.includes('id="home-'+m+'"'))
- assert.ok(home.includes('/brand/discovery/${icon}.svg'))
+ assert.ok(home.includes('<DiscoveryArt name={icon}/>'))
  const css=read('app/globals.css')
  assert.ok(css.includes('.experience-home .experience-feed'))
  assert.ok(css.includes('@container (max-width:520px)'))
