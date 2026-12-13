@@ -102,7 +102,7 @@ export default async function HomePage() {
         </div>
         <p className="hero-manifesto">Think clearly <span>·</span> Act deliberately <span>·</span> Become more</p>
         </div>
-        <div className="home-hero-cinematic"><Image src="/brand/evolevex-hero.webp" alt="" width={1439} height={810} sizes="(max-width: 760px) 100vw, (max-width: 1280px) 45vw, 600px" preload className="home-hero-photo" /><span className="home-hero-photo-caption" aria-hidden="true">THE WORK OF BECOMING MORE</span></div>
+        <div className="home-hero-cinematic"><Image src="/brand/evolevex-hero-v2.webp" alt="" width={1600} height={800} sizes="(max-width: 760px) 100vw, (max-width: 1280px) 72vw, 960px" preload className="home-hero-photo" /><span className="home-hero-photo-caption" aria-hidden="true">THE WORK OF BECOMING MORE</span></div>
       </section>}/>
 
       <aside className="experience-quick-rail" aria-label="Explore the ecosystem">
