@@ -1819,3 +1819,10 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
   .experience-home .experience-cinematic .home-hero-content { width:min(52%,30rem); }
   .experience-home .experience-cinematic h1 { font-size:clamp(2.1rem,3.4vw,4rem); }
 }
+
+/* Expand existing primary links to card surfaces; preserve independent links. */
+:is(.article-card,.circle-discussion-card,.home-editorial-lead,.home-resource,.home-promo,.home-circle-invite) { position:relative; isolation:isolate; }
+:is(.article-card h3 a,.circle-discussion-title-link,.home-editorial-copy h3 a,.home-resource-copy h3 a,.home-promo .button,.home-circle-invite .button)::after { content:""; position:absolute; inset:0; z-index:1; cursor:pointer; }
+:is(.article-card-image,.circle-discussion-labels a,.circle-discussion-open,.home-editorial-image,.home-resource-cover,.home-editorial-copy .home-feed-link,.home-resource-copy .home-feed-link) { position:relative; z-index:2; }
+:is(.article-card,.circle-discussion-card,.home-editorial-lead,.home-resource,.home-promo,.home-circle-invite):focus-within { outline:2px solid #e1b94f; outline-offset:2px; }
+:is(.article-card,.circle-discussion-card,.home-editorial-lead,.home-resource):hover h3 a { color:#e1b94f; }
