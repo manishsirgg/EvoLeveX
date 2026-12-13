@@ -21,6 +21,7 @@ export async function SiteFooter() {
         </div>
         <nav aria-label="Footer navigation" className="site-footer-nav">
           {ecosystemLinks.map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+          <Link href="/newsletter">The Evolution Brief</Link>
         </nav>
         <div className="site-footer-socials">
           <p id="footer-socials-label">Follow EvoLeveX</p>

@@ -10,6 +10,7 @@ const links = [
   { href: '/admin/circle', label: 'Evo Circle' },
   { href: '/admin/vault', label: 'Evo Vault' },
   { href: '/admin/store', label: 'Evo Store' },
+  { href: '/admin/newsletter', label: 'Newsletter' },
   { href: '/admin/payments/webhooks', label: 'Payments / Webhooks' },
 ]
 
