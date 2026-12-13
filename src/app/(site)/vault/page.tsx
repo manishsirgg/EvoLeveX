@@ -1,3 +1,4 @@
+import {ModuleArt} from '@/components/site/module-art'
 import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -98,11 +99,11 @@ export default async function VaultPage() {
   const collection = products.filter((product) => !product.isFeatured)
 
   return (
-    <main className="vault-catalog-page commerce-library">
+    <main className="vault-catalog-page commerce-library experience-module-library" data-module="vault">
       <header className="vault-catalog-hero commerce-intro"><div>
         <p className="section-kicker">Knowledge / Application</p>
         <h1>Evo <em>Vault</em></h1>
-        <p>Books, guides and courses engineered for practical application—built to help men think clearly, act deliberately and evolve with purpose.</p></div><div className="commerce-intro-art" aria-hidden="true"><HomeIcon name="vault" /><span>KNOWLEDGE INTO ACTION</span></div>
+        <p>Books, guides and courses engineered for practical application—built to help men think clearly, act deliberately and evolve with purpose.</p></div><div className="commerce-intro-art" aria-hidden="true"><ModuleArt module="vault"/><span>KNOWLEDGE INTO ACTION</span></div>
       </header>
 
       {catalog.hasError ? <CatalogState error /> : products.length === 0 ? <CatalogState /> : (

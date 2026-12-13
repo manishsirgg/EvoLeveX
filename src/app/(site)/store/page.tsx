@@ -1,3 +1,4 @@
+import {ModuleArt} from '@/components/site/module-art'
 import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -32,8 +33,8 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
     ? 'No products are currently available in this category.'
     : 'The Store collection is being prepared.'
 
-  return <main className="store-page commerce-library">
-    <header className="store-hero commerce-intro"><div><p className="section-kicker">Objects / Intention</p><h1>Evo <em>Store</em></h1><p>Purposeful merchandise and EvoLeveX essentials for men who value standards in every detail.</p></div><div className="commerce-intro-art" aria-hidden="true"><HomeIcon name="store" /><span>MADE WITH INTENTION</span></div></header>
+  return <main className="store-page commerce-library experience-module-library" data-module="store">
+    <header className="store-hero commerce-intro"><div><p className="section-kicker">Objects / Intention</p><h1>Evo <em>Store</em></h1><p>Purposeful merchandise and EvoLeveX essentials for men who value standards in every detail.</p></div><div className="commerce-intro-art" aria-hidden="true"><ModuleArt module="store"/><span>MADE WITH INTENTION</span></div></header>
     {catalog.categories.length > 0 && <nav className="store-categories" aria-label="Store categories">
       <Link href="/store" aria-current={!selectedCategory ? 'page' : undefined}>All</Link>
       {navigationCategories.map((category) => <Link key={category.id} href={`/store?category=${encodeURIComponent(category.slug)}`} aria-current={selectedCategory === category.slug ? 'page' : undefined}>{category.parent_id ? `↳ ${category.name}` : category.name}</Link>)}

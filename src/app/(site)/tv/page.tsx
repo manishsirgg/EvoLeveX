@@ -1,7 +1,7 @@
+import {ModuleArt} from '@/components/site/module-art'
 import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { HomeIcon } from '@/components/site/home-icon'
 import { socialLinks } from '@/lib/social-links'
 
 import { FeaturedVideo } from '@/components/tv/featured-video'
@@ -43,11 +43,11 @@ export default async function TvPage({ searchParams }: TvPageProps) {
   const beyondResults = !data.hasError && page > 1 && data.videos.length === 0
 
   return (
-    <main className="tv-page editorial-library">
+    <main className="tv-page editorial-library experience-module-library" data-module="tv">
       <header className="tv-intro library-intro"><div className="library-intro-copy">
         <p className="section-kicker">Evo TV</p>
         <h1>Watch. Learn.<br /><em>Evolve.</em></h1>
-        <p>Sharp ideas, practical strategy and uncompromising conversations for men committed to becoming more.</p></div><div className="library-intro-art" aria-hidden="true"><HomeIcon name="tv" /><span>WATCH · REFLECT · APPLY</span></div>
+        <p>Sharp ideas, practical strategy and uncompromising conversations for men committed to becoming more.</p></div><div className="library-intro-art" aria-hidden="true"><ModuleArt module="tv"/><span>WATCH · REFLECT · APPLY</span></div>
       </header>
 
       <nav className="tv-categories" aria-label="Evo TV categories">
