@@ -20,6 +20,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const socialImage = "https://www.evolevex.com/brand/evolevex-social-logo.png";
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.evolevex.com'),
   title: {
@@ -28,6 +30,24 @@ export const metadata: Metadata = {
   },
   description:
     "A digital-first men's performance and life strategy platform for sharper thinking, stronger habits and deliberate personal evolution.",
+  openGraph: {
+    title: "EvoLeveX — Evolve. Elevate. Excel.",
+    description: "Men’s performance and life strategy: intelligence, tools and community for deliberate growth.",
+    siteName: "EvoLeveX",
+    type: "website",
+    images: [{ url: socialImage, width: 1200, height: 1200, type: "image/png", alt: "EvoLeveX logo" }],
+  },
+  twitter: {
+    card: "summary",
+    title: "EvoLeveX — Evolve. Elevate. Excel.",
+    description: "Men’s performance and life strategy.",
+    images: [socialImage],
+  },
+  icons: {
+    icon: [{ url: "/brand/evolevex-social-logo.png", type: "image/png", sizes: "1200x1200" }],
+    shortcut: "/brand/evolevex-social-logo.png",
+    apple: "/brand/evolevex-social-logo.png",
+  },
 };
 
 export default function RootLayout({

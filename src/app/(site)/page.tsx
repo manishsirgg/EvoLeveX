@@ -26,8 +26,8 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
-  openGraph: { title: 'EvoLeveX — Evolve. Elevate. Excel.', description: 'Men’s performance and life strategy: intelligence, tools and community for deliberate growth.', url: '/', type: 'website', siteName: 'EvoLeveX', images: [{ url: '/brand/evolevex-social-logo.webp', alt: 'EvoLeveX logo' }] },
-  twitter: { card: 'summary', title: 'EvoLeveX — Evolve. Elevate. Excel.', description: 'Men’s performance and life strategy.', images: ['/brand/evolevex-social-logo.webp'] },
+  openGraph: { title: 'EvoLeveX — Evolve. Elevate. Excel.', description: 'Men’s performance and life strategy: intelligence, tools and community for deliberate growth.', url: '/', type: 'website', siteName: 'EvoLeveX', images: [{ url: 'https://www.evolevex.com/brand/evolevex-social-logo.png', width: 1200, height: 1200, type: 'image/png', alt: 'EvoLeveX logo' }] },
+  twitter: { card: 'summary', title: 'EvoLeveX — Evolve. Elevate. Excel.', description: 'Men’s performance and life strategy.', images: ['https://www.evolevex.com/brand/evolevex-social-logo.png'] },
 }
 
 
