@@ -45,3 +45,11 @@ export async function sendTest(form:FormData){
  const recorded=await db.from('evo_newsletter_test_sends').update({status:accepted?'accepted':'needs_review',provider_message_id:messageId}).eq('id',claim.data.id)
  redirect(base+'?result='+(accepted&&!recorded.error?'testaccepted':'review'))
 }
+
+export async function approveCampaign(form:FormData){
+ const user=await requireAdmin()
+ const id=String(form.get('id')??'')
+ if(!validId(id)||form.get('confirm')!=='on')redirect(base+'?result=invalid')
+ const {data,error}=await createServiceRoleClient().from('evo_newsletter_campaigns').update({approved_at:new Date().toISOString(),approved_by:user.id}).eq('id',id).eq('status','planned').is('approved_at',null).select('id').maybeSingle()
+ redirect(base+'?result='+(!error&&data?'approved':'conflict'))
+}
