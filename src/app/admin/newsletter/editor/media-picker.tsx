@@ -1,0 +1,9 @@
+'use client'
+import {useState} from 'react'
+type Media={name:string,url:string}
+export function MediaPicker({onChoose}:{onChoose:(url:string)=>void}){
+ const [images,setImages]=useState<Media[]>([]),[message,setMessage]=useState(''),[busy,setBusy]=useState(false)
+ async function load(){setBusy(true);try{const r=await fetch('/api/admin/newsletter/media',{cache:'no-store'}),d=await r.json();if(!r.ok)throw new Error(d.error);setImages(d.images);setMessage(d.images.length?'':'No uploaded images yet.')}catch{setMessage('Library unavailable.')}finally{setBusy(false)}}
+ async function upload(file:File){setBusy(true);try{const form=new FormData();form.append('image',file);const r=await fetch('/api/admin/newsletter/media',{method:'POST',body:form}),d=await r.json();if(!r.ok)throw new Error(d.error);onChoose(d.url);setMessage('Image inserted.');}catch(e){setMessage(e instanceof Error?e.message:'Upload failed.')}finally{setBusy(false)}}
+ return <section className="grid gap-3 border border-white/10 p-4"><h2 className="font-bold">Newsletter media</h2><p className="text-xs text-zinc-400">Public email images only. JPEG, PNG or WebP up to 4 MB.</p><input aria-label="Upload newsletter image" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{const f=e.target.files?.[0];if(f)void upload(f);e.target.value=''}}/><button type="button" disabled={busy} onClick={load} className="border border-white/20 p-2">Browse uploaded images</button><p role="status" className="text-sm text-amber-300">{message}</p><div className="grid grid-cols-2 gap-2 max-h-72 overflow-auto">{images.map(x=><button type="button" key={x.name} onClick={()=>onChoose(x.url)} className="border border-white/10 p-1" title="Insert image"><span className="block text-xs break-all">{x.name}</span><span className="text-xs text-amber-300">Insert image</span></button>)}</div></section>
+}
