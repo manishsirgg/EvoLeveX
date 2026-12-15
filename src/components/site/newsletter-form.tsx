@@ -1,7 +1,8 @@
 'use client'
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
-export function NewsletterForm({source='newsletter'}:{source?:'newsletter'|'homepage'|'footer'}) {
+import type {NewsletterSource} from '@/lib/newsletter-audience'
+export function NewsletterForm({source='newsletter',defaultEmail=''}:{source?:NewsletterSource,defaultEmail?:string}) {
  const [message,setMessage]=useState('')
  const [busy,setBusy]=useState(false)
  async function submit(e:FormEvent<HTMLFormElement>){
@@ -19,7 +20,7 @@ export function NewsletterForm({source='newsletter'}:{source?:'newsletter'|'home
   finally{setBusy(false)}
  }
  return <form onSubmit={submit} className="grid gap-4 max-w-xl">
- <label className="grid gap-2 text-sm text-zinc-300">Email address<input required type="email" name="email" maxLength={254} autoComplete="email" placeholder="you@example.com" className="w-full border border-white/20 bg-black/40 px-4 py-3 text-white"/></label>
+ <label className="grid gap-2 text-sm text-zinc-300">Email address<input required type="email" name="email" defaultValue={defaultEmail} maxLength={254} autoComplete="email" placeholder="you@example.com" className="w-full border border-white/20 bg-black/40 px-4 py-3 text-white"/></label>
  <div hidden><input name="website" tabIndex={-1} autoComplete="off"/></div>
  <label className="flex items-start gap-3 text-sm text-zinc-300"><input required type="checkbox" name="consent" className="mt-1"/> <span>I agree to receive The Evolution Brief and related EvoLeveX updates by email. <Link href="/privacy-policy" className="underline">Privacy policy</Link>.</span></label>
  <button disabled={busy} className="button-primary px-5 py-3">{busy?'Submitting…':'Join the Evolution →'}</button>
