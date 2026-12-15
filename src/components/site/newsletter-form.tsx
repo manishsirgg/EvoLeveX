@@ -23,7 +23,7 @@ export function NewsletterForm({source='newsletter'}:{source?:'newsletter'|'home
  <div hidden><input name="website" tabIndex={-1} autoComplete="off"/></div>
  <label className="flex items-start gap-3 text-sm text-zinc-300"><input required type="checkbox" name="consent" className="mt-1"/> <span>I agree to receive The Evolution Brief and related EvoLeveX updates by email. <Link href="/privacy-policy" className="underline">Privacy policy</Link>.</span></label>
  <button disabled={busy} className="button-primary px-5 py-3">{busy?'Submitting…':'Join the Evolution →'}</button>
- <p className="text-xs text-zinc-400">Free to join. Confirmation and delivery will begin when email service launches.</p>
+ <p className="text-xs text-zinc-400">Free to join. Confirm your email before receiving newsletters. Unsubscribe anytime.</p>
  <p role="status" className="text-sm text-amber-300">{message}</p>
  </form>
 }
