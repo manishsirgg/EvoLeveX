@@ -1,4 +1,5 @@
-export const sources=['newsletter','homepage','footer'] as const
+export const sources=['newsletter','homepage','footer','daily','tv','circle','vault','store','sidebar','account'] as const
+export type NewsletterSource=typeof sources[number]
 export function audienceSource(value:unknown){return sources.find(s=>s===value)??null}
 export function csvCell(value:unknown){const raw=String(value??'');const safe=/^[\s]*[=+@\-]|^[\t\r\n]/.test(raw)?"'"+raw:raw;return '"'+safe.replaceAll('"','""')+'"'}
 export function providerStats(raw:unknown){

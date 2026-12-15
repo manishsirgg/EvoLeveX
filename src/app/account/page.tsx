@@ -43,6 +43,7 @@ export default async function AccountPage() {
             {href:'/account/saved',title:'Saved articles',copy:'Return to your reading list.',icon:'daily'},
             {href:'/account/saved-videos',title:'Saved videos',copy:'Continue your video discovery.',icon:'tv'},
             {href:'/account/saved-discussions',title:'Saved discussions',copy:'Revisit meaningful conversations.',icon:'circle'},
+            {href:'/account/newsletter',title:'Newsletter preferences',copy:'Manage your optional Evolution Brief subscription.',icon:'newsletter'},
             {href:'/account/security',title:'Security',copy:'Manage your account protection.',icon:'discipline-focus'},
           ].map(item => <Link key={item.href} href={item.href} className="member-shortcut"><HomeIcon name={item.icon} /><h3>{item.title}</h3><p>{item.copy}</p><span aria-hidden="true">↗</span></Link>)}
         </div>

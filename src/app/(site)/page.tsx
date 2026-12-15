@@ -1,3 +1,4 @@
+import {NewsletterForm} from '@/components/site/newsletter-form'
 import {DiscoveryArt} from '@/components/site/discovery-art'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -172,6 +173,7 @@ export default async function HomePage() {
         {store?.products.length ? <div className={`store-grid home-product-grid home-adaptive-grid count-${store.products.length}`}>{store.products.map(product => <StorefrontProductCard key={product.id} product={product} />)}</div> : undefined}
       </FeedSection>
 
+      <section className="mx-auto my-8 grid gap-6 border border-amber-300/20 bg-[#14181d] p-6 md:grid-cols-2" aria-label="Newsletter"><div><p className="section-index">Weekly intelligence</p><h2 className="mt-3 text-3xl font-bold">The Evolution Brief</h2><p className="mt-3 text-zinc-300">Sharper thinking. Stronger habits. Higher standards.</p></div><NewsletterForm source="homepage"/></section>
       <section className="home-cta" aria-labelledby="cta-heading">
         <p className="section-kicker">Your next level is built</p>
         <h2 id="cta-heading">Evolution is not an event.<br />It is a practice.</h2>

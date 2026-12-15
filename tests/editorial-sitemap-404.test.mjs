@@ -17,7 +17,7 @@ test('editorial entries use canonical safe URLs and reject foreign or alternate 
     { url: 'https://www.evolevex.com/daily/fallback' },
   ])
   assert.deepEqual(editorialSitemapEntries('/tv/series', [{slug:'series-one'}]), [{url:'https://www.evolevex.com/tv/series/series-one'}])
-  assert.equal(publicHubs.length, 6)
+  assert.equal(publicHubs.length, 7)
 })
 test('sitemap reads anonymously and applies existing editorial visibility predicates', () => {
   const source = readFileSync(new URL('../src/app/sitemap.ts', import.meta.url), 'utf8')

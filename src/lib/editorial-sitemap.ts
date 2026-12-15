@@ -1,5 +1,5 @@
 const origin = 'https://www.evolevex.com'
-export const publicHubs = ['/', '/daily', '/tv', '/circle', '/vault', '/store'] as const
+export const publicHubs = ['/', '/daily', '/tv', '/circle', '/vault', '/store', '/newsletter'] as const
 export type EditorialRow = { slug: string; canonical_url?: string | null }
 export type EditorialPrefix = '/daily' | '/tv' | '/tv/series' | '/circle/topic' | '/circle/discussion'
 
