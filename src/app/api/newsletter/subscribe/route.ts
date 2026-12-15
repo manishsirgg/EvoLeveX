@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceRoleClient } from '@/lib/supabase/service-role'
+import {audienceSource} from '@/lib/newsletter-audience'
 import {confirmationEnabled,token,digest,sendConfirmation} from '@/lib/newsletter-brevo'
 
 export async function POST(request: NextRequest) {
@@ -14,7 +15,7 @@ export async function POST(request: NextRequest) {
   if (data.website) return json('Thank you for your interest.')
   const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : ''
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json('Enter a valid email address.',400)
-  const source = ['newsletter','homepage','footer'].includes(data.source) ? data.source : 'newsletter'
+  const source = audienceSource(data.source)??'newsletter'
   if(confirmationEnabled()){
    const confirmation=token(),unsubscribe=token()
    const db=createServiceRoleClient()
