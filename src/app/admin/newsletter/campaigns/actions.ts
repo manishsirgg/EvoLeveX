@@ -1,6 +1,7 @@
 'use server'
 import {requireAdmin} from '@/lib/admin-auth'
 import {createServiceRoleClient} from '@/lib/supabase/service-role'
+import {audienceSource} from '@/lib/newsletter-audience'
 import {readyEdition,scheduledTime} from '@/lib/newsletter-campaign-plan'
 import {renderNewsletter,plainText,parseDesign} from '@/lib/newsletter-design'
 import {redirect} from 'next/navigation'
@@ -9,13 +10,14 @@ const validId=(v:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9
 export async function planCampaign(form:FormData){
  const user=await requireAdmin()
  const id=String(form.get('edition')??''),mode=String(form.get('mode')??''),time=String(form.get('time')??'')
+ const source=audienceSource(form.get('source'))
  const at=mode==='later'?scheduledTime(time):null
  if(!validId(id)||!['later','now'].includes(mode)||(mode==='later'&&!at))redirect(base+'?result=invalid')
  const db=createServiceRoleClient()
  const {data,error}=await db.from('evo_newsletter_editions').select('title,subject,status,design').eq('id',id).single()
  const snapshot=data&&!error?readyEdition(data):null
  if(!snapshot)redirect(base+'?result=invalid')
- const inserted=await db.from('evo_newsletter_campaigns').insert({...snapshot,edition_id:id,scheduled_at:at??new Date().toISOString(),created_by:user.id})
+ const inserted=await db.from('evo_newsletter_campaigns').insert({...snapshot,edition_id:id,audience_source:source,scheduled_at:at??new Date().toISOString(),created_by:user.id})
  redirect(base+'?result='+(inserted.error?'conflict':'planned'))
 }
 export async function cancelCampaign(form:FormData){
