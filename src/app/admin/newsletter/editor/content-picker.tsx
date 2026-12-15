@@ -1,0 +1,8 @@
+'use client'
+import {useState} from 'react'
+import type {NewsletterContent} from '@/lib/newsletter-content'
+export function ContentPicker({items,unavailable,onInsert}:{items:NewsletterContent[],unavailable:string[],onInsert:(item:NewsletterContent)=>void}){
+ const [kind,setKind]=useState('all'),[search,setSearch]=useState('')
+ const filtered=items.filter(x=>(kind==='all'||x.kind===kind)&&x.title.toLowerCase().includes(search.toLowerCase().trim()))
+ return <section className="grid gap-3 border border-white/10 p-4"><h2 className="font-bold">Insert from EvoLeveX</h2><p className="text-xs text-zinc-400">Search recent public content. Cards preserve a snapshot of the title and link.</p>{unavailable.length>0&&<p role="status" className="text-amber-300 text-sm">Unavailable: {unavailable.join(', ')}</p>}<input aria-label="Search content" placeholder="Search titles" value={search} onChange={e=>setSearch(e.target.value)} className="border border-white/20 bg-black p-2"/><select aria-label="Content module" value={kind} onChange={e=>setKind(e.target.value)} className="border border-white/20 bg-black p-2">{[['all','All modules'],['article','Evo Daily'],['video','Evo TV'],['discussion','Evo Circle'],['vault','Evo Vault'],['product','Evo Store']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select><div className="max-h-72 overflow-auto grid gap-2">{filtered.map(x=><button type="button" key={x.kind+x.id} onClick={()=>onInsert(x)} className="border border-white/10 p-2 text-left hover:border-amber-300"><span className="block text-xs text-amber-300">{x.kind}</span>{x.title}<span className="block text-xs text-zinc-400">+ Insert card</span></button>)}{!filtered.length&&<p className="text-sm text-zinc-400">No matching content.</p>}</div></section>
+}
