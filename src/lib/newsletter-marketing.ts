@@ -29,14 +29,18 @@ export async function dispatchCampaign(id:string){
  if(!marketingEnabled())return 'disabled'
  const db=createServiceRoleClient()
  const now=new Date().toISOString()
- const claim=await db.from('evo_newsletter_campaigns').update({status:'dispatching'}).eq('id',id).eq('status','planned').not('approved_at','is',null).lte('scheduled_at',now).select('id,title,subject,design').maybeSingle()
+ const claim=await db.from('evo_newsletter_campaigns').update({status:'dispatching'}).eq('id',id).eq('status','planned').not('approved_at','is',null).lte('scheduled_at',now).select('id,title,subject,design,audience_source').maybeSingle()
  if(claim.error||!claim.data)return 'conflict'
  const campaign=claim.data
  let stage='audience_validation'
  try{
  const design=parseDesign(campaign.design)
  if(!design)throw new Error('invalid design')
- const audience=await db.from('evo_newsletter_subscribers').select('id,email').eq('status','confirmed').not('confirmed_at','is',null).order('id').limit(limit+1)
+ const pending=await db.from('evo_newsletter_subscribers').select('id',{count:'exact',head:true}).eq('provider_suppression_pending',true)
+ if(pending.error||pending.count!==0)throw new Error('suppression reconciliation required')
+ let query=db.from('evo_newsletter_subscribers').select('id,email').eq('status','confirmed').not('confirmed_at','is',null)
+ if(campaign.audience_source)query=query.eq('source',campaign.audience_source)
+ const audience=await query.order('id').limit(limit+1)
  if(audience.error||!audience.data?.length||audience.data.length>limit)throw new Error('pilot audience must contain 1–20 confirmed subscribers')
  const eligible:string[]=[]
  stage='provider_contact_check'
