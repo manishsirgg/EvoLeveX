@@ -1,4 +1,5 @@
-import {Refresh,DeliveryProgress} from '../dashboard-ui'
+import {Refresh} from '../refresh-view'
+import {DeliveryProgress} from '../dashboard-ui'
 import Link from 'next/link'
 import {sources} from '@/lib/newsletter-audience'
 import {requireAdmin} from '@/lib/admin-auth'
