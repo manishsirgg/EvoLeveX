@@ -5,10 +5,10 @@ import {audienceSource,csvCell} from '@/lib/newsletter-audience'
 export async function GET(request:NextRequest){
  if(!(await getAdminSession()).isAdmin)return new NextResponse('Forbidden',{status:403})
  const source=audienceSource(request.nextUrl.searchParams.get('source')),status=request.nextUrl.searchParams.get('status'),db=createServiceRoleClient()
- const fields=['email','status','source','consent_at','confirmed_at','unsubscribed_at'] as const
+ const fields=['email','status','source','consent_version','consent_at','confirmed_at','unsubscribed_at'] as const
  const lines=[fields.join(',')]
  for(let offset=0;offset<5000;offset+=500){
- let q=db.from('evo_newsletter_subscribers').select('email,status,source,consent_at,confirmed_at,unsubscribed_at')
+ let q=db.from('evo_newsletter_subscribers').select('email,status,source,consent_version,consent_at,confirmed_at,unsubscribed_at')
  if(source)q=q.eq('source',source)
  if(status&&['confirmed','pending','unsubscribed'].includes(status))q=q.eq('status',status)
  const {data,error}=await q.order('id').range(offset,offset+499)
