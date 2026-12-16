@@ -6,14 +6,14 @@ import type { StoreAdminCategoryOption, StoreAdminProduct } from '@/lib/admin-st
 import { initialStoreAdminActionState, normalizeStoreSlug, type StoreAdminActionState } from '@/lib/admin-store-validation'
 import { archiveStoreProductAction, createStoreProductAction, publishStoreProductAction, updateStoreProductAction } from './actions'
 
-const inputClass = 'mt-2 w-full border border-white/15 bg-black/30 px-4 py-3 text-sm text-white focus:border-amber-300 focus:outline-none disabled:opacity-60'
+const inputClass = 'mt-2 w-full min-w-0 rounded-lg border border-white/15 bg-[#101217] px-4 py-3 text-sm text-white focus:border-amber-300 focus:outline-none disabled:opacity-60'
 const labelClass = 'block text-xs font-bold uppercase tracking-[0.13em] text-zinc-400'
 
 function LifecycleButton({ product, action, archive = false }: { product: StoreAdminProduct; action: typeof publishStoreProductAction; archive?: boolean }) {
   const [state, formAction, pending] = useActionState<StoreAdminActionState, FormData>(action.bind(null, product.id), initialStoreAdminActionState)
   return <form action={formAction} onSubmit={archive ? (event) => { if (!window.confirm('Archive this product? This cannot be restored in the V1 admin.')) event.preventDefault() } : undefined}>
     {state.error ? <p role="alert" className="mb-3 text-sm text-rose-200">{state.error}</p> : null}
-    <button disabled={pending} className={archive ? 'button-secondary px-5 py-3 text-sm font-bold text-rose-200' : 'button-primary px-5 py-3 text-sm'}>{pending ? 'Working…' : archive ? 'Archive product' : 'Publish product'}</button>
+    <button disabled={pending} className={archive ? 'button-secondary rounded-lg px-5 py-3 text-sm font-bold text-rose-200' : 'rounded-lg bg-[#e5ba51] px-5 py-3 text-sm font-bold !text-zinc-950 disabled:opacity-60'}>{pending ? 'Working…' : archive ? 'Archive product' : 'Publish product'}</button>
   </form>
 }
 
@@ -34,9 +34,9 @@ export function StoreProductForm({ product, categories }: { product?: StoreAdmin
 
   return <>
     {archived ? <p className="mt-7 border border-amber-300/30 p-4 text-amber-100">Archived products are read-only and cannot be restored in the V1 admin.</p> : null}
-    <form action={formAction} className="mt-7 space-y-7">
+    <form action={formAction} className="mt-7 space-y-6">
       {state.error ? <p role="alert" className="border border-rose-400/30 bg-rose-400/5 p-4 text-sm text-rose-200">{state.error}</p> : null}
-      <fieldset disabled={archived} className="border border-white/10 bg-zinc-950/40 p-5 sm:p-7">
+      <fieldset disabled={archived} className="min-w-0 rounded-xl border border-white/10 bg-[#161920] p-5 sm:p-7">
         <legend className="px-2 text-xl font-semibold">Product Core</legend>
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <div><label htmlFor="product-name" className={labelClass}>Name</label><input id="product-name" name="name" required value={name} onChange={(e) => { setName(e.target.value); if (!slugTouched) setSlug(normalizeStoreSlug(e.target.value)) }} className={inputClass} /></div>
@@ -50,8 +50,8 @@ export function StoreProductForm({ product, categories }: { product?: StoreAdmin
           <label className="flex items-center gap-3 text-sm text-zinc-300"><input name="is_featured" type="checkbox" defaultChecked={state.fields ? state.fields.is_featured === 'on' : product?.is_featured} className="size-4 accent-amber-300" /> Featured product</label>
         </div>
       </fieldset>
-      {!archived ? <div className="flex gap-3"><button disabled={pending} className="button-primary px-5 py-3 text-sm">{pending ? 'Saving…' : product ? 'Save product' : 'Create draft'}</button><Link href="/admin/store/products" className="button-secondary px-5 py-3 text-sm font-bold">Cancel</Link></div> : null}
+      {!archived ? <div className="sticky bottom-0 z-10 flex flex-wrap gap-3 rounded-xl border border-white/10 bg-[#161920] p-4 shadow-xl"><button disabled={pending} className="button-primary px-5 py-3 text-sm">{pending ? 'Saving…' : product ? 'Save product' : 'Create draft'}</button><Link href="/admin/store/products" className="button-secondary px-5 py-3 text-sm font-bold">Cancel</Link></div> : null}
     </form>
-    {product && !archived ? <section className="mt-8 flex flex-wrap gap-4 border border-white/10 p-5"><div className="w-full"><h2 className="text-xl font-semibold">Lifecycle actions</h2><p className="mt-2 text-sm text-zinc-400">Publication is committed only if database readiness enforcement succeeds.</p></div>{product.publication_status === 'draft' ? <LifecycleButton product={product} action={publishStoreProductAction} /> : null}<LifecycleButton product={product} action={archiveStoreProductAction as typeof publishStoreProductAction} archive /></section> : null}
+    {product && !archived ? <section className="mt-8 flex flex-wrap gap-4 rounded-xl border border-white/10 bg-[#161920] p-5"><div className="w-full"><h2 className="text-xl font-semibold">Lifecycle actions</h2><p className="mt-2 text-sm text-zinc-400">Publication is committed only if database readiness enforcement succeeds.</p></div>{product.publication_status === 'draft' ? <LifecycleButton product={product} action={publishStoreProductAction} /> : null}<LifecycleButton product={product} action={archiveStoreProductAction as typeof publishStoreProductAction} archive /></section> : null}
   </>
 }
