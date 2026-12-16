@@ -3,6 +3,24 @@ import {createServiceRoleClient} from '@/lib/supabase/service-role'
 import {parseDesign,renderNewsletter} from '@/lib/newsletter-design'
 import {launchAuthorized} from '@/lib/newsletter-launch'
 const batchSize=10
+export const marketingWindowLimit=250
+// Brevo's listUnsubscribed field is optional. Explicit suppressions always win.
+export function providerContactEligible(contact:Record<string,unknown>){
+ return contact.emailBlacklisted===false&&Array.isArray(contact.listIds)&&(contact.listUnsubscribed===undefined||(Array.isArray(contact.listUnsubscribed)&&contact.listUnsubscribed.length===0))
+}
+export async function marketingUsage(){
+ const db=createServiceRoleClient()
+ const {data,error,count}=await db.from('evo_newsletter_campaigns').select('audience_count',{count:'exact'}).eq('status','submitted').gte('submitted_at',new Date(Date.now()-86400000).toISOString()).limit(251)
+ if(error||!data||count!==data.length||data.some(x=>!Number.isSafeInteger(x.audience_count)||x.audience_count<=0))throw new Error('marketing usage unavailable')
+ return data.reduce((sum,x)=>sum+x.audience_count,0)
+}
+export async function providerReadiness(){
+ try{
+ const folder=Number(process.env.BREVO_NEWSLETTER_FOLDER_ID)
+ const result=await api('/contacts/folders/'+folder)
+ return {connected:true,folderMatches:result?.id===folder,folderName:typeof result?.name==='string'?result.name:null}
+ }catch{return {connected:false,folderMatches:false,folderName:null}}
+}
 export function marketingEnabled(){
  const folder=Number(process.env.BREVO_NEWSLETTER_FOLDER_ID)
  return launchAuthorized()&&process.env.NEWSLETTER_MARKETING_ENABLED==='true'&&Boolean(process.env.BREVO_API_KEY&&process.env.NEWSLETTER_SENDER_EMAIL)&&Number.isSafeInteger(folder)&&folder>0
@@ -13,8 +31,8 @@ async function api(path:string,method='GET',body?:unknown,allowMissing=false){
  const r=await fetch('https://api.brevo.com/v3'+path,{method,headers:{'api-key':key,'Content-Type':'application/json',accept:'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(5000)})
  if(r.status===404&&allowMissing)return null
  if(!r.ok)throw new Error('provider request rejected')
- if(r.status===204)return {}
- return r.json()
+ const raw=await r.text()
+ return raw.trim()?JSON.parse(raw):{}
 }
 function positiveId(value:unknown):number{
  if(typeof value!=='number'||!Number.isSafeInteger(value)||value<=0)throw new Error('provider identifier invalid')
@@ -66,7 +84,7 @@ export async function dispatchCampaign(id:string){
  if(local.error)throw new Error('consent lookup failed')
  if(!local.data){excluded.push(row.subscriber_id);continue}
  const contact=await api('/contacts/'+encodeURIComponent(row.email),'GET',undefined,true)
- if(contact&&(contact.emailBlacklisted!==false||!Array.isArray(contact.listIds)||!Array.isArray(contact.listUnsubscribed)||contact.listUnsubscribed.length)){excluded.push(row.subscriber_id);continue}
+ if(contact&&(!providerContactEligible(contact))){excluded.push(row.subscriber_id);continue}
  if(!contact)await api('/contacts','POST',{email:row.email,updateEnabled:false})
  eligible.push(row.email);included.push(row.subscriber_id)
  }
@@ -88,15 +106,17 @@ export async function dispatchCampaign(id:string){
  if(rows.error||rows.data?.length!==c.snapshot_count||rows.data.some(x=>x.state==='pending'))throw new Error('incomplete audience')
  const eligible=rows.data.filter(x=>x.state==='eligible')
  if(!eligible.length)throw new Error('empty audience')
- if(eligible.length>250)throw new Error('campaign exceeds conservative launch cap')
+ if(eligible.length>marketingWindowLimit)throw new Error('campaign exceeds conservative launch cap')
  const expected=new Set(eligible.map(x=>x.email))
+ stage='quota_check'
+ if(await marketingUsage()+eligible.length>marketingWindowLimit){await release();return 'quota_wait'}
  stage='provider_list_validation'
  const seen=new Set<string>()
  for(let offset=0;offset<eligible.length;offset+=50){
  const check=await api('/contacts/lists/'+list+'/contacts?limit=50&offset='+offset)
  if(!Array.isArray(check?.contacts)||check.count!==eligible.length||check.contacts.length!==Math.min(50,eligible.length-offset))throw new Error('provider audience mismatch')
  for(const contact of check.contacts){
- if(!expected.has(contact.email)||seen.has(contact.email)||contact.emailBlacklisted!==false)throw new Error('provider audience changed')
+ if(!expected.has(contact.email)||seen.has(contact.email)||!providerContactEligible(contact))throw new Error('provider audience changed')
  seen.add(contact.email)
  }
  }
@@ -117,6 +137,8 @@ export async function dispatchCampaign(id:string){
  }
  await checkSuppression()
  if(!marketingEnabled())throw new Error('delivery disabled')
+ stage='quota_final_check'
+ if(await marketingUsage()+eligible.length>marketingWindowLimit)throw new Error('marketing window exhausted')
  stage='send_request'
  await api('/emailCampaigns/'+remote+'/sendNow','POST')
  stage='record_submission'
