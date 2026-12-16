@@ -10,6 +10,9 @@ import {
 export type StoreCartMutationResult = 'added' | 'updated' | 'removed' | 'cleared' | 'quantity_limit' | 'line_limit' | 'invalid'
 type StoreCartContextValue = {
   items: StoreCartItem[]
+  drawerOpen: boolean
+  toggleDrawer: () => void
+  closeDrawer: () => void
   itemCount: number
   lineCount: number
   isHydrated: boolean
@@ -23,6 +26,9 @@ type StoreCartContextValue = {
 const StoreCartContext = createContext<StoreCartContextValue | null>(null)
 
 export function StoreCartProvider({ children }: { children: React.ReactNode }) {
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const toggleDrawer = useCallback(() => setDrawerOpen(open => !open), [])
+  const closeDrawer = useCallback(() => setDrawerOpen(false), [])
   const [items, setItems] = useState<StoreCartItem[]>([])
   const itemsRef = useRef<StoreCartItem[]>([])
   const [isHydrated, setIsHydrated] = useState(false)
@@ -83,6 +89,7 @@ export function StoreCartProvider({ children }: { children: React.ReactNode }) {
     itemsRef.current = next
     setItems(next)
     persist(next)
+    if (result === 'added' || total > (current[index]?.quantity ?? 0) && (current[index]?.quantity ?? 0) < STORE_CART_MAX_QUANTITY) setDrawerOpen(true)
     return result
   }, [persist])
 
@@ -103,10 +110,10 @@ export function StoreCartProvider({ children }: { children: React.ReactNode }) {
     itemsRef.current = []; setItems([]); persist([]); return 'cleared'
   }, [persist])
 
-  const value = useMemo(() => ({ items, lineCount: items.length,
+  const value = useMemo(() => ({ items, drawerOpen, toggleDrawer, closeDrawer, lineCount: items.length,
     itemCount: items.reduce((sum, item) => sum + item.quantity, 0), isHydrated, storageError,
     addItem, setQuantity, removeItem, clearCart,
-  }), [items, isHydrated, storageError, addItem, setQuantity, removeItem, clearCart])
+  }), [items, drawerOpen, toggleDrawer, closeDrawer, isHydrated, storageError, addItem, setQuantity, removeItem, clearCart])
   return <StoreCartContext.Provider value={value}>{children}</StoreCartContext.Provider>
 }
 
