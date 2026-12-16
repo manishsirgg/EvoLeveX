@@ -88,6 +88,7 @@ export async function dispatchCampaign(id:string){
  if(rows.error||rows.data?.length!==c.snapshot_count||rows.data.some(x=>x.state==='pending'))throw new Error('incomplete audience')
  const eligible=rows.data.filter(x=>x.state==='eligible')
  if(!eligible.length)throw new Error('empty audience')
+ if(eligible.length>250)throw new Error('campaign exceeds conservative launch cap')
  const expected=new Set(eligible.map(x=>x.email))
  stage='provider_list_validation'
  const seen=new Set<string>()
@@ -101,7 +102,10 @@ export async function dispatchCampaign(id:string){
  }
  if(seen.size!==eligible.length)throw new Error('provider audience incomplete')
  stage='create_campaign'
- const html=renderNewsletter(c.title,design).replace('Preview only — unsubscribe link added by delivery integration.','Infinity Global Advisory · G3 Market Road, Near Bus Stand, Chhatarpur, Madhya Pradesh 471001, India<br><a href="{{ unsubscribe }}" style="color:inherit">Unsubscribe</a>')
+ const postal=process.env.NEWSLETTER_POSTAL_ADDRESS?.trim()
+ if(!postal)throw new Error('postal address missing')
+ const safePostal=postal.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')
+ const html=renderNewsletter(c.title,design).replace('Preview only — unsubscribe link added by delivery integration.','Infinity Global Advisory · '+safePostal+'<br><a href="{{ unsubscribe }}" style="color:inherit">Unsubscribe</a>')
  if(!html.includes('href="{{ unsubscribe }}"')||/[{}]/.test(html.replace('{{ unsubscribe }}',''))||/[{}]/.test(c.subject)||/[{}]/.test(design.preheader))throw new Error('invalid template')
  const remote=positiveId((await api('/emailCampaigns','POST',{name:'EvoLeveX '+id,sender:{name:'EvoLeveX',email:process.env.NEWSLETTER_SENDER_EMAIL},subject:c.subject,htmlContent:html,previewText:design.preheader||undefined,recipients:{listIds:[list]}})).id)
  await patch({provider_id:String(remote),audience_count:eligible.length})
