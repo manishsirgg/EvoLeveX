@@ -34,7 +34,6 @@ export function Studio({edition,content,templates,revisions,aiEnabled}:{edition:
  function undo(){const prev=history.past.at(-1);if(!prev)return;latestDesign.current=prev;setCurrentDesign(prev);setHistory(h=>({past:h.past.slice(0,-1),future:[design,...h.future]}))}
  function redo(){const next=history.future[0];if(!next)return;latestDesign.current=next;setCurrentDesign(next);setHistory(h=>({past:[...h.past,design],future:h.future.slice(1)}))}
  const latestDesign=useRef(design)
- latestDesign.current=design
  const [selected,setSelected]=useState<string|null>(null)
  const [mobile,setMobile]=useState(false)
  const [drag,setDrag]=useState<StudioDrag|null>(null)
