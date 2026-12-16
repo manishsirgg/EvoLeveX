@@ -9,17 +9,17 @@ import { archiveStoreProductAction, createStoreProductAction, publishStoreProduc
 const inputClass = 'mt-2 w-full min-w-0 rounded-lg border border-white/15 bg-[#101217] px-4 py-3 text-sm text-white focus:border-amber-300 focus:outline-none disabled:opacity-60'
 const labelClass = 'block text-xs font-bold uppercase tracking-[0.13em] text-zinc-400'
 
-function LifecycleButton({ product, action, archive = false }: { product: StoreAdminProduct; action: typeof publishStoreProductAction; archive?: boolean }) {
+function LifecycleButton({ product, action, archive = false, blocked = false }: { product: StoreAdminProduct; action: typeof publishStoreProductAction; archive?: boolean; blocked?: boolean }) {
   const [state, formAction, pending] = useActionState<StoreAdminActionState, FormData>(action.bind(null, product.id), initialStoreAdminActionState)
   return <form action={formAction} onSubmit={archive ? (event) => { if (!window.confirm('Archive this product? This cannot be restored in the V1 admin.')) event.preventDefault() } : undefined}>
     {state.error ? <p role="alert" className="mb-3 text-sm text-rose-200">{state.error}</p> : null}
-    <button disabled={pending} className={archive ? 'button-secondary rounded-lg px-5 py-3 text-sm font-bold text-rose-200' : 'rounded-lg bg-[#e5ba51] px-5 py-3 text-sm font-bold !text-zinc-950 disabled:opacity-60'}>{pending ? 'Working…' : archive ? 'Archive product' : 'Publish product'}</button>
+    <button disabled={pending || blocked} className={archive ? 'button-secondary rounded-lg px-5 py-3 text-sm font-bold text-rose-200' : 'rounded-lg bg-[#e5ba51] px-5 py-3 text-sm font-bold !text-zinc-950 disabled:opacity-60'}>{pending ? 'Working…' : archive ? 'Archive product' : 'Publish product'}</button>
   </form>
 }
 
-export function StoreProductLifecycle({ product }: { product: StoreAdminProduct }) {
+export function StoreProductLifecycle({ product, publicationBlocked = false }: { product: StoreAdminProduct; publicationBlocked?: boolean }) {
   if (product.publication_status === 'archived') return null
-  return <section className="mt-5 flex flex-wrap gap-4 rounded-xl border border-white/10 bg-[#161920] p-5"><div className="w-full"><h2 className="text-xl font-semibold">Publish or archive</h2><p className="mt-2 text-sm text-zinc-400">Save your changes before publishing. The database checks all required conditions.</p></div>{product.publication_status === 'draft' ? <LifecycleButton product={product} action={publishStoreProductAction} /> : null}<LifecycleButton product={product} action={archiveStoreProductAction as typeof publishStoreProductAction} archive /></section>
+  return <section className="mt-5 flex flex-wrap gap-4 rounded-xl border border-white/10 bg-[#161920] p-5"><div className="w-full"><h2 className="text-xl font-semibold">Publish or archive</h2><p className="mt-2 text-sm text-zinc-400">Save your changes before publishing. The database checks all required conditions.</p>{publicationBlocked && product.publication_status === 'draft' ? <p className="mt-2 text-sm text-amber-200">Resolve readiness issues before publishing.</p> : null}</div>{product.publication_status === 'draft' ? <LifecycleButton product={product} action={publishStoreProductAction} blocked={publicationBlocked} /> : null}<LifecycleButton product={product} action={archiveStoreProductAction as typeof publishStoreProductAction} archive /></section>
 }
 
 export function StoreProductForm({ product, categories, separateLifecycle = false }: { product?: StoreAdminProduct; categories: StoreAdminCategoryOption[]; separateLifecycle?: boolean }) {

@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import { requireAdmin } from '@/lib/admin-auth'
-import { mapStoreProductDatabaseError, mapStoreProductImageDatabaseError, mapStoreProductVariantDatabaseError, mapStoreVariantInventoryDatabaseError, mapStoreVariantPriceDatabaseError } from '@/lib/admin-store-errors'
+import { getStoreReadinessMessage, mapStoreProductDatabaseError, mapStoreProductImageDatabaseError, mapStoreProductVariantDatabaseError, mapStoreVariantInventoryDatabaseError, mapStoreVariantPriceDatabaseError } from '@/lib/admin-store-errors'
 import { isStoreUuid, parseStoreCurrency, parseStoreInventoryPositiveQuantity, parseStoreInventoryQuantity, parseStorePriceActiveState, parseStoreProductImageFile, parseStoreProductImageMetadata, parseStoreProductMutation, parseStoreVariantMutation, parseStoreVariantPriceAmount, STORE_PRODUCT_IMAGE_BUCKET, type StoreAdminActionState, type StoreVariantMutation } from '@/lib/admin-store-validation'
 import { createClient } from '@/lib/supabase/server'
 
@@ -271,7 +271,10 @@ export async function publishStoreProductAction(id: string, _state: StoreAdminAc
   if (!current.data) return { error: 'This product could not be found.' }
   if (current.data.publication_status === 'archived') return { error: ARCHIVED_MESSAGE }
   if (current.data.publication_status === 'published') return { success: 'This product is already published.' }
-  await supabase.rpc('inspect_evo_store_product_readiness', { p_product_id: id }) // Advisory only; the update remains authoritative.
+  const readiness = await supabase.rpc('inspect_evo_store_product_readiness', { p_product_id: id })
+  if (readiness.error || !Array.isArray(readiness.data)) return { error: 'Publication readiness could not be verified. Recheck before publishing.' }
+  if (readiness.data.length) return { error: getStoreReadinessMessage(readiness.data[0].code) }
+  // The database update remains the final publication authority.
   const { data, error } = await supabase.from('evo_store_products').update({ publication_status: 'published' }).eq('id', id).eq('publication_status', 'draft').select('id').maybeSingle()
   if (error) return { error: mapStoreProductDatabaseError(error) }
   if (!data) return { error: STALE_MESSAGE }
