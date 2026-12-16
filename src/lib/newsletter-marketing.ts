@@ -1,10 +1,11 @@
 import 'server-only'
 import {createServiceRoleClient} from '@/lib/supabase/service-role'
 import {parseDesign,renderNewsletter} from '@/lib/newsletter-design'
+import {launchAuthorized} from '@/lib/newsletter-launch'
 const batchSize=10
 export function marketingEnabled(){
  const folder=Number(process.env.BREVO_NEWSLETTER_FOLDER_ID)
- return process.env.NEWSLETTER_MARKETING_ENABLED==='true'&&Boolean(process.env.BREVO_API_KEY&&process.env.NEWSLETTER_SENDER_EMAIL)&&Number.isSafeInteger(folder)&&folder>0
+ return launchAuthorized()&&process.env.NEWSLETTER_MARKETING_ENABLED==='true'&&Boolean(process.env.BREVO_API_KEY&&process.env.NEWSLETTER_SENDER_EMAIL)&&Number.isSafeInteger(folder)&&folder>0
 }
 async function api(path:string,method='GET',body?:unknown,allowMissing=false){
  const key=process.env.BREVO_API_KEY
