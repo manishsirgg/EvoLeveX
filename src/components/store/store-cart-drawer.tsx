@@ -16,6 +16,10 @@ export function StoreCartDrawer({ currency }: { currency: SupportedCurrency }) {
   const closeButton = useRef<HTMLButtonElement>(null)
   const pathname = usePathname()
   const [retry, setRetry] = useState(0)
+  const previousPath = useRef(pathname)
+  useEffect(() => {
+    if (previousPath.current !== pathname) { previousPath.current = pathname; closeDrawer() }
+  }, [pathname, closeDrawer])
   const [result, setResult] = useState<{ key: string; data?: Resolution; error?: boolean } | null>(null)
   const key = JSON.stringify({ items, currency, retry, pathname })
   const current = result?.key === key ? result : null
