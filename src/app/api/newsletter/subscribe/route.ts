@@ -24,11 +24,23 @@ export async function POST(request: NextRequest) {
   const source = audienceSource(data.source)??'newsletter'
   const fingerprint=requestFingerprint(request.headers)
   const challengeConfigured=Boolean(process.env.NEWSLETTER_TURNSTILE_SECRET_KEY||process.env.NEXT_PUBLIC_NEWSLETTER_TURNSTILE_SITE_KEY)
-  if(confirmationEnabled()&&(!fingerprint||!challengeConfigured))return json('Subscription verification is temporarily unavailable.',503)
+  const singleOptIn=process.env.NEWSLETTER_OPT_IN_MODE!=='double'
+  if((singleOptIn||confirmationEnabled())&&(!fingerprint||!process.env.NEWSLETTER_TURNSTILE_SECRET_KEY||!process.env.NEXT_PUBLIC_NEWSLETTER_TURNSTILE_SITE_KEY))return json('Subscription verification is temporarily unavailable.',503)
   if(challengeConfigured&&!(await verifyNewsletterChallenge(data.challenge)))return json('Please complete the security verification and try again.',400)
   const {data:allowed,error:limitError}=await createServiceRoleClient().rpc('claim_newsletter_request',{p_fingerprint:fingerprint??'0'.repeat(64)})
   if(limitError)return json('Subscription unavailable. Please try again later.',503)
   if(allowed!==true)return json('Too many requests. Please try again later.',429)
+  if(singleOptIn){
+   const db=createServiceRoleClient(),now=new Date().toISOString()
+   // confirmed_at is the activation timestamp; v3-single denotes consent without inbox ownership verification.
+   const activation={status:'confirmed',consent_version:'v3-single',consent_at:now,confirmed_at:now,source}
+   const {error:insertError}=await db.from('evo_newsletter_subscribers').upsert({email,...activation,unsubscribe_hash:digest(token())},{onConflict:'email',ignoreDuplicates:true})
+   if(insertError)return json('Subscription unavailable. Please try again later.',503)
+   // Only a fresh submission can activate an old pending request. Never reactivate a withdrawn or suppressed address.
+   const {error:updateError}=await db.from('evo_newsletter_subscribers').update({...activation,confirmation_hash:null,confirmation_expires_at:null}).eq('email',email).eq('status','pending').is('unsubscribed_at',null).eq('provider_suppression_pending',false).is('provider_suppression_reason',null)
+   if(updateError)return json('Subscription unavailable. Please try again later.',503)
+   return json('Welcome to the Evolution. If eligible, your subscription is active. Previously unsubscribed? Contact support to rejoin.')
+  }
   if(confirmationEnabled()){
    const confirmation=token(),unsubscribe=token()
    const db=createServiceRoleClient()
@@ -42,6 +54,6 @@ export async function POST(request: NextRequest) {
   }
   const {error} = await createServiceRoleClient().from('evo_newsletter_subscribers').upsert({email,source,consent_version:'v1'}, {onConflict:'email',ignoreDuplicates:true})
   if(error) return json('Subscription unavailable. Please try again later.',503)
-  return json('Thank you. Your request has been recorded. Email confirmation will follow when newsletter delivery launches.')
+  return json('Thank you. Your request is recorded. Please return to subscribe again when confirmation is available.')
  } catch { return json('Subscription unavailable. Please try again later.',503) }
 }
