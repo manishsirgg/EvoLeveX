@@ -21,7 +21,9 @@ test('strict inventory integer parsing accepts only canonical unsigned int4 valu
 })
 
 test('Inventory Manager is integrated without replacing existing managers', () => {
-  assert.match(manager, /ProductVariantInventoryManager/)
+  assert.match(page, /<ProductVariantInventoryManager\b/)
+  assert.match(page, /id="store-product-inventory"[\s\S]*<ProductVariantInventoryManager\b/)
+  assert.doesNotMatch(manager, /<ProductVariantInventoryManager\b/)
   assert.match(manager, /ProductVariantPriceManager/)
   assert.match(page, /ProductImageManager/)
   assert.match(page, /ProductVariantManager/)
