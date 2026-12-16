@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { SupportedCurrency } from '@/lib/currency'
 import type { ResolvedStoreCartLine, StoreCartSummary } from '@/lib/store-cart-resolver'
+import { StorePurchaseSteps } from './store-purchase-steps'
 import { useStoreCart } from './store-cart-provider'
 
 type Resolution = { lines: ResolvedStoreCartLine[]; summary: StoreCartSummary }
@@ -46,16 +47,17 @@ export function StoreCartPage({ currency }: { currency: SupportedCurrency }) {
     return () => { window.clearTimeout(timer); controller.abort() }
   }, [isHydrated, items.length, resolve])
 
-  if (!isHydrated) return <main className="store-cart-page" aria-busy="true"><p>Loading your Store cart…</p></main>
-  if (items.length === 0) return <main className="store-cart-page"><div className="store-cart-empty"><p className="section-index">Evo Store</p><h1>Your Store cart is empty.</h1><Link className="button button-primary" href="/store">Continue shopping</Link></div></main>
+  if (!isHydrated) return <main className="store-cart-page evo-purchase" aria-busy="true"><p>Loading your Store cart…</p></main>
+  if (items.length === 0) return <main className="store-cart-page evo-purchase"><StorePurchaseSteps current="cart" /><div className="store-cart-empty"><p className="section-index">Evo Store</p><h1>Your Store cart is empty.</h1><Link className="button button-primary" href="/store">Continue shopping</Link></div></main>
 
   const lineById = new Map(resolution?.lines.map((line) => [line.variantId, line]))
-  return <main className="store-cart-page">
-    <header className="store-cart-heading"><p className="section-index">Evo Store</p><h1>Your cart</h1><p>Prices and availability are refreshed from the Store.</p></header>
+  return <main className="store-cart-page evo-purchase">
+    <header className="store-cart-heading"><p className="section-index">Evo Store</p><h1>Your cart</h1><p>Review your items before checkout. Prices and availability are rechecked.</p></header>
+    <StorePurchaseSteps current="cart" />
     {storageError ? <p className="store-cart-warning" role="status">{storageError}</p> : null}
     {error ? <div className="store-cart-error" role="alert"><p>{error}</p><button className="button button-secondary" type="button" onClick={() => setRefresh((value) => value + 1)}>Retry</button></div> : null}
     <div className="store-cart-layout">
-      <section className="store-cart-lines" aria-label="Cart items">
+      <section className="store-cart-lines" aria-label="Cart items"><h2 className="evo-purchase-section-title">Shopping bag <span>{items.reduce((sum,item)=>sum+item.quantity,0)} items</span></h2>
         {items.map((item, index) => {
           const line = lineById.get(item.variant_id)
           const name = line?.product?.name ?? 'Store item'
@@ -73,7 +75,7 @@ export function StoreCartPage({ currency }: { currency: SupportedCurrency }) {
               {line?.price ? <p className="store-cart-unit">{line.price.formatted} each</p> : null}
             </div>
             <div className="store-cart-quantity">
-              <span id={`quantity-${item.variant_id}`}>Quantity for {name}</span>
+              <span id={`quantity-${item.variant_id}`} className="sr-only">Quantity for {name}</span>
               <div>
                 <button type="button" aria-label={`Decrease quantity for ${name}`} disabled={item.quantity <= 1} onClick={() => setQuantity(item.variant_id, item.quantity - 1)}>−</button>
                 <input aria-labelledby={`quantity-${item.variant_id}`} type="number" inputMode="numeric" min="1" max="10" step="1" value={item.quantity}
@@ -90,13 +92,13 @@ export function StoreCartPage({ currency }: { currency: SupportedCurrency }) {
         })}
       </section>
       <aside className="store-cart-summary" aria-label="Cart summary">
-        <h2>Summary</h2><div><span>Eligible items</span><span>{resolution?.summary.eligibleItemCount ?? '—'}</span></div>
+        <h2>Order summary</h2><div><span>Eligible items</span><span>{resolution?.summary.eligibleItemCount ?? '—'}</span></div>
         <div className="store-cart-subtotal"><span>Subtotal</span><strong>{resolution?.summary.subtotal.formatted ?? '—'}</strong></div>
         <p>Only currently eligible items are included. Shipping and tax are not calculated here.</p>
-        <Link className="button button-primary" href="/store/checkout">Review checkout readiness</Link>
-        <Link className="button button-primary" href="/store">Continue shopping</Link>
-        <button className="button button-secondary" type="button" onClick={() => setRefresh((value) => value + 1)}>Refresh cart</button>
-        <button className="button button-danger" type="button" onClick={clearCart}>Clear cart</button>
+        <Link className="button button-primary" href="/store/checkout">Proceed to checkout</Link>
+        <Link className="button button-secondary" href="/store">Continue shopping</Link>
+        <button className="evo-purchase-text-action" type="button" onClick={() => setRefresh((value) => value + 1)}>Refresh cart</button>
+        <button className="evo-purchase-text-action evo-purchase-danger" type="button" onClick={() => { if (window.confirm('Remove all items from your cart?')) clearCart() }}>Clear cart</button>
       </aside>
     </div>
   </main>
