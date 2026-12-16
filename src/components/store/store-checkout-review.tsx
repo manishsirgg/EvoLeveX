@@ -93,10 +93,12 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[isHydrated,serialized,currency,revision])
   const readiness=quote?assessStoreCheckoutReadiness(quote.lines,quote.summary):null
-  const selectedAddress=addressId || addresses.find(a=>a.is_default)?.id || addresses[0]?.id || ''
+  const selectedAddress=(addresses.some(a=>a.id===addressId)?addressId:addressId?'':addresses.find(a=>a.is_default)?.id || addresses[0]?.id || '')
+  const addressAwaitingRefresh=!!addressId&&!addresses.some(a=>a.id===addressId)
+  // Explicit selection must not silently fall back to a different delivery address.
   const selectedAddressDetails=addresses.find(a=>a.id===selectedAddress)
   const addressLocked=submitting||reservationResult==='created'
-  const showAddressForm=!addressLoadFailed&&!addressLocked&&isSignedIn&&(addressEditor!==null||addresses.length===0)
+  const showAddressForm=!addressLoadFailed&&!addressLocked&&isSignedIn&&!addressAwaitingRefresh&&(addressEditor!==null||addresses.length===0)
   function addressSaved(id:string){
     setAddressId(id)
     setAddressEditor(null)
@@ -259,9 +261,12 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
         </fieldset>}
         {!addressLocked&&!showAddressForm&&<button type="button" className="button-secondary w-full px-4 py-3" onClick={()=>{setAddressEditor('add');setAddressNotice('')}}>+ Add another delivery address</button>}
         {showAddressForm&&<CheckoutAddressForm key={addressEditor??'new'} address={addresses.find(a=>a.id===addressEditor)} onSaved={addressSaved} onCancel={addresses.length?()=>setAddressEditor(null):undefined}/>}
+        {addressAwaitingRefresh&&<p role="status">Refreshing saved addresses… <button type="button" onClick={()=>router.refresh()} className="text-amber-300">Retry</button> <button type="button" onClick={()=>setAddressId('')} className="text-amber-300">Choose another address</button></p>}
+        {selectedAddressDetails&&!showAddressForm&&<p className="text-sm text-zinc-300">Deliver to {selectedAddressDetails.full_name}</p>}
+        {!addressLocked&&<Link href="/account/addresses" className="text-xs text-zinc-400">Manage saved addresses</Link>}
         {addressNotice&&<p role="status" className="text-sm text-emerald-300">{addressNotice}</p>}
       </>}
-      {!reservationEnabled&&<p className="text-xs text-amber-200">You can save your delivery details, but order reservations are currently unavailable.</p>}
+      {!reservationEnabled&&<p className="text-xs text-amber-200">Checkout reservations and payment remain unavailable. You can still save delivery details.</p>}
     </section>}
     {reservationEnabled&&isHydrated&&items.length>0&&isSignedIn&&<section className="evo-checkout-panel space-y-3">
       <h2 className="text-lg font-semibold">Review delivery & charges</h2>
