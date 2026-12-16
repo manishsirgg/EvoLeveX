@@ -10,3 +10,5 @@ test('premium renderer retains delivery footer marker and module-specific links'
  assert.match(html,/Preview only — unsubscribe link added by delivery integration\./)
  assert.doesNotMatch(html,/[{}]/)
 })
+
+test('content card title respects selected font size',()=>{const html=renderNewsletter('Test',{...defaultDesign,blocks:[{id:'a',kind:'article',text:'Article',url:'',image:'',align:'left',fontSize:28}]});assert.match(html,/margin:12px 0;font-size:28px;line-height:1.4/);})
