@@ -17,7 +17,12 @@ function LifecycleButton({ product, action, archive = false }: { product: StoreA
   </form>
 }
 
-export function StoreProductForm({ product, categories }: { product?: StoreAdminProduct; categories: StoreAdminCategoryOption[] }) {
+export function StoreProductLifecycle({ product }: { product: StoreAdminProduct }) {
+  if (product.publication_status === 'archived') return null
+  return <section className="mt-5 flex flex-wrap gap-4 rounded-xl border border-white/10 bg-[#161920] p-5"><div className="w-full"><h2 className="text-xl font-semibold">Publish or archive</h2><p className="mt-2 text-sm text-zinc-400">Save your changes before publishing. The database checks all required conditions.</p></div>{product.publication_status === 'draft' ? <LifecycleButton product={product} action={publishStoreProductAction} /> : null}<LifecycleButton product={product} action={archiveStoreProductAction as typeof publishStoreProductAction} archive /></section>
+}
+
+export function StoreProductForm({ product, categories, separateLifecycle = false }: { product?: StoreAdminProduct; categories: StoreAdminCategoryOption[]; separateLifecycle?: boolean }) {
   const archived = product?.publication_status === 'archived'
   const action = product ? updateStoreProductAction.bind(null, product.id) : createStoreProductAction
   const [state, formAction, pending] = useActionState<StoreAdminActionState, FormData>(action, initialStoreAdminActionState)
@@ -37,7 +42,7 @@ export function StoreProductForm({ product, categories }: { product?: StoreAdmin
     <form action={formAction} className="mt-7 space-y-6">
       {state.error ? <p role="alert" className="border border-rose-400/30 bg-rose-400/5 p-4 text-sm text-rose-200">{state.error}</p> : null}
       <fieldset disabled={archived} className="min-w-0 rounded-xl border border-white/10 bg-[#161920] p-5 sm:p-7">
-        <legend className="px-2 text-xl font-semibold">Product Core</legend>
+        <legend className="px-2 text-xl font-semibold">Basic information</legend>
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <div><label htmlFor="product-name" className={labelClass}>Name</label><input id="product-name" name="name" required value={name} onChange={(e) => { setName(e.target.value); if (!slugTouched) setSlug(normalizeStoreSlug(e.target.value)) }} className={inputClass} /></div>
           <div><label htmlFor="product-slug" className={labelClass}>Slug</label><input id="product-slug" name="slug" required value={slug} onChange={(e) => { setSlugTouched(true); setSlug(e.target.value) }} className={inputClass} /></div>
@@ -50,8 +55,8 @@ export function StoreProductForm({ product, categories }: { product?: StoreAdmin
           <label className="flex items-center gap-3 text-sm text-zinc-300"><input name="is_featured" type="checkbox" defaultChecked={state.fields ? state.fields.is_featured === 'on' : product?.is_featured} className="size-4 accent-amber-300" /> Featured product</label>
         </div>
       </fieldset>
-      {!archived ? <div className="sticky bottom-0 z-10 flex flex-wrap gap-3 rounded-xl border border-white/10 bg-[#161920] p-4 shadow-xl"><button disabled={pending} className="button-primary px-5 py-3 text-sm">{pending ? 'Saving…' : product ? 'Save product' : 'Create draft'}</button><Link href="/admin/store/products" className="button-secondary px-5 py-3 text-sm font-bold">Cancel</Link></div> : null}
+      {!archived ? <div className="flex flex-wrap gap-3 rounded-xl border border-white/10 bg-[#161920] p-4 shadow-xl"><button disabled={pending} className="button-primary px-5 py-3 text-sm">{pending ? 'Saving…' : product ? 'Save product' : 'Create draft'}</button><Link href="/admin/store/products" className="button-secondary px-5 py-3 text-sm font-bold">Cancel</Link></div> : null}
     </form>
-    {product && !archived ? <section className="mt-8 flex flex-wrap gap-4 rounded-xl border border-white/10 bg-[#161920] p-5"><div className="w-full"><h2 className="text-xl font-semibold">Lifecycle actions</h2><p className="mt-2 text-sm text-zinc-400">Publication is committed only if database readiness enforcement succeeds.</p></div>{product.publication_status === 'draft' ? <LifecycleButton product={product} action={publishStoreProductAction} /> : null}<LifecycleButton product={product} action={archiveStoreProductAction as typeof publishStoreProductAction} archive /></section> : null}
+    {product && !archived && !separateLifecycle ? <section className="mt-8 flex flex-wrap gap-4 rounded-xl border border-white/10 bg-[#161920] p-5"><div className="w-full"><h2 className="text-xl font-semibold">Lifecycle actions</h2><p className="mt-2 text-sm text-zinc-400">Publication is committed only if database readiness enforcement succeeds.</p></div>{product.publication_status === 'draft' ? <LifecycleButton product={product} action={publishStoreProductAction} /> : null}<LifecycleButton product={product} action={archiveStoreProductAction as typeof publishStoreProductAction} archive /></section> : null}
   </>
 }
