@@ -11,7 +11,7 @@ import { useStoreCart } from './store-cart-provider'
 type Resolution = { lines: ResolvedStoreCartLine[]; summary: StoreCartSummary }
 
 export function StoreCartDrawer({ currency }: { currency: SupportedCurrency }) {
-  const { items, itemCount, isHydrated, storageError, drawerOpen, closeDrawer, setQuantity, removeItem } = useStoreCart()
+  const { items, itemCount, isHydrated, storageError, drawerOpen, drawerVersion, closeDrawer, setQuantity, removeItem } = useStoreCart()
   const dialog = useRef<HTMLDialogElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   const pathname = usePathname()
@@ -21,7 +21,7 @@ export function StoreCartDrawer({ currency }: { currency: SupportedCurrency }) {
     if (previousPath.current !== pathname) { previousPath.current = pathname; closeDrawer() }
   }, [pathname, closeDrawer])
   const [result, setResult] = useState<{ key: string; data?: Resolution; error?: boolean } | null>(null)
-  const key = JSON.stringify({ items, currency, retry, pathname })
+  const key = JSON.stringify({ items, currency, retry, pathname, drawerVersion })
   const current = result?.key === key ? result : null
   const data = current?.data
 
