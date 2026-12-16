@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import {StorePurchaseSteps} from './store-purchase-steps'
 import {StorePayButton} from './store-pay-button'
 import {useEffect,useRef,useState} from 'react'
 import {useStoreCart} from './store-cart-provider'
@@ -174,26 +175,16 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
       setClaimStatus('reserved')
     }catch{setClaimStatus('unavailable')}
   }
-  return <main className="mx-auto max-w-3xl space-y-6 px-5 py-12">
-    <p className="text-xs font-bold uppercase tracking-widest text-amber-300">Evo Store · Checkout foundation</p>
-    <h1 className="text-3xl font-semibold">Review your physical order</h1>
-    <p className="text-zinc-300">{customerPaymentEnabled?'Review your delivery details and final total before paying.':reservationEnabled?'Controlled unpaid checkout reservation pilot. Payments are not available yet.':'This is an order-readiness preview. Payment and order submission are not yet available.'}</p>
-    {!isHydrated?<p>Loading your cart…</p>:!items.length?<p>Your cart is empty. <Link href="/store" className="text-amber-300">Continue shopping</Link></p>:<>
+  return <main className="evo-purchase evo-checkout-page">
+    <header className="store-cart-heading"><p className="section-index">Evo Store · Checkout</p><h1>Checkout</h1><p>{customerPaymentEnabled&&reservationEnabled?'Review your delivery details and final total before paying.':reservationEnabled?'Review your delivery details. Payment is currently unavailable.':'Checkout is currently unavailable. You can still review your items.'}</p></header>
+    <StorePurchaseSteps current={finalOrder?'payment':'delivery'} />
+    <div className="evo-checkout-layout"><div className="evo-checkout-main">
+    {!isHydrated?<p>Loading your cart…</p>:!items.length?<section className="evo-checkout-panel"><p>Your cart is empty. <Link href="/store" className="text-amber-300">Continue shopping</Link></p></section>:<>
       {error&&<p role="alert" className="text-rose-300">{error}</p>}
       {!quote&&!error&&<p role="status">Verifying prices and availability…</p>}
-      {quote&&<section className="space-y-3 border border-white/20 p-5">
-        {quote.lines.map(line=><div key={line.variantId} className="flex justify-between gap-4 border-b border-white/10 py-3">
-          <div><p>{line.product?.name??'Unavailable item'}</p><p className="text-sm text-zinc-400">Quantity {line.quantity} · {[line.size,line.color].filter(Boolean).join(' / ')}</p><p className="text-xs text-zinc-400">{line.availability}</p></div>
-          <span>{line.lineTotal?.formatted??'Not available'}</span>
-        </div>)}
-        <p className="font-semibold">Items subtotal: {quote.summary.subtotal.formatted}</p>
-        <p className="text-sm text-zinc-400">Currency: {quote.summary.currency}. Shipping and tax are not included and cannot yet be calculated.</p>
-        {readiness&&!readiness.readyForOrderAttempt&&<p role="alert" className="text-amber-300">Some items are not eligible for checkout. Please review your cart.</p>}
-        {readiness?.readyForOrderAttempt&&<p className="text-amber-300">Cart items qualify for an order attempt, but order creation, payment and inventory reservation are not enabled.</p>}
-      </section>}
-      <button type="button" className="border border-amber-300 px-4 py-2 text-amber-200" onClick={()=>setRevision(v=>v+1)}>Refresh current prices</button>
+      <button type="button" className="evo-purchase-text-action" onClick={()=>setRevision(v=>v+1)}>Refresh current prices</button>
     </>}
-    {reservationEnabled&&isHydrated&&items.length>0&&<section className="space-y-3 border border-white/20 p-5">
+    {reservationEnabled&&isHydrated&&items.length>0&&<section className="evo-checkout-panel space-y-3">
       <h2 className="text-lg font-semibold">Shipping address</h2>
       {addressLoadFailed?<p role="alert">Unable to load saved addresses.</p>
       :addresses.length===0?<p>No saved addresses available. <Link href="/account/addresses" className="font-semibold text-amber-300 hover:text-amber-200">Add a delivery address</Link> before reserving.</p>
@@ -240,7 +231,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
       </div>}
       <button type="button" className="button-primary px-4 py-3" disabled={!readiness?.readyForOrderAttempt||!selectedAddress||addressLoadFailed||submitting||reservationResult==='created'} onClick={()=>void reserveOrder()}>{submitting?'Reserving…':'Reserve order — no payment'}</button>
     </section>}
-    <section aria-labelledby="checkout-delivery-heading" className="border border-white/10 p-5 text-sm text-zinc-300">
+    {(!reservationEnabled||!isHydrated||!items.length||!isSignedIn)&&<section aria-labelledby="checkout-delivery-heading" className="evo-checkout-panel text-sm text-zinc-300">
       <h2 id="checkout-delivery-heading" className="font-semibold text-white">Your delivery details</h2>
       {!isSignedIn?<><p className="mt-2">Sign in to review saved delivery addresses before checkout is available.</p><Link href="/auth/login?next=%2Fstore%2Fcheckout" className="mt-3 inline-block font-semibold text-amber-300 hover:text-amber-200">Sign in to review your address</Link></>
       :addressLoadFailed?<p role="alert" className="mt-2 text-rose-300">Saved delivery addresses could not be loaded. Please refresh the page.</p>
@@ -255,8 +246,24 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
         <Link href="/account/addresses" className="mt-3 inline-block font-semibold text-amber-300 hover:text-amber-200">Manage shipping addresses</Link>
       </>}
       {!reservationEnabled?<p className="mt-3 text-xs text-amber-200">This is a delivery-readiness preview. Checkout reservations and payment remain unavailable.</p>:null}
-    </section>
-    <div className="flex flex-wrap gap-3"><Link className="button-secondary px-4 py-3" href="/store/cart">Back to cart</Link>
-      {customerPaymentEnabled&&finalOrder&&claimStatus==='reserved'?<StorePayButton key={finalOrder.order_id} order={finalOrder}/>:<button type="button" disabled className="button-primary px-4 py-3 opacity-40">{customerPaymentEnabled?'Complete order review first':'Payment unavailable — testing in progress'}</button>}</div>
+    </section>}
+    <section className="evo-checkout-panel space-y-3"><h2 className="text-lg font-semibold">Payment</h2><p className="text-sm text-zinc-400">Review the final total before authorizing payment.</p><div className="flex flex-wrap gap-3"><Link className="button-secondary px-4 py-3" href="/store/cart">Back to cart</Link>
+      {customerPaymentEnabled&&finalOrder&&claimStatus==='reserved'?<StorePayButton key={finalOrder.order_id} order={finalOrder}/>:<button type="button" disabled className="button-primary px-4 py-3 opacity-40">{customerPaymentEnabled?'Complete order review first':'Payment currently unavailable'}</button>}</div>
+    </section></div><aside className="evo-checkout-aside">      {quote&&<section className="evo-checkout-summary" aria-label="Order summary">
+        <h2 className="text-xl font-semibold">Order summary</h2>
+        {quote.lines.map(line=><div key={line.variantId} className="flex justify-between gap-4 border-b border-white/10 py-3">
+          <div className="flex min-w-0 gap-3">{line.image&&<div className="evo-checkout-thumb">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={line.image.url} alt={line.image.alt}/></div>}<div><p>{line.product?.name??'Unavailable item'}</p><p className="text-sm text-zinc-400">Quantity {line.quantity} · {[line.size,line.color].filter(Boolean).join(' / ')}</p><p className="text-xs text-zinc-400">{line.availability.replaceAll('_',' ')}</p></div></div>
+          <span>{line.lineTotal?.formatted??'Not available'}</span>
+        </div>)}
+        <p className="font-semibold">Items subtotal: {quote.summary.subtotal.formatted}</p>
+        <p className="text-sm text-zinc-400">Currency: {quote.summary.currency}. Shipping and applicable tax are reviewed before payment.</p>
+        {readiness&&!readiness.readyForOrderAttempt&&<p role="alert" className="text-amber-300">Some items are not eligible for checkout. Please review your cart.</p>}
+        {readiness?.readyForOrderAttempt&&<p className="text-amber-300">{reservationEnabled?'Items are eligible for order review.':'Items are eligible, but checkout is currently unavailable.'}</p>}
+      {quotePreview&&<div className="border-t border-white/10 pt-3"><p>Shipping before applicable shipping tax: {quotePreview.currency} {String(quotePreview.shipping_before_any_applicable_shipping_tax)}</p><p className="text-xs text-zinc-400">Shipping tax requires validation.</p></div>}
+        {finalOrder&&<div className="evo-checkout-final"><span>Final total</span><strong>{finalOrder.currency} {finalOrder.amount}</strong></div>}
+      </section>}
+
+      {!quote&&<section className="evo-checkout-summary"><h2 className="text-xl font-semibold">Order summary</h2><p className="text-sm text-zinc-400">Your verified totals will appear here.</p></section>}
+    </aside></div>
   </main>
 }
