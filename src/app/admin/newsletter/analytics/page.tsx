@@ -1,4 +1,5 @@
-import {Header,Refresh,ist,panel} from '../dashboard-ui'
+import {Refresh} from '../refresh-view'
+import {Header,ist,panel} from '../dashboard-ui'
 import {requireAdmin} from '@/lib/admin-auth'
 import {createServiceRoleClient} from '@/lib/supabase/service-role'
 import {providerStats} from '@/lib/newsletter-audience'
