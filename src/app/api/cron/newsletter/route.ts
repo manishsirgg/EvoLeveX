@@ -2,6 +2,7 @@ import {NextRequest,NextResponse} from 'next/server'
 import {timingSafeEqual} from 'node:crypto'
 import {createServiceRoleClient} from '@/lib/supabase/service-role'
 import {dispatchCampaign,marketingEnabled} from '@/lib/newsletter-marketing'
+import {syncDueCampaignStats} from '@/lib/newsletter-analytics-sync'
 export const dynamic='force-dynamic'
 export const maxDuration=300
 export async function GET(request:NextRequest){
@@ -35,5 +36,8 @@ export async function GET(request:NextRequest){
  }catch{status=503;result='error'}
  const finish=await db.from('evo_newsletter_scheduler_state').update({last_finished_at:new Date().toISOString(),last_result:result}).eq('id',1).eq('invocation_id',invocation)
  if(finish.error)return NextResponse.json({error:'Scheduler outcome recording failed'},{status:503})
- return NextResponse.json({status:result},{status})
+ // Dispatch retains priority; analytics cannot change dispatch outcome.
+ let analytics:{status:string,updated:number,failed:number}={status:'deferred',updated:0,failed:0}
+ if(result==='idle'||result==='disabled')try{analytics=await syncDueCampaignStats(db)}catch{analytics={status:'error',updated:0,failed:0}}
+ return NextResponse.json({status:result,analytics},{status})
 }
