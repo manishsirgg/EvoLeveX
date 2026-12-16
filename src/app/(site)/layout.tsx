@@ -6,7 +6,11 @@ import { SiteHeader } from '@/components/site/site-header'
 import { FloatingActions } from '@/components/site/floating-actions'
 import { StoreCartProvider } from '@/components/store/store-cart-provider'
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+import { StoreCartDrawer } from '@/components/store/store-cart-drawer'
+import { getCurrencyPreference } from '@/lib/currency-preference'
+
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const currency = await getCurrencyPreference()
   return (
     <StoreCartProvider><div className="site-shell experience-v2">
       <a className="site-skip-link" href="#site-content">Skip to content</a>
@@ -15,6 +19,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteFooter />
       <FloatingActions />
       <MobileTabBar />
-    </div></StoreCartProvider>
+    </div><StoreCartDrawer currency={currency}/></StoreCartProvider>
   )
 }
