@@ -5,7 +5,7 @@ export function csvCell(value:unknown){const raw=String(value??'');const safe=/^
 export function providerStats(raw:unknown){
  if(!raw||typeof raw!=='object')return null
  const x=raw as Record<string,unknown>, stats:Record<string,number>={}
- for(const k of ['sent','delivered','uniqueViews','uniqueClicks','hardBounces','softBounces','unsubscriptions','complaints']){
+ for(const k of ['sent','delivered','uniqueViews','uniqueClicks','clickers','hardBounces','softBounces','unsubscriptions','complaints']){
  const v=x[k];if(typeof v==='number'&&Number.isSafeInteger(v)&&v>=0)stats[k]=v
  }
  return Object.keys(stats).length?stats:null
