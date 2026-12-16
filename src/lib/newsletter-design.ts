@@ -27,14 +27,14 @@ export function renderNewsletter(title:string,d:Design){
  const picture=img?'<img src="'+img+'" alt="'+esc(b.text.slice(0,120)||'EvoLeveX editorial image')+'" width="'+width+'" style="display:block;width:100%;max-width:'+width+'px;height:auto;border:0;border-radius:8px;margin:0 auto">':''
  const style=(b.bold?'font-weight:bold;':'')+(b.italic?'font-style:italic;':'')+(b.underline?'text-decoration:underline;':'')+(b.fontSize&&Number.isInteger(b.fontSize)&&b.fontSize>=12&&b.fontSize<=36?'font-size:'+b.fontSize+'px;':'')
  let content=t
- if(b.kind==='heading')content='<h2 style="margin:0;font-size:'+(b.fontSize&&b.fontSize!==16?b.fontSize:24)+'px;line-height:1.3;color:'+linkColor+';letter-spacing:-0.4px">'+t+'</h2>'
+ if(b.kind==='heading')content='<h2 style="margin:0;font-size:'+(b.fontSize??24)+'px;line-height:1.3;color:'+linkColor+';letter-spacing:-0.4px">'+t+'</h2>'
  else if(b.kind==='quote')content='<blockquote style="background:'+panel+';border-left:3px solid '+accent+';padding:16px 18px;margin:0;font-style:italic;color:'+fg+'">'+t+'</blockquote>'
  else if(b.kind==='divider')content='<hr style="border:0;border-top:1px solid '+line+';margin:0">'
  else if(b.kind==='image')content=picture+(t?'<p style="margin:8px 0 0;font-size:13px;color:'+muted+'">'+t+'</p>':'')
  else if(b.kind==='button')content=u?'<a href="'+u+'" style="display:inline-block;background:'+accent+';color:#111111;padding:14px 24px;text-decoration:none;font-weight:bold;border-radius:6px">'+t+'</a>':t
  else if(labels[b.kind]){
  const [label,cta]=labels[b.kind]!
- content='<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:'+panel+';border:1px solid '+line+';border-radius:10px"><tr><td style="padding:16px;text-align:'+b.align+'"><p style="margin:0 0 12px;color:'+linkColor+';font-size:11px;font-weight:bold;letter-spacing:1.5px">'+label+'</p>'+(picture?(u?'<a href="'+u+'">'+picture+'</a>':picture):'')+'<p style="margin:12px 0;font-size:18px;line-height:1.4;font-weight:bold;color:'+fg+'">'+t+'</p>'+(u?'<a href="'+u+'" style="display:inline-block;color:'+linkColor+';font-weight:bold;font-size:14px;text-decoration:underline">'+cta+' →</a>':'')+'</td></tr></table>'
+ content='<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:'+panel+';border:1px solid '+line+';border-radius:10px"><tr><td style="padding:16px;text-align:'+b.align+'"><p style="margin:0 0 12px;color:'+linkColor+';font-size:11px;font-weight:bold;letter-spacing:1.5px">'+label+'</p>'+(picture?(u?'<a href="'+u+'">'+picture+'</a>':picture):'')+'<p style="margin:12px 0;font-size:'+(b.fontSize??18)+'px;line-height:1.4;font-weight:bold;color:'+fg+'">'+t+'</p>'+(u?'<a href="'+u+'" style="display:inline-block;color:'+linkColor+';font-weight:bold;font-size:14px;text-decoration:underline">'+cta+' →</a>':'')+'</td></tr></table>'
  }
  const padding=b.kind==='heading'?'18px 24px 4px':b.kind==='divider'?'10px 24px':b.kind==='text'?'8px 24px 12px':'12px 24px'
  return '<tr><td style="padding:'+padding+';text-align:'+b.align+';overflow-wrap:anywhere;'+style+'">'+content+'</td></tr>'
