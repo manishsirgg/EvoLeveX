@@ -5,8 +5,12 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
 test('confirmation is gated by security configuration and bounded request body',()=>{
  const s=read('src/app/api/newsletter/subscribe/route.ts')
  assert.match(s,/bytes>4096/)
- assert.match(s,/confirmationEnabled\(\)&&\(!fingerprint\|\|!challengeConfigured\)/)
+ assert.ok(s.includes('(singleOptIn||confirmationEnabled())&&(!fingerprint'))
  assert.ok(s.indexOf("rpc('claim_newsletter_request'")<s.indexOf('await sendConfirmation('))
+ assert.ok(s.indexOf("rpc('claim_newsletter_request'")<s.indexOf("if(singleOptIn){"))
+ assert.ok(s.includes("consent_version:'v3-single'"))
+ assert.ok(s.includes('ignoreDuplicates:true'))
+ assert.ok(s.includes(".eq('status','pending').is('unsubscribed_at',null).eq('provider_suppression_pending',false)"))
 })
 test('challenge verifies action and production hostname on server',()=>{
  const s=read('src/lib/newsletter-abuse.ts')

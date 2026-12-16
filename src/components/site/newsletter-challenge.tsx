@@ -11,9 +11,9 @@ export function NewsletterChallenge({onToken,attempt}:{onToken:(token:string)=>v
  const api=widget()
  if(!api)return
  onToken('')
- const id=api.render(container.current,{sitekey,action:'newsletter_subscribe',theme:'dark',callback:(token:string)=>onToken(token),'expired-callback':()=>onToken(''),'error-callback':()=>onToken('')})
+ const id=api.render(container.current,{sitekey,action:'newsletter_subscribe',theme:'dark',appearance:'interaction-only',size:'flexible',callback:(token:string)=>onToken(token),'expired-callback':()=>onToken(''),'error-callback':()=>onToken('')})
  return ()=>api.remove(id)
  },[ready,sitekey,attempt,onToken])
  if(!sitekey)return null
- return <><Script id="newsletter-turnstile" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={()=>setReady(true)}/><div ref={container} className="min-h-[65px]"/><noscript>Enable JavaScript to complete newsletter verification.</noscript></>
+ return <><Script id="newsletter-turnstile" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={()=>setReady(true)}/><div ref={container} className="max-w-full"/><noscript>Enable JavaScript to complete newsletter verification.</noscript></>
 }
