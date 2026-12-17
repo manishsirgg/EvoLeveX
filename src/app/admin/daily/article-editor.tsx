@@ -7,6 +7,7 @@ import { ArticleStatus, EditorArticle, EditorCategory, EditorTag } from '@/lib/a
 import { EditorActionState, initialEditorState, slugify } from '@/lib/admin-daily-validation'
 import { DAILY_IMAGE_ACCEPT, DAILY_IMAGE_MAX_BYTES } from '@/lib/daily-featured-image'
 import { archiveArticleAction, createArticleAction, updateArticleAction } from './actions'
+import { RichArticleBody } from './rich-article-body'
 
 type Props = {
   article: EditorArticle | null
@@ -244,8 +245,8 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
             <div><label htmlFor="excerpt" className={labelClass}>Excerpt</label><textarea id="excerpt" name="excerpt" rows={4} maxLength={1000} defaultValue={field('excerpt', article?.excerpt)} className={inputClass} placeholder="A concise introduction for article cards and previews." /></div>
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3"><label htmlFor="content" className={labelClass}>Article body <span className="text-amber-300">*</span></label><span className="text-xs font-medium text-amber-200">{wordCount.toLocaleString()} words · {paragraphCount} paragraphs · ~{estimatedReadTime} min read</span></div>
-              <textarea id="content" name="content" required rows={24} value={bodyText} onChange={(e) => setBodyText(e.target.value)} className={`${inputClass} min-h-[32rem] resize-y rounded-lg leading-8`} placeholder="Write or paste the full article here. Separate paragraphs with a blank line." />
-              <p className="mt-2 text-xs leading-5 text-zinc-400">Use a blank line between paragraphs. Magazine blocks can be inserted between these paragraphs after the first save. The article body stays intact.</p>
+              <RichArticleBody value={bodyText} onChange={setBodyText} />
+              <p className="mt-2 text-xs leading-5 text-zinc-400">Paste from ChatGPT or use the formatting toolbar. H2/H3 headings, bold, lists and links show in the preview. Separate paragraphs with a blank line; magazine blocks can be inserted after the first save.</p>
               <div className="mt-4 grid gap-3 rounded-lg border border-white/10 bg-black/25 p-4 text-xs text-zinc-400 sm:grid-cols-3">
                 <span><strong className="block text-lg text-white">{wordCount}</strong>Words</span><span><strong className="block text-lg text-white">{paragraphCount}</strong>Paragraphs</span><span><strong className="block text-lg text-white">{estimatedReadTime} min</strong>Estimated reading time</span>
               </div>
