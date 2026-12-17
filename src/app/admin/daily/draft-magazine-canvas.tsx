@@ -110,7 +110,15 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
                 onDragEnd={()=>{setDrag(null);setTarget(null)}}
                 className={'mt-2 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 '+(selected===item.id?'border-amber-300/80 bg-amber-300/10':'border-white/15 bg-zinc-900')}>
                 <span className="cursor-grab text-amber-300" title="Drag to rearrange">⠿</span>
-                <button type="button" onClick={()=>setSelected(item.id)} className="min-w-0 flex-1 truncate text-left text-xs font-semibold text-zinc-100">{DAILY_BLOCK_LABELS[item.block_type]}{item.heading?' · '+item.heading:''}</button>
+                <button type="button" onClick={()=>setSelected(item.id)} className="min-w-0 flex-1 text-left text-xs font-semibold text-zinc-100">
+                  <span className="block text-[10px] font-bold uppercase tracking-widest text-amber-300">{DAILY_BLOCK_LABELS[item.block_type]}</span>
+                  {item.heading && <span className="mt-1 block truncate text-sm font-semibold">{item.heading}</span>}
+                  {item.body && <span className="mt-1 block max-h-12 overflow-hidden text-xs font-normal leading-5 text-zinc-300">{item.body.slice(0,190)}</span>}
+                  {item.block_type==='image' && item.image_url && /^https?:\/\//i.test(item.image_url) &&
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.image_url} alt={item.image_alt || 'Magazine preview'} className="mt-2 max-h-32 max-w-full rounded object-contain" />}
+                  {item.button_label && <span className="mt-2 inline-block rounded bg-amber-300 px-3 py-1 text-xs font-semibold text-black">{item.button_label}</span>}
+                </button>
                 <button type="button" onClick={()=>setSelected(item.id)} className="text-xs text-amber-300">Edit</button>
                 <button type="button" onClick={()=>remove(item.id)} aria-label={'Remove '+DAILY_BLOCK_LABELS[item.block_type]} className="text-xs text-rose-300">✕</button>
               </div>)}
