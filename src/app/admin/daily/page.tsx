@@ -19,14 +19,18 @@ export default async function AdminDailyPage({ searchParams }: { searchParams: P
   const requested = (await searchParams).status
   const status = filters.some((filter) => filter.value === requested) ? requested as AdminArticleStatus : 'all'
   const { articles, hasError } = await getAdminDailyArticles(status)
+  const featuredCount = articles.filter((article) => article.is_featured).length
+  const publishedCount = articles.filter((article) => article.displayStatus === 'published').length
+  const scheduledCount = articles.filter((article) => article.displayStatus === 'scheduled').length
 
   return (
-    <section aria-labelledby="daily-admin-title">
-      <div className="flex flex-wrap items-end justify-between gap-5">
-        <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">Publishing</p><h1 id="daily-admin-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Evo Daily</h1><p className="mt-3 text-zinc-400">Review and organize the article pipeline.</p></div>
+    <section aria-labelledby="daily-admin-title" className="space-y-0">
+      <div className="flex flex-wrap items-end justify-between gap-5 rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900/80 via-zinc-950 to-amber-950/20 p-6 shadow-xl shadow-black/20 sm:p-8">
+        <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">Publishing</p><h1 id="daily-admin-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Evo Daily</h1><p className="mt-3 max-w-xl leading-6 text-zinc-400">Your editorial newsroom: write, organize, preview and publish articles, then enrich them with magazine blocks.</p></div>
         <Link href="/admin/daily/new" className="button-primary px-5 py-3 text-sm">New Article</Link>
       </div>
 
+      {!hasError && <div className="mt-6 grid gap-3 sm:grid-cols-3"><div className="rounded-xl border border-white/10 bg-zinc-950/60 p-4"><strong className="text-2xl text-white">{articles.length}</strong><p className="mt-1 text-xs text-zinc-400">Articles in this view</p></div><div className="rounded-xl border border-white/10 bg-zinc-950/60 p-4"><strong className="text-2xl text-emerald-300">{status === 'all' ? publishedCount : featuredCount}</strong><p className="mt-1 text-xs text-zinc-400">{status === 'all' ? 'Published articles' : 'Featured in this view'}</p></div><div className="rounded-xl border border-white/10 bg-zinc-950/60 p-4"><strong className="text-2xl text-amber-300">{status === 'all' ? scheduledCount : articles.filter((article) => article.is_featured).length}</strong><p className="mt-1 text-xs text-zinc-400">{status === 'all' ? 'Scheduled articles' : 'Featured stories'}</p></div></div>}
       <nav aria-label="Filter articles by status" className="admin-filter-nav mt-8 flex gap-2 overflow-x-auto border-b border-white/10 pb-4">
         {filters.map((filter) => <Link key={filter.value} href={filter.value === 'all' ? '/admin/daily' : `/admin/daily?status=${filter.value}`} aria-current={status === filter.value ? 'page' : undefined} className="min-w-max px-4 py-2 text-xs uppercase tracking-wider">{filter.label}</Link>)}
       </nav>
@@ -39,13 +43,13 @@ export default async function AdminDailyPage({ searchParams }: { searchParams: P
       ) : null}
 
       {articles.length ? (
-        <div className="mt-7 overflow-hidden border border-white/10">
+        <div className="mt-7 overflow-hidden rounded-xl border border-white/10 shadow-xl shadow-black/20">
           <div className="hidden grid-cols-[minmax(14rem,2fr)_1fr_1fr_1fr_1fr_auto] gap-4 border-b border-white/10 bg-zinc-900/80 px-5 py-3 text-[0.65rem] font-semibold uppercase tracking-wider text-zinc-500 md:grid">
             <span>Article</span><span>Status</span><span>Category</span><span>Author</span><span>Dates</span><span>Action</span>
           </div>
           <ul className="divide-y divide-white/10">
             {articles.map((article) => (
-              <li key={article.id} className="grid gap-4 bg-zinc-950/40 p-5 md:grid-cols-[minmax(14rem,2fr)_1fr_1fr_1fr_1fr_auto] md:items-center">
+              <li key={article.id} className="grid gap-4 bg-zinc-950/40 p-5 transition-colors hover:bg-zinc-900/70 md:grid-cols-[minmax(14rem,2fr)_1fr_1fr_1fr_1fr_auto] md:items-center">
                 <div className="min-w-0"><h2 className="truncate font-semibold text-white">{article.title}</h2><p className="mt-1 truncate text-xs text-zinc-600">/{article.slug}</p>{article.is_featured ? <span className="mt-2 inline-block text-[0.65rem] font-bold uppercase tracking-wider text-amber-300">Featured</span> : null}</div>
                 <div><span className={`inline-flex border px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider ${article.displayStatus === 'published' ? 'border-emerald-400/30 text-emerald-300' : article.displayStatus === 'scheduled' ? 'border-sky-400/30 text-sky-300' : 'border-white/15 text-zinc-300'}`}>{article.displayStatus}</span></div>
                 <p className="text-sm text-zinc-300"><span className="mr-2 text-xs text-zinc-600 md:hidden">Category</span>{article.categoryName ?? 'Uncategorized'}</p>
