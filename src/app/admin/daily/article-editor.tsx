@@ -8,6 +8,8 @@ import { EditorActionState, initialEditorState, slugify } from '@/lib/admin-dail
 import { DAILY_IMAGE_ACCEPT, DAILY_IMAGE_MAX_BYTES } from '@/lib/daily-featured-image'
 import { archiveArticleAction, createArticleAction, updateArticleAction } from './actions'
 import { RichArticleBody } from './rich-article-body'
+import { BlockComposerData } from '@/lib/admin-daily-editor'
+import { InlineMagazineBoard } from './inline-magazine-board'
 
 type Props = {
   article: EditorArticle | null
@@ -16,6 +18,9 @@ type Props = {
   feedback?: string
   warning?: string
   optionsError?: boolean
+  composer?: BlockComposerData
+  blockError?: string
+  blockSuccess?: string
 }
 
 const inputClass = 'mt-2 w-full border border-white/15 bg-black/30 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:border-amber-300 focus:outline-none'
@@ -116,7 +121,7 @@ function FeaturedImageManager({ initialUrl, title }: { initialUrl: string; title
   </div>
 }
 
-export function ArticleEditor({ article, categories, tags, feedback, warning, optionsError = false }: Props) {
+export function ArticleEditor({ article, categories, tags, feedback, warning, optionsError = false, composer, blockError, blockSuccess }: Props) {
   const action = article ? updateArticleAction.bind(null, article.id) : createArticleAction
   const [state, formAction, pending] = useActionState<EditorActionState, FormData>(action, initialEditorState)
   const [archiveState, archiveAction, archivePending] = useActionState<EditorActionState, FormData>(
@@ -247,6 +252,7 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
               <div className="flex flex-wrap items-center justify-between gap-3"><label htmlFor="content" className={labelClass}>Article body <span className="text-amber-300">*</span></label><span className="text-xs font-medium text-amber-200">{wordCount.toLocaleString()} words · {paragraphCount} paragraphs · ~{estimatedReadTime} min read</span></div>
               <RichArticleBody value={bodyText} onChange={setBodyText} />
               <p className="mt-2 text-xs leading-5 text-zinc-400">Paste from ChatGPT or use the formatting toolbar. H2/H3 headings, bold, lists and links show in the preview. Separate paragraphs with a blank line; magazine blocks can be inserted after the first save.</p>
+              {article && composer ? <InlineMagazineBoard articleId={article.id} savedContent={article.content} currentContent={bodyText} data={composer} blockError={blockError} blockSuccess={blockSuccess} /> : null}
               <div className="mt-4 grid gap-3 rounded-lg border border-white/10 bg-black/25 p-4 text-xs text-zinc-400 sm:grid-cols-3">
                 <span><strong className="block text-lg text-white">{wordCount}</strong>Words</span><span><strong className="block text-lg text-white">{paragraphCount}</strong>Paragraphs</span><span><strong className="block text-lg text-white">{estimatedReadTime} min</strong>Estimated reading time</span>
               </div>
