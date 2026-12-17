@@ -104,3 +104,19 @@ export async function getAdminPreviewArticle(id: string): Promise<DailyArticle |
   const tags = tagIds.length ? await supabase.from('evo_daily_tags').select('id, name, slug').in('id', tagIds).order('name') : { data: [] }
   return { ...data, category: category.data, author: author.data, tags: tags.data ?? [] } as unknown as DailyArticle
 }
+
+/** Active editorial content choices available even before an article is saved. */
+export async function getMagazineLibraryOptions() {
+  const supabase = await createClient()
+  const [videos, vault, store] = await Promise.all([
+    supabase.from('evo_tv_videos').select('id, title').eq('active', true).order('title'),
+    supabase.from('evo_vault_products').select('id, name').eq('is_active', true).order('name'),
+    supabase.from('evo_store_products').select('id, name').eq('is_active', true).order('name'),
+  ])
+  return {
+    videos: videos.data ?? [],
+    vaultProducts: vault.data ?? [],
+    storeProducts: store.data ?? [],
+    hasError: Boolean(videos.error || vault.error || store.error),
+  }
+}
