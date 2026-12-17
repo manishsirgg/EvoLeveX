@@ -1,5 +1,5 @@
 'use client'
-import { useRef, useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { DAILY_BLOCK_LABELS, DAILY_BLOCK_TYPES, type DailyBlockType } from '@/lib/daily-blocks'
 import { splitEditorialParagraphs } from '@/lib/daily-paragraphs'
 
@@ -10,7 +10,7 @@ export type StagedBlock = {
   evo_tv_video_id: string; vault_product_id: string; store_product_id: string
   variant: 'standard'|'wide'; is_active: boolean
 }
-type Props = { content: string; disabled: boolean; videos: {id:string;title:string}[]; vaultProducts:{id:string;name:string}[]; storeProducts:{id:string;name:string}[] }
+type Props = { content: string; disabled: boolean; videos: {id:string;title:string}[]; vaultProducts:{id:string;name:string}[]; storeProducts:{id:string;name:string}[]; onPreviewBlocks?: (blocks: StagedBlock[]) => void; onImagePreview?: (images: Record<string,string>) => void }
 type Dragged = { kind: 'new'; type: DailyBlockType } | { kind: 'move'; id: string }
 const templates: { type: DailyBlockType; description: string; glyph: string }[] = [
   {type:'section_heading',description:'Section break',glyph:'H2'},
@@ -31,12 +31,13 @@ function emptyBlock(type:DailyBlockType, position:number):StagedBlock {
     evo_tv_video_id:'',vault_product_id:'',store_product_id:'',variant:'standard',is_active:true}
 }
 
-export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,storeProducts}:Props) {
+export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,storeProducts,onPreviewBlocks,onImagePreview}:Props) {
   const [blocks,setBlocks]=useState<StagedBlock[]>([])
   const [selected,setSelected]=useState<string|null>(null)
   const [drag,setDrag]=useState<Dragged|null>(null)
   const [target,setTarget]=useState<number|null>(null)
   const [notice,setNotice]=useState('')
+  const [imagePreviews,setImagePreviews]=useState<Record<string,string>>({})
   const editorRef=useRef<HTMLDivElement>(null)
   const paragraphs=splitEditorialParagraphs(content)
   function add(type:DailyBlockType,position=paragraphs.length) {
@@ -49,7 +50,7 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
   function patch(id:string,changes:Partial<StagedBlock>) {
     setBlocks(current=>current.map(item=>item.id===id?{...item,...changes}:item))
   }
-  function remove(id:string) {setBlocks(current=>current.filter(item=>item.id!==id));if(selected===id)setSelected(null)}
+  function remove(id:string) {setBlocks(current=>current.filter(item=>item.id!==id));if(selected===id)setSelected(null);setImagePreviews(v=>{const next={...v};delete next[id];return next})}
   function place(id:string,position:number) {
     setBlocks(current=>current.map(item=>item.id===id?{...item,position_after_paragraph:position}:item))
   }
@@ -63,6 +64,8 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
   }
   const active=blocks.find(item=>item.id===selected)
   const ordered=blocks.map((block,index)=>({...block,position_after_paragraph:Math.min(paragraphs.length,block.position_after_paragraph),sort_order:index}))
+  useEffect(()=>{onPreviewBlocks?.(ordered)},[blocks,paragraphs.length,onPreviewBlocks])
+  useEffect(()=>{onImagePreview?.(imagePreviews)},[imagePreviews,onImagePreview])
   function input(label:string,value:string,onChange:(v:string)=>void,placeholder='') {
     return <label className="block text-xs font-semibold text-zinc-300">{label}<input className={fieldClass+' mt-2'} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/></label>
   }
@@ -131,6 +134,7 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
       className={active?.id===block.id ? 'mt-4 block text-xs font-semibold text-zinc-300' : 'hidden'}>
       Upload image for {block.image_alt || 'magazine block'} (JPG, PNG, WebP · max 5 MB)
       <input type="file" accept="image/jpeg,image/png,image/webp" name={'staged_image_'+block.id}
+        onChange={event=>{const file=event.target.files?.[0];if(file){setImagePreviews(prev=>({...prev,[block.id]:URL.createObjectURL(file)}))}else{setImagePreviews(prev=>{const next={...prev};delete next[block.id];return next})}}}
         className={fieldClass+' mt-2 file:mr-3 file:border-0 file:bg-amber-300 file:px-2 file:py-1 file:text-black'} />
     </label>)}
           {active ? <div className="space-y-4">
