@@ -119,6 +119,7 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
                 <button type="button" onClick={()=>setSelected(item.id)} className="min-w-0 flex-1 text-left text-xs font-semibold text-zinc-100">
                   <span className="block text-[10px] font-bold uppercase tracking-widest text-amber-300">{item.faq_mode?'FAQ':DAILY_BLOCK_LABELS[item.block_type]}</span>
                   {item.heading && <span className="mt-1 block truncate text-sm font-semibold">{item.heading}</span>}
+                  {item.faq_mode && <span className="mt-1 block text-xs font-normal text-zinc-300">{item.faq_items?.length ?? 0} questions · {item.faq_items?.[0]?.question || 'Add your first question'}</span>}
                   {item.body && <span className="mt-1 block max-h-12 overflow-hidden text-xs font-normal leading-5 text-zinc-300">{item.body.slice(0,190)}</span>}
                   {item.block_type==='image' && item.image_url && /^https?:\/\//i.test(item.image_url) &&
                     // eslint-disable-next-line @next/next/no-img-element
