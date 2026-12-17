@@ -228,9 +228,10 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
         </div>
         <div className="flex flex-col items-start gap-3 sm:items-end">
           <div className="border border-white/15 px-4 py-2 text-xs font-bold uppercase tracking-widest text-zinc-300">Status: {status}</div>
+          <a href="#article-live-preview" className="text-sm font-semibold text-amber-300 underline underline-offset-4 hover:text-amber-100">Jump to full unsaved preview ↓</a>
           {article ? (
             <Link href={`/admin/daily/${article.id}/preview`} className="button-primary inline-flex items-center justify-center px-5 py-3 text-sm shadow-lg shadow-amber-950/20">
-              Preview Article <span className="ml-2" aria-hidden="true">→</span>
+              Saved Article Preview <span className="ml-2" aria-hidden="true">→</span>
             </Link>
           ) : <p className="max-w-52 text-left text-xs leading-5 text-zinc-500 sm:text-right">Save the article first to preview it.</p>}
         </div>
