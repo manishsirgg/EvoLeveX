@@ -2,21 +2,24 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { DAILY_BLOCK_LABELS, DAILY_BLOCK_TYPES, type DailyBlockType } from '@/lib/daily-blocks'
 import { splitEditorialParagraphs } from '@/lib/daily-paragraphs'
+import { FaqFields } from './faq-fields'
+import type { FaqItem } from '@/lib/daily-faq'
 
 export type StagedBlock = {
   id: string; block_type: DailyBlockType; position_after_paragraph: number; sort_order: number
   heading: string; body: string; image_url: string; image_alt: string; caption: string
   external_url: string; button_label: string; affiliate_disclosure: string
   evo_tv_video_id: string; vault_product_id: string; store_product_id: string
-  variant: 'standard'|'wide'; is_active: boolean
+  variant: 'standard'|'wide'; is_active: boolean; faq_mode?: boolean; faq_items?: FaqItem[]
 }
 type Props = { content: string; disabled: boolean; videos: {id:string;title:string}[]; vaultProducts:{id:string;name:string}[]; storeProducts:{id:string;name:string}[]; onPreviewBlocks?: (blocks: StagedBlock[]) => void; onImagePreview?: (images: Record<string,string>) => void }
-type Dragged = { kind: 'new'; type: DailyBlockType } | { kind: 'move'; id: string }
-const templates: { type: DailyBlockType; description: string; glyph: string }[] = [
+type Dragged = { kind: 'new'; type: DailyBlockType; faq?: boolean } | { kind: 'move'; id: string }
+const templates: { type: DailyBlockType; description: string; glyph: string; faq?: boolean }[] = [
   {type:'section_heading',description:'Section break',glyph:'H2'},
   {type:'pull_quote',description:'Highlighted quote',glyph:'❝'},
   {type:'image',description:'Editorial photo',glyph:'▧'},
   {type:'callout',description:'Key takeaway',glyph:'✦'},
+  {type:'callout',description:'Expandable Q&A',glyph:'FAQ',faq:true},
   {type:'divider',description:'Visual separator',glyph:'—'},
   {type:'evo_tv',description:'Related video',glyph:'▶'},
   {type:'evo_vault',description:'Vault content',glyph:'◇'},
@@ -25,10 +28,10 @@ const templates: { type: DailyBlockType; description: string; glyph: string }[] 
   {type:'cta',description:'Reader CTA',glyph:'➜'},
 ]
 const fieldClass = 'w-full rounded-lg border border-white/15 bg-[#090b0e] px-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-amber-300 focus:outline-none'
-function emptyBlock(type:DailyBlockType, position:number):StagedBlock {
+function emptyBlock(type:DailyBlockType, position:number, faq=false):StagedBlock {
   return {id:crypto.randomUUID(),block_type:type,position_after_paragraph:position,sort_order:0,
     heading:'',body:'',image_url:'',image_alt:'',caption:'',external_url:'',button_label:'',affiliate_disclosure:'',
-    evo_tv_video_id:'',vault_product_id:'',store_product_id:'',variant:'standard',is_active:true}
+    evo_tv_video_id:'',vault_product_id:'',store_product_id:'',variant:'standard',is_active:true,faq_mode:faq,faq_items:faq?[{question:'',answer:''}]:[]}
 }
 
 export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,storeProducts,onPreviewBlocks,onImagePreview}:Props) {
@@ -40,9 +43,9 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
   const [imagePreviews,setImagePreviews]=useState<Record<string,string>>({})
   const editorRef=useRef<HTMLDivElement>(null)
   const paragraphs=splitEditorialParagraphs(content)
-  function add(type:DailyBlockType,position=paragraphs.length) {
+  function add(type:DailyBlockType,position=paragraphs.length,faq=false) {
     if (blocks.length>=30) {setNotice('Maximum 30 magazine elements per new article.');return}
-    const item=emptyBlock(type,position)
+    const item=emptyBlock(type,position,faq)
     setBlocks(current=>[...current,item])
     setSelected(item.id); setNotice('')
     requestAnimationFrame(()=>editorRef.current?.scrollIntoView({behavior:'smooth',block:'nearest'}))
@@ -59,7 +62,7 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
     const current=drag
     setDrag(null);setTarget(null)
     if (!current) return
-    if (current.kind==='new') add(current.type,position)
+    if (current.kind==='new') add(current.type,position,current.faq)
     else place(current.id,position)
   }
   const active=blocks.find(item=>item.id===selected)
@@ -86,13 +89,13 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
       <aside className="rounded-xl border border-white/10 bg-black/30 p-3">
         <p className="mb-3 text-xs font-bold uppercase tracking-widest text-amber-200">Block library</p>
         <div className="grid grid-cols-2 gap-2 xl:grid-cols-1">
-          {templates.map(template=><button key={template.type} draggable={!disabled}
-            onDragStart={e=>{e.dataTransfer.effectAllowed='copy';setDrag({kind:'new',type:template.type})}}
+          {templates.map(template=><button key={template.type+(template.faq?'-faq':'')} draggable={!disabled}
+            onDragStart={e=>{e.dataTransfer.effectAllowed='copy';setDrag({kind:'new',type:template.type,faq:template.faq})}}
             onDragEnd={()=>{setDrag(null);setTarget(null)}} type="button" disabled={disabled}
-            onClick={()=>add(template.type)}
+            onClick={()=>add(template.type,paragraphs.length,template.faq)}
             className="cursor-grab rounded-lg border border-white/10 bg-zinc-900/70 px-3 py-2.5 text-left hover:border-amber-300/70 disabled:opacity-50">
             <span className="mr-2 text-sm font-bold text-amber-300">{template.glyph}</span>
-            <span className="text-xs font-semibold text-zinc-200">{DAILY_BLOCK_LABELS[template.type]}</span>
+            <span className="text-xs font-semibold text-zinc-200">{template.faq?'FAQ':DAILY_BLOCK_LABELS[template.type]}</span>
             <span className="mt-1 block text-[10px] text-zinc-500">{template.description}</span>
           </button>)}
         </div>
@@ -114,7 +117,7 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
                 className={'mt-2 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 '+(selected===item.id?'border-amber-300/80 bg-amber-300/10':'border-white/15 bg-zinc-900')}>
                 <span className="cursor-grab text-amber-300" title="Drag to rearrange">⠿</span>
                 <button type="button" onClick={()=>setSelected(item.id)} className="min-w-0 flex-1 text-left text-xs font-semibold text-zinc-100">
-                  <span className="block text-[10px] font-bold uppercase tracking-widest text-amber-300">{DAILY_BLOCK_LABELS[item.block_type]}</span>
+                  <span className="block text-[10px] font-bold uppercase tracking-widest text-amber-300">{item.faq_mode?'FAQ':DAILY_BLOCK_LABELS[item.block_type]}</span>
                   {item.heading && <span className="mt-1 block truncate text-sm font-semibold">{item.heading}</span>}
                   {item.body && <span className="mt-1 block max-h-12 overflow-hidden text-xs font-normal leading-5 text-zinc-300">{item.body.slice(0,190)}</span>}
                   {item.block_type==='image' && item.image_url && /^https?:\/\//i.test(item.image_url) &&
@@ -123,7 +126,7 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
                   {item.button_label && <span className="mt-2 inline-block rounded bg-amber-300 px-3 py-1 text-xs font-semibold text-black">{item.button_label}</span>}
                 </button>
                 <button type="button" onClick={()=>setSelected(item.id)} className="text-xs text-amber-300">Edit</button>
-                <button type="button" onClick={()=>remove(item.id)} aria-label={'Remove '+DAILY_BLOCK_LABELS[item.block_type]} className="text-xs text-rose-300">✕</button>
+                <button type="button" onClick={()=>remove(item.id)} aria-label={'Remove '+(item.faq_mode?'FAQ':DAILY_BLOCK_LABELS[item.block_type])} className="text-xs text-rose-300">✕</button>
               </div>)}
             </div>
             {position<paragraphs.length && <p className="border-l-2 border-zinc-700 py-3 pl-3 text-xs leading-5 text-zinc-400">{paragraphs[position].replace(/\s+/g,' ').slice(0,210)}{paragraphs[position].length>210?'…':''}</p>}
@@ -139,7 +142,7 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
     </label>)}
           {active ? <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <div><p className="text-[10px] font-bold uppercase tracking-widest text-amber-300">Block settings</p><h4 className="mt-1 font-semibold text-white">{DAILY_BLOCK_LABELS[active.block_type]}</h4></div>
+              <div><p className="text-[10px] font-bold uppercase tracking-widest text-amber-300">Block settings</p><h4 className="mt-1 font-semibold text-white">{active.faq_mode?'FAQ':DAILY_BLOCK_LABELS[active.block_type]}</h4></div>
               <button type="button" onClick={()=>setSelected(null)} className="text-xs text-zinc-400 hover:text-white">Close</button>
             </div>
             <label className="block text-xs text-zinc-300">Placement
@@ -147,8 +150,9 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
                 {Array.from({length:paragraphs.length+1},(_,i)=><option value={i} key={i}>{i===0?'Before first paragraph':'After paragraph '+i}</option>)}
               </select>
             </label>
-            {['section_heading','callout','cta','affiliate','pull_quote'].includes(active.block_type) && input(active.block_type==='pull_quote'?'Attribution':'Heading',active.heading,value=>patch(active.id,{heading:value}))}
-            {['section_heading','callout','cta','affiliate','pull_quote'].includes(active.block_type) && textarea(active.block_type==='pull_quote'?'Quote':'Body',active.body,value=>patch(active.id,{body:value}))}
+            {active.faq_mode && <FaqFields value={active.faq_items??[]} onChange={items=>patch(active.id,{faq_items:items})} />}
+            {!active.faq_mode && ['section_heading','callout','cta','affiliate','pull_quote'].includes(active.block_type) && input(active.block_type==='pull_quote'?'Attribution':'Heading',active.heading,value=>patch(active.id,{heading:value}))}
+            {!active.faq_mode && ['section_heading','callout','cta','affiliate','pull_quote'].includes(active.block_type) && textarea(active.block_type==='pull_quote'?'Quote':'Body',active.body,value=>patch(active.id,{body:value}))}
             {active.block_type==='image' && <>
               <p className="text-xs text-amber-200">The image upload field stays mounted in the magazine studio, preserving the selected file when you switch between blocks.</p>
               {input('Or use an image URL',active.image_url,value=>patch(active.id,{image_url:value}),'https://…')}
