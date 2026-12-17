@@ -68,7 +68,7 @@ export function ArticleLivePreview({title,excerpt,content,image,blocks,localImag
           </div>):<p className="text-zinc-500">Article paragraphs appear here as you write.</p>}
         </div>
       </article>
-      <p className="mx-auto mt-4 max-w-3xl text-center text-xs text-zinc-500">Review layout, text and basic block styling. This preview does not execute video embeds or payment flows.</p>
+      <p className="mx-auto mt-4 max-w-3xl text-center text-xs text-zinc-500">Review your complete article composition before saving. Video previews may load, but no purchasing, scheduling, or publishing actions run here.</p>
     </div>
   </div>}
  </>
