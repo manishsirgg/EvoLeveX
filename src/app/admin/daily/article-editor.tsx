@@ -10,7 +10,10 @@ import { archiveArticleAction, createArticleAction, updateArticleAction } from '
 import { RichArticleBody } from './rich-article-body'
 import { BlockComposerData } from '@/lib/admin-daily-editor'
 import { InlineMagazineBoard } from './inline-magazine-board'
-import { DraftMagazineCanvas } from './draft-magazine-canvas'
+import { DraftMagazineCanvas, type StagedBlock } from './draft-magazine-canvas'
+import { ArticleLivePreview } from './article-live-preview'
+import { EditorialIntelligence } from './editorial-intelligence'
+import type { EditorialSuggestion } from '@/lib/admin-editorial-suggestions'
 
 type Props = {
   article: EditorArticle | null
@@ -23,6 +26,7 @@ type Props = {
   blockError?: string
   blockSuccess?: string
   magazineOptions?: { videos: {id:string;title:string}[]; vaultProducts: {id:string;name:string}[]; storeProducts: {id:string;name:string}[]; hasError:boolean }
+  suggestions?: EditorialSuggestion[]
 }
 
 const inputClass = 'mt-2 w-full border border-white/15 bg-black/30 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:border-amber-300 focus:outline-none'
@@ -67,13 +71,14 @@ function ImagePreview({ url, title }: { url: string; title: string }) {
   )
 }
 
-function FeaturedImageManager({ initialUrl, title }: { initialUrl: string; title: string }) {
+function FeaturedImageManager({ initialUrl, title, onPreviewChange }: { initialUrl: string; title: string; onPreviewChange?: (url:string)=>void }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [intent, setIntent] = useState<'keep' | 'upload' | 'remove' | 'url'>('keep')
   const [url, setUrl] = useState(initialUrl)
   const [preview, setPreview] = useState(initialUrl)
   const [error, setError] = useState('')
   const [showUrl, setShowUrl] = useState(false)
+  useEffect(() => {onPreviewChange?.(preview)}, [preview, onPreviewChange])
 
   useEffect(() => () => { if (preview.startsWith('blob:')) URL.revokeObjectURL(preview) }, [preview])
 
@@ -123,7 +128,7 @@ function FeaturedImageManager({ initialUrl, title }: { initialUrl: string; title
   </div>
 }
 
-export function ArticleEditor({ article, categories, tags, feedback, warning, optionsError = false, composer, blockError, blockSuccess, magazineOptions }: Props) {
+export function ArticleEditor({ article, categories, tags, feedback, warning, optionsError = false, composer, blockError, blockSuccess, magazineOptions, suggestions = [] }: Props) {
   const action = article ? updateArticleAction.bind(null, article.id) : createArticleAction
   const [state, formAction, pending] = useActionState<EditorActionState, FormData>(action, initialEditorState)
   const [archiveState, archiveAction, archivePending] = useActionState<EditorActionState, FormData>(
@@ -131,6 +136,13 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
   )
   const [title, setTitle] = useState(article?.title ?? '')
   const [bodyText, setBodyText] = useState(article?.content ?? '')
+  const [excerptText,setExcerptText] = useState(article?.excerpt ?? '')
+  const [metaTitle,setMetaTitle] = useState(article?.seo_title ?? '')
+  const [metaDescription,setMetaDescription] = useState(article?.seo_description ?? '')
+  const [metaKeywords,setMetaKeywords] = useState((article?.seo_keywords ?? []).join(', '))
+  const [featuredPreview,setFeaturedPreview] = useState(article?.featured_image_url ?? '')
+  const [previewBlocks,setPreviewBlocks] = useState<StagedBlock[]>([])
+  const [localImages,setLocalImages] = useState<Record<string,string>>({})
   const wordCount = bodyText.trim() ? bodyText.trim().split(/\s+/).length : 0
   const estimatedReadTime = Math.max(1, Math.ceil(wordCount / 200))
   const paragraphCount = bodyText.trim() ? bodyText.trim().split(/\n\s*\n/).filter(Boolean).length : 0
@@ -249,14 +261,20 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
               <div className="mt-2 flex border border-white/15 bg-black/30 focus-within:border-amber-300"><span className="border-r border-white/10 px-3 py-3 text-sm text-zinc-600">/daily/</span><input id="slug" name="slug" required maxLength={120} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={slug} onChange={(e) => { setSlugTouched(true); setSlug(slugify(e.target.value)) }} className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-white focus:outline-none" /></div>
               <p className="mt-2 text-xs leading-5 text-zinc-600">Generated from the title until you edit it. Existing slugs are always preserved.</p>
             </div>
-            <div><label htmlFor="excerpt" className={labelClass}>Excerpt</label><textarea id="excerpt" name="excerpt" rows={4} maxLength={1000} defaultValue={field('excerpt', article?.excerpt)} className={inputClass} placeholder="A concise introduction for article cards and previews." /></div>
+            <div><label htmlFor="excerpt" className={labelClass}>Excerpt</label><textarea id="excerpt" name="excerpt" rows={4} maxLength={1000} value={excerptText} onChange={e=>setExcerptText(e.target.value)} className={inputClass} placeholder="A concise introduction for article cards and previews." /></div>
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3"><label htmlFor="content" className={labelClass}>Article body <span className="text-amber-300">*</span></label><span className="text-xs font-medium text-amber-200">{wordCount.toLocaleString()} words · {paragraphCount} paragraphs · ~{estimatedReadTime} min read</span></div>
               <RichArticleBody value={bodyText} onChange={setBodyText} />
               <p className="mt-2 text-xs leading-5 text-zinc-400">Paste from ChatGPT or use the toolbar. Build the magazine layout below before saving; images, CTAs and embeds are saved together with the article.</p>
               {article && composer
                 ? <InlineMagazineBoard articleId={article.id} savedContent={article.content} currentContent={bodyText} data={composer} blockError={blockError} blockSuccess={blockSuccess} />
-                : <DraftMagazineCanvas content={bodyText} disabled={pending || optionsError} videos={magazineOptions?.videos ?? []} vaultProducts={magazineOptions?.vaultProducts ?? []} storeProducts={magazineOptions?.storeProducts ?? []} />}
+                : <DraftMagazineCanvas content={bodyText} disabled={pending || optionsError} videos={magazineOptions?.videos ?? []} vaultProducts={magazineOptions?.vaultProducts ?? []} storeProducts={magazineOptions?.storeProducts ?? []} onPreviewBlocks={setPreviewBlocks} onImagePreview={setLocalImages} />}
+              <ArticleLivePreview title={title} excerpt={excerptText} content={bodyText} image={featuredPreview}
+                blocks={article ? (composer?.blocks ?? []) : previewBlocks} localImages={localImages}
+                resources={article ? composer ? {videos:composer.videos,vaultProducts:composer.vaultProducts,storeProducts:composer.storeProducts} : undefined : magazineOptions} />
+              <EditorialIntelligence title={title} body={bodyText} metaTitle={metaTitle}
+                description={metaDescription} focusKeyword={metaKeywords.split(',')[0] || ''} featuredImagePresent={Boolean(featuredPreview)}
+                suggestions={suggestions} currentSlug={slug} onAddLink={link=>setBodyText(prev=>prev.trimEnd()+'\n\n'+link+'\n')} />
               <div className="mt-4 grid gap-3 rounded-lg border border-white/10 bg-black/25 p-4 text-xs text-zinc-400 sm:grid-cols-3">
                 <span><strong className="block text-lg text-white">{wordCount}</strong>Words</span><span><strong className="block text-lg text-white">{paragraphCount}</strong>Paragraphs</span><span><strong className="block text-lg text-white">{estimatedReadTime} min</strong>Estimated reading time</span>
               </div>
@@ -295,7 +313,7 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
 
             <div className="border border-white/10 bg-zinc-950/40 p-5">
               <h2 className="font-semibold">Presentation</h2>
-              <FeaturedImageManager initialUrl={article?.featured_image_url ?? ''} title={title} />
+              <FeaturedImageManager initialUrl={article?.featured_image_url ?? ''} title={title} onPreviewChange={setFeaturedPreview} />
               <label className="mt-5 flex items-start gap-3 text-sm text-zinc-300"><input type="checkbox" name="is_featured" defaultChecked={article?.is_featured} className="mt-1 accent-amber-300" /><span><strong className="block text-white">Featured article</strong>Prioritize this article in Evo Daily presentation.</span></label>
               <label htmlFor="read_time_minutes" className={`${labelClass} mt-6`}>Read time (minutes)</label><input id="read_time_minutes" name="read_time_minutes" type="number" min="1" max="2147483647" step="1" defaultValue={field('read_time_minutes', article?.read_time_minutes?.toString())} className={inputClass} placeholder="Optional" />
             </div>
@@ -305,10 +323,10 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
         <details className="group mt-7 rounded-2xl border border-white/10 bg-zinc-950/40 p-5 sm:p-7" open={Boolean(article?.seo_title || article?.seo_description)}>
           <summary className="cursor-pointer select-none"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">Metadata</p><h2 className="mt-2 text-2xl font-semibold">Search and sharing <span className="text-sm text-amber-300">(expand / collapse)</span></h2><p className="mt-2 text-sm text-zinc-400">Optional SEO metadata, canonical URL and social previews. Leave the canonical URL blank for a normal Evo Daily article.</p></summary>
           <div className="mt-6 grid gap-6 md:grid-cols-2">
-            <div><label htmlFor="seo_title" className={labelClass}>SEO title</label><input id="seo_title" name="seo_title" maxLength={300} defaultValue={field('seo_title', article?.seo_title)} className={inputClass} /></div>
+            <div><label htmlFor="seo_title" className={labelClass}>SEO title</label><input id="seo_title" name="seo_title" maxLength={300} value={metaTitle} onChange={e=>setMetaTitle(e.target.value)} className={inputClass} /></div>
             <div><label htmlFor="canonical_url" className={labelClass}>Canonical URL</label><input id="canonical_url" name="canonical_url" type="url" defaultValue={field('canonical_url', article?.canonical_url)} className={inputClass} placeholder="https://…" /></div>
-            <div><label htmlFor="seo_description" className={labelClass}>SEO description</label><textarea id="seo_description" name="seo_description" rows={4} defaultValue={field('seo_description', article?.seo_description)} className={inputClass} /></div>
-            <div><label htmlFor="seo_keywords" className={labelClass}>SEO keywords</label><textarea id="seo_keywords" name="seo_keywords" rows={4} defaultValue={field('seo_keywords', article?.seo_keywords?.join(', '))} className={inputClass} placeholder="growth, discipline, wellbeing" /><p className="mt-2 text-xs text-zinc-600">Comma-separated; blanks and duplicates are removed.</p></div>
+            <div><label htmlFor="seo_description" className={labelClass}>SEO description</label><textarea id="seo_description" name="seo_description" rows={4} value={metaDescription} onChange={e=>setMetaDescription(e.target.value)} className={inputClass} /></div>
+            <div><label htmlFor="seo_keywords" className={labelClass}>SEO keywords</label><textarea id="seo_keywords" name="seo_keywords" rows={4} value={metaKeywords} onChange={e=>setMetaKeywords(e.target.value)} className={inputClass} placeholder="growth, discipline, wellbeing" /><p className="mt-2 text-xs text-zinc-600">Comma-separated; blanks and duplicates are removed.</p></div>
           </div>
         </details>
       </form>
