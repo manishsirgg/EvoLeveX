@@ -10,7 +10,7 @@ import { createClient } from '@/lib/supabase/server'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const text = (data: FormData, key: string) => String(data.get(key) ?? '').trim()
 const optional = (value: string) => value || null
-const fail = (articleId: string, message: string): never => redirect(`/admin/daily/${articleId}/edit?blockError=${encodeURIComponent(message)}`)
+const fail = (articleId: string, message: string): never => redirect(`/admin/daily/${articleId}/edit?blockError=${encodeURIComponent(message)}#inline-magazine-board`)
 const logMutationError = (operation: 'insert' | 'update' | 'delete', articleId: string, blockId: string | null, error: { code?: string; message?: string; details?: string; hint?: string }) => {
   console.error(`Failed to ${operation} evo_daily_article_blocks`, {
     articleId, blockId, code: error.code ?? null, message: error.message ?? null,
@@ -121,7 +121,7 @@ export async function saveBlockAction(articleId: string, blockId: string | null,
   const oldImageUrl = existing?.image_url ?? null
   if (oldImageUrl && oldImageUrl !== finalImageUrl) await cleanupOwnedEditorialImage(supabase, oldImageUrl, articleId)
   revalidatePath(`/daily/${article.slug}`); revalidatePath(`/admin/daily/${articleId}/preview`)
-  redirect(`/admin/daily/${articleId}/edit?blockSuccess=${blockId ? 'updated' : 'created'}#magazine-blocks`)
+  redirect(`/admin/daily/${articleId}/edit?blockSuccess=${blockId ? 'updated' : 'created'}#inline-magazine-board`)
 }
 
 export async function deleteBlockAction(articleId: string, blockId: string, _formData: FormData): Promise<void> {
