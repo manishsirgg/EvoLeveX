@@ -71,12 +71,7 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
   }
   return <section id="magazine-step" aria-labelledby="magazine-studio-title" className="mt-5 rounded-2xl border border-amber-300/25 bg-[#0b0d10] p-4 sm:p-5">
     <input type="hidden" name="staged_magazine_blocks" value={JSON.stringify(ordered)} readOnly/>
-    {blocks.filter(block=>block.block_type==='image').map(block=><label key={block.id}
-      className={active?.id===block.id ? 'mt-4 block text-xs font-semibold text-zinc-300' : 'hidden'}>
-      Upload image for {block.image_alt || 'magazine block'} (JPG, PNG, WebP · max 5 MB)
-      <input type="file" accept="image/jpeg,image/png,image/webp" name={'staged_image_'+block.id}
-        className={fieldClass+' mt-2 file:mr-3 file:border-0 file:bg-amber-300 file:px-2 file:py-1 file:text-black'} />
-    </label>)}
+
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Evo Daily · Live magazine studio</p>
         <h3 id="magazine-studio-title" className="mt-2 text-xl font-semibold text-white">Design your article before saving</h3>
@@ -124,6 +119,12 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
           </div>)}
         </div>
         <div ref={editorRef} className="rounded-xl border border-white/15 bg-zinc-950/70 p-4">
+    {blocks.filter(block=>block.block_type==='image').map(block=><label key={block.id}
+      className={active?.id===block.id ? 'mt-4 block text-xs font-semibold text-zinc-300' : 'hidden'}>
+      Upload image for {block.image_alt || 'magazine block'} (JPG, PNG, WebP · max 5 MB)
+      <input type="file" accept="image/jpeg,image/png,image/webp" name={'staged_image_'+block.id}
+        className={fieldClass+' mt-2 file:mr-3 file:border-0 file:bg-amber-300 file:px-2 file:py-1 file:text-black'} />
+    </label>)}
           {active ? <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div><p className="text-[10px] font-bold uppercase tracking-widest text-amber-300">Block settings</p><h4 className="mt-1 font-semibold text-white">{DAILY_BLOCK_LABELS[active.block_type]}</h4></div>
