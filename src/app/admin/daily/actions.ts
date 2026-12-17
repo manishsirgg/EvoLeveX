@@ -8,7 +8,7 @@ import { EditorActionState, slugify } from '@/lib/admin-daily-validation'
 import { DAILY_IMAGE_BUCKET, DAILY_IMAGE_MAX_BYTES, featuredImageExtension, hasValidImageSignature, ownedFeaturedImagePath } from '@/lib/daily-featured-image'
 import { createClient } from '@/lib/supabase/server'
 
-type Intent = 'save' | 'draft' | 'publish' | 'schedule'
+type Intent = 'save' | 'draft' | 'publish' | 'schedule' | 'compose'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -113,7 +113,7 @@ async function mutateArticle(articleId: string | null, formData: FormData): Prom
   const user = await requireAdmin()
   const supabase = await createClient()
   const intent = text(formData, 'intent') as Intent
-  if (!['save', 'draft', 'publish', 'schedule'].includes(intent)) return fail('Choose a valid publishing action.', formData)
+  if (!['save', 'draft', 'publish', 'schedule', 'compose'].includes(intent)) return fail('Choose a valid publishing action.', formData)
 
   const title = text(formData, 'title')
   const slug = text(formData, 'slug').toLowerCase()
@@ -150,7 +150,7 @@ async function mutateArticle(articleId: string | null, formData: FormData): Prom
 
   let status = existing?.status ?? 'draft'
   let publishedAt = existing?.published_at ?? null
-  if ((intent === 'save' && !existing) || intent === 'draft') { status = 'draft'; publishedAt = null }
+  if ((['save', 'compose'].includes(intent) && !existing) || intent === 'draft') { status = 'draft'; publishedAt = null }
   if (intent === 'publish') { status = 'published'; publishedAt = new Date().toISOString() }
   if (intent === 'schedule') {
     const scheduleValue = text(formData, 'schedule_at')
@@ -219,7 +219,7 @@ async function mutateArticle(articleId: string | null, formData: FormData): Prom
   const tagError = await syncTags(supabase, savedId, selectedTagIds, newTagNames)
   revalidateArticle(savedId, existing?.slug ?? null, slug)
   const feedback = tagError ? `warning=${encodeURIComponent(tagError)}` : `success=${intent === 'publish' ? 'published' : intent === 'schedule' ? 'scheduled' : intent === 'draft' || !articleId ? 'draft-saved' : 'updated'}`
-  redirect(`/admin/daily/${savedId}/edit?${feedback}`)
+  redirect(`/admin/daily/${savedId}/edit?${feedback}${intent === 'compose' ? '#inline-magazine-board' : ''}`)
 }
 
 export async function createArticleAction(_state: EditorActionState, formData: FormData) {
