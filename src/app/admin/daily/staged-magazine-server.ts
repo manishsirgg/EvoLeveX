@@ -3,6 +3,7 @@ import { DAILY_BLOCK_TYPES, type DailyBlockType, safeHttpUrl } from '@/lib/daily
 import { splitEditorialParagraphs } from '@/lib/daily-paragraphs'
 import { DAILY_IMAGE_BUCKET, DAILY_IMAGE_MAX_BYTES, featuredImageExtension, hasValidImageSignature } from '@/lib/daily-featured-image'
 import { createClient } from '@/lib/supabase/server'
+import { validateFaqItems, type FaqItem } from '@/lib/daily-faq'
 
 type Db = Awaited<ReturnType<typeof createClient>>
 type Staged = {
@@ -10,7 +11,7 @@ type Staged = {
   heading:string; body:string; image_url:string; image_alt:string; caption:string
   external_url:string; button_label:string; affiliate_disclosure:string
   evo_tv_video_id:string; vault_product_id:string; store_product_id:string
-  variant:'standard'|'wide'; is_active:boolean
+  variant:'standard'|'wide'; is_active:boolean; faq_mode:boolean; faq_items:FaqItem[]
 }
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -47,6 +48,12 @@ export async function validateStagedMagazine(formData:FormData,articleContent:st
       evo_tv_video_id:clean(b.evo_tv_video_id,60),vault_product_id:clean(b.vault_product_id,60),
       store_product_id:clean(b.store_product_id,60),
       variant:b.variant==='wide'?'wide':'standard',is_active:b.is_active!==false,
+      faq_mode:b.block_type==='callout' && b.faq_mode===true, faq_items:[],
+    }
+    if (block.faq_mode) {
+      const checked=validateFaqItems(b.faq_items)
+      if(checked.error)return {blocks:[],error:'FAQ block '+(i+1)+': '+checked.error}
+      block.faq_items=checked.items
     }
     if (block.block_type==='section_heading' && !block.heading) return {blocks:[],error:'Add a title to section heading '+(i+1)+'.'}
     if (block.block_type==='pull_quote' && !block.body) return {blocks:[],error:'Add quote text to block '+(i+1)+'.'}
@@ -107,7 +114,7 @@ export async function saveStagedMagazine(supabase:Db,articleId:string,blocks:Sta
       store_product_id:block.block_type==='evo_store'?block.store_product_id:null,
       external_url:isHeading?null:block.external_url||null,button_label:isHeading?null:block.button_label||null,
       affiliate_disclosure:isHeading?null:block.affiliate_disclosure||null,
-      metadata:block.block_type==='image'?{variant:block.variant}:{},is_active:block.is_active,
+      metadata:block.faq_mode?{kind:'faq',faq_items:block.faq_items}:block.block_type==='image'?{variant:block.variant}:{},is_active:block.is_active,
     }).select('id').single()
     if (error||!data) {failure='A magazine block could not be saved. The article remains a private draft.';break}
     inserted.push(data.id)
