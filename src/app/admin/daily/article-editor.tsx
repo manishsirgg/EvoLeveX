@@ -10,6 +10,7 @@ import { archiveArticleAction, createArticleAction, updateArticleAction } from '
 import { RichArticleBody } from './rich-article-body'
 import { BlockComposerData } from '@/lib/admin-daily-editor'
 import { InlineMagazineBoard } from './inline-magazine-board'
+import { DraftMagazineStarter } from './draft-magazine-starter'
 
 type Props = {
   article: EditorArticle | null
@@ -232,7 +233,7 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
       <nav aria-label="Editorial workflow" className="mt-6 grid gap-2 sm:grid-cols-3">
         <a href="#article-writing" className="rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm font-semibold text-amber-100 hover:bg-amber-300/15"><span className="mr-2 text-amber-300">01</span>Write article</a>
         <a href="#article-publishing" className="rounded-xl border border-white/10 bg-zinc-900/60 px-4 py-3 text-sm font-semibold text-zinc-200 hover:border-amber-300/30"><span className="mr-2 text-amber-300">02</span>Organize & publish</a>
-        <a href={article ? '#magazine-blocks' : '#magazine-step'} className="rounded-xl border border-white/10 bg-zinc-900/60 px-4 py-3 text-sm font-semibold text-zinc-200 hover:border-amber-300/30"><span className="mr-2 text-amber-300">03</span>Compose magazine</a>
+        <a href={article ? '#inline-magazine-board' : '#magazine-step'} className="rounded-xl border border-white/10 bg-zinc-900/60 px-4 py-3 text-sm font-semibold text-zinc-200 hover:border-amber-300/30"><span className="mr-2 text-amber-300">03</span>Compose magazine</a>
       </nav>
       <form action={formAction} onSubmit={prepareSubmit} onInputCapture={() => { if (clientError) setClientError(null) }} noValidate className="mt-7">
         <input ref={scheduleInputRef} type="hidden" name="schedule_at" value={scheduleIso} readOnly />
@@ -252,7 +253,7 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
               <div className="flex flex-wrap items-center justify-between gap-3"><label htmlFor="content" className={labelClass}>Article body <span className="text-amber-300">*</span></label><span className="text-xs font-medium text-amber-200">{wordCount.toLocaleString()} words · {paragraphCount} paragraphs · ~{estimatedReadTime} min read</span></div>
               <RichArticleBody value={bodyText} onChange={setBodyText} />
               <p className="mt-2 text-xs leading-5 text-zinc-400">Paste from ChatGPT or use the formatting toolbar. H2/H3 headings, bold, lists and links show in the preview. Separate paragraphs with a blank line; magazine blocks can be inserted after the first save.</p>
-              {article && composer ? <InlineMagazineBoard articleId={article.id} savedContent={article.content} currentContent={bodyText} data={composer} blockError={blockError} blockSuccess={blockSuccess} /> : null}
+              {article && composer ? <InlineMagazineBoard articleId={article.id} savedContent={article.content} currentContent={bodyText} data={composer} blockError={blockError} blockSuccess={blockSuccess} /> : <DraftMagazineStarter content={bodyText} disabled={pending || optionsError} />}
               <div className="mt-4 grid gap-3 rounded-lg border border-white/10 bg-black/25 p-4 text-xs text-zinc-400 sm:grid-cols-3">
                 <span><strong className="block text-lg text-white">{wordCount}</strong>Words</span><span><strong className="block text-lg text-white">{paragraphCount}</strong>Paragraphs</span><span><strong className="block text-lg text-white">{estimatedReadTime} min</strong>Estimated reading time</span>
               </div>
@@ -261,11 +262,12 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
 
           <aside id="article-publishing" className="space-y-5">
             <div className="border border-white/10 bg-zinc-950/40 p-5">
-              <h2 className="font-semibold">Publishing controls</h2><p className="mt-2 text-xs text-amber-200">Save Draft → Add magazine blocks → Preview → Publish. You can also publish plain-text articles directly.</p>
+              <h2 className="font-semibold">Publishing controls</h2><p className="mt-2 text-xs text-amber-200">Start with Save Draft & Open Magazine Studio to unlock drag-and-drop. The article remains a draft until you choose Publish.</p>
               <p className="mt-2 text-xs leading-5 text-zinc-500">Saving changes preserves the current state. Scheduling uses your browser&apos;s local time and stores the exact UTC instant.</p>
               <label htmlFor="schedule-local" className={`${labelClass} mt-5`}>Publication date &amp; time</label>
               <input id="schedule-local" type="datetime-local" value={scheduleLocal} onChange={(e) => { setScheduleLocal(e.target.value); setScheduleIso(localDateTimeToIso(e.target.value)) }} className={inputClass} />
               <div className="mt-5 grid gap-2">
+                {!article ? <button name="intent" value="compose" disabled={pending || optionsError} className="button-primary px-4 py-3 text-sm">Save Draft &amp; Open Magazine Studio →</button> : null}
                 <button name="intent" value="save" disabled={pending || optionsError} className="button-secondary px-4 py-3 text-sm font-bold">{article ? 'Save Changes' : 'Save Draft'}</button>
                 {article && article.status !== 'draft' ? <button name="intent" value="draft" disabled={pending || optionsError} className="button-secondary px-4 py-3 text-sm font-bold">{article.status === 'archived' ? 'Restore as Draft' : 'Move to Draft'}</button> : null}
                 <button name="intent" value="publish" disabled={pending || optionsError} className="button-primary px-4 py-3 text-sm">Publish Now</button>
@@ -308,7 +310,7 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
         </details>
       </form>
 
-      {!article ? <section id="magazine-step" className="mt-7 rounded-2xl border border-amber-300/20 bg-amber-300/5 p-6 text-sm text-zinc-300"><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Step 3 · Magazine composition</p><strong className="mt-2 block text-xl text-white">Add rich magazine blocks after your first save</strong><span className="mt-2 block leading-6">Save the draft to unlock pull quotes, section headings, images, callouts, video and product embeds, promotional cards and CTAs. Existing article text is preserved.</span></section> : null}
+
 
       {article && article.status !== 'archived' ? (
         <section className="mt-7 border border-rose-400/20 bg-rose-400/5 p-5 sm:p-7" aria-labelledby="archive-title">
