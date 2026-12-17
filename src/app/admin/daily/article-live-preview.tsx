@@ -45,7 +45,7 @@ export function ArticleLivePreview({title,excerpt,content,image,blocks,localImag
  const sorted=[...blocks].filter(x=>x.is_active).sort((a,b)=>a.position_after_paragraph-b.position_after_paragraph||a.sort_order-b.sort_order)
  const slot=(position:number)=>sorted.filter(x=>Math.max(0,Math.min(paragraphs.length,x.position_after_paragraph))===position)
  return <>
-  <button type="button" onClick={()=>setVisible(true)} className="button-secondary w-full rounded-lg px-4 py-3 text-sm font-bold">Preview full article without saving ↗</button>
+  <button id="article-live-preview" type="button" onClick={()=>setVisible(true)} className="button-secondary w-full rounded-lg px-4 py-3 text-sm font-bold">Preview full article without saving ↗</button>
   {visible&&<div className="fixed inset-0 z-[110] overflow-y-auto bg-[#070809]/95 p-3 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true" aria-label="Unsaved full article preview">
     <div className="mx-auto max-w-5xl">
       <div className="sticky top-0 z-10 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/30 bg-zinc-950/95 p-3">
