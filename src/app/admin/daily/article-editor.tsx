@@ -10,7 +10,7 @@ import { archiveArticleAction, createArticleAction, updateArticleAction } from '
 import { RichArticleBody } from './rich-article-body'
 import { BlockComposerData } from '@/lib/admin-daily-editor'
 import { InlineMagazineBoard } from './inline-magazine-board'
-import { DraftMagazineStarter } from './draft-magazine-starter'
+import { DraftMagazineCanvas } from './draft-magazine-canvas'
 
 type Props = {
   article: EditorArticle | null
@@ -22,6 +22,7 @@ type Props = {
   composer?: BlockComposerData
   blockError?: string
   blockSuccess?: string
+  magazineOptions?: { videos: {id:string;title:string}[]; vaultProducts: {id:string;name:string}[]; storeProducts: {id:string;name:string}[]; hasError:boolean }
 }
 
 const inputClass = 'mt-2 w-full border border-white/15 bg-black/30 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:border-amber-300 focus:outline-none'
@@ -122,7 +123,7 @@ function FeaturedImageManager({ initialUrl, title }: { initialUrl: string; title
   </div>
 }
 
-export function ArticleEditor({ article, categories, tags, feedback, warning, optionsError = false, composer, blockError, blockSuccess }: Props) {
+export function ArticleEditor({ article, categories, tags, feedback, warning, optionsError = false, composer, blockError, blockSuccess, magazineOptions }: Props) {
   const action = article ? updateArticleAction.bind(null, article.id) : createArticleAction
   const [state, formAction, pending] = useActionState<EditorActionState, FormData>(action, initialEditorState)
   const [archiveState, archiveAction, archivePending] = useActionState<EditorActionState, FormData>(
@@ -252,8 +253,10 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3"><label htmlFor="content" className={labelClass}>Article body <span className="text-amber-300">*</span></label><span className="text-xs font-medium text-amber-200">{wordCount.toLocaleString()} words · {paragraphCount} paragraphs · ~{estimatedReadTime} min read</span></div>
               <RichArticleBody value={bodyText} onChange={setBodyText} />
-              <p className="mt-2 text-xs leading-5 text-zinc-400">Paste from ChatGPT or use the formatting toolbar. H2/H3 headings, bold, lists and links show in the preview. Separate paragraphs with a blank line; magazine blocks can be inserted after the first save.</p>
-              {article && composer ? <InlineMagazineBoard articleId={article.id} savedContent={article.content} currentContent={bodyText} data={composer} blockError={blockError} blockSuccess={blockSuccess} /> : <DraftMagazineStarter content={bodyText} disabled={pending || optionsError} />}
+              <p className="mt-2 text-xs leading-5 text-zinc-400">Paste from ChatGPT or use the toolbar. Build the magazine layout below before saving; images, CTAs and embeds are saved together with the article.</p>
+              {article && composer
+                ? <InlineMagazineBoard articleId={article.id} savedContent={article.content} currentContent={bodyText} data={composer} blockError={blockError} blockSuccess={blockSuccess} />
+                : <DraftMagazineCanvas content={bodyText} disabled={pending || optionsError} videos={magazineOptions?.videos ?? []} vaultProducts={magazineOptions?.vaultProducts ?? []} storeProducts={magazineOptions?.storeProducts ?? []} />}
               <div className="mt-4 grid gap-3 rounded-lg border border-white/10 bg-black/25 p-4 text-xs text-zinc-400 sm:grid-cols-3">
                 <span><strong className="block text-lg text-white">{wordCount}</strong>Words</span><span><strong className="block text-lg text-white">{paragraphCount}</strong>Paragraphs</span><span><strong className="block text-lg text-white">{estimatedReadTime} min</strong>Estimated reading time</span>
               </div>
@@ -262,12 +265,12 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
 
           <aside id="article-publishing" className="space-y-5">
             <div className="border border-white/10 bg-zinc-950/40 p-5">
-              <h2 className="font-semibold">Publishing controls</h2><p className="mt-2 text-xs text-amber-200">Start with Save Draft & Open Magazine Studio to unlock drag-and-drop. The article remains a draft until you choose Publish.</p>
+              <h2 className="font-semibold">Publishing controls</h2><p className="mt-2 text-xs text-amber-200">Build your article and magazine layout together. Save Draft keeps everything private; Publish Now publishes the full composition.</p>
               <p className="mt-2 text-xs leading-5 text-zinc-500">Saving changes preserves the current state. Scheduling uses your browser&apos;s local time and stores the exact UTC instant.</p>
               <label htmlFor="schedule-local" className={`${labelClass} mt-5`}>Publication date &amp; time</label>
               <input id="schedule-local" type="datetime-local" value={scheduleLocal} onChange={(e) => { setScheduleLocal(e.target.value); setScheduleIso(localDateTimeToIso(e.target.value)) }} className={inputClass} />
               <div className="mt-5 grid gap-2">
-                {!article ? <button name="intent" value="compose" disabled={pending || optionsError} className="button-primary px-4 py-3 text-sm">Save Draft &amp; Open Magazine Studio →</button> : null}
+
                 <button name="intent" value="save" disabled={pending || optionsError} className="button-secondary px-4 py-3 text-sm font-bold">{article ? 'Save Changes' : 'Save Draft'}</button>
                 {article && article.status !== 'draft' ? <button name="intent" value="draft" disabled={pending || optionsError} className="button-secondary px-4 py-3 text-sm font-bold">{article.status === 'archived' ? 'Restore as Draft' : 'Move to Draft'}</button> : null}
                 <button name="intent" value="publish" disabled={pending || optionsError} className="button-primary px-4 py-3 text-sm">Publish Now</button>
