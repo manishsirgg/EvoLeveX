@@ -30,8 +30,8 @@ export function EditorialParagraph({text}:{text:string}) {
     const heading = /^(#{1,6})\s+(.+)$/.exec(line)
     if (heading) {
       const body = inline(heading[2])
-      if (heading[1].length <= 2) return <h2 className="editorial-prose-heading" key={i}>{body}</h2>
-      if (heading[1].length === 3) return <h3 className="editorial-prose-heading" key={i}>{body}</h3>
+      if (heading[1].length <= 2) return <h2 className="editorial-prose-heading" style={{ fontSize: "clamp(1.6rem, 2.4vw, 2rem)", fontWeight: 800, marginTop: "2rem" }} key={i}>{body}</h2>
+      if (heading[1].length === 3) return <h3 className="editorial-prose-heading" style={{ fontSize: "1.4rem", fontWeight: 750 }} key={i}>{body}</h3>
       return <h4 className="editorial-prose-heading" key={i}>{body}</h4>
     }
     const bullet = /^[-*]\s+(.+)$/.exec(line)
