@@ -6,6 +6,8 @@ import { DAILY_BLOCK_LABELS, DAILY_BLOCK_TYPES, DailyBlock, DailyBlockType } fro
 import { paragraphPositionOptions } from '@/lib/daily-paragraphs'
 import { deleteBlockAction, saveBlockAction } from './block-actions'
 import { DAILY_IMAGE_ACCEPT } from '@/lib/daily-featured-image'
+import { FaqFields } from './faq-fields'
+import { isFaqMetadata,readFaqItems,type FaqItem } from '@/lib/daily-faq'
 
 const input = 'mt-2 w-full border border-white/15 bg-black/30 px-3 py-2.5 text-sm text-white focus:border-amber-300 focus:outline-none'
 const label = 'block text-xs font-bold uppercase tracking-wider text-zinc-400'
@@ -44,16 +46,22 @@ function EditorialImageManager({ imageUrl }: { imageUrl: string | null }) {
   </div>
 }
 
-export function BlockForm({ articleId, block, data, content, onCancel, initialType, initialPosition }: { articleId: string; block?: DailyBlock; data: BlockComposerData; content: string; onCancel(): void; initialType?: DailyBlockType; initialPosition?: number }) {
+export function BlockForm({ articleId, block, data, content, onCancel, initialType, initialPosition, initialFaq=false }: { articleId: string; block?: DailyBlock; data: BlockComposerData; content: string; onCancel(): void; initialType?: DailyBlockType; initialPosition?: number; initialFaq?: boolean }) {
   const model = block ?? blank
   const [type, setType] = useState<DailyBlockType>(initialType ?? model.block_type)
+  const [faqMode,setFaqMode]=useState(initialFaq || (block?.block_type==='callout' && isFaqMetadata(block.metadata)))
+  const [faqItems,setFaqItems]=useState<FaqItem[]>(block && isFaqMetadata(block.metadata)?readFaqItems(block.metadata):[{question:'',answer:''}])
   const fields = relevant[type]
   const action = saveBlockAction.bind(null, articleId, block?.id ?? null)
   return <form action={action} onSubmit={(event) => event.stopPropagation()} className="mt-5 border border-amber-300/20 bg-black/20 p-4 sm:p-5">
-    <div className="grid gap-4 md:grid-cols-3"><label className={label}>Block type<select name="block_type" value={type} onChange={(e) => setType(e.target.value as DailyBlockType)} className={input}>{DAILY_BLOCK_TYPES.map((value) => <option key={value} value={value}>{DAILY_BLOCK_LABELS[value]}</option>)}</select></label><label className={`${label} md:col-span-2`}>Insertion position<select name="position_after_paragraph" defaultValue={initialPosition ?? model.position_after_paragraph} className={input}>{paragraphPositionOptions(content).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label></div>
+    <input type="hidden" name="faq_mode" value={type==='callout' && faqMode ? 'true':'false'} />
+    {type==='callout' && faqMode && <input type="hidden" name="faq_items" value={JSON.stringify(faqItems)} />}
+    <div className="grid gap-4 md:grid-cols-3"><label className={label}>Block type<select name="block_type" value={type} onChange={(e) => {setType(e.target.value as DailyBlockType);if(e.target.value!=='callout')setFaqMode(false)}} className={input}>{DAILY_BLOCK_TYPES.map((value) => <option key={value} value={value}>{DAILY_BLOCK_LABELS[value]}</option>)}</select></label><label className={`${label} md:col-span-2`}>Insertion position<select name="position_after_paragraph" defaultValue={initialPosition ?? model.position_after_paragraph} className={input}>{paragraphPositionOptions(content).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label></div>
+    {type==='callout' && <label className="mt-4 flex items-center gap-2 text-sm text-zinc-200"><input type="checkbox" checked={faqMode} onChange={e=>setFaqMode(e.target.checked)} className="accent-amber-300"/> Frequently asked questions (FAQ) layout</label>}
+    {type==='callout' && faqMode && <div className="mt-4"><FaqFields value={faqItems} onChange={setFaqItems}/></div>}
     <div className="mt-4 grid gap-4 md:grid-cols-2">
-      {fields.includes('heading') && <label className={label}>{type === 'pull_quote' ? 'Attribution / context' : type === 'section_heading' ? 'Section heading / title' : 'Heading'}<input name="heading" required={type === 'section_heading'} defaultValue={model.heading ?? ''} className={input} /></label>}
-      {fields.includes('body') && <label className={`${label} md:col-span-2`}>{type === 'pull_quote' ? 'Quote' : 'Body'}<textarea name="body" rows={4} defaultValue={model.body ?? ''} className={input} /></label>}
+      {!faqMode && fields.includes('heading') && <label className={label}>{type === 'pull_quote' ? 'Attribution / context' : type === 'section_heading' ? 'Section heading / title' : 'Heading'}<input name="heading" required={type === 'section_heading'} defaultValue={model.heading ?? ''} className={input} /></label>}
+      {!faqMode && fields.includes('body') && <label className={`${label} md:col-span-2`}>{type === 'pull_quote' ? 'Quote' : 'Body'}<textarea name="body" rows={4} defaultValue={model.body ?? ''} className={input} /></label>}
       {type === 'image' && <EditorialImageManager imageUrl={model.block_type === 'image' ? model.image_url : null} />}
       {type !== 'image' && fields.includes('image_url') && <label className={label}>Image URL<input name="image_url" type="url" defaultValue={model.image_url ?? ''} className={input} /></label>}
       {fields.includes('image_alt') && <label className={label}>{type === 'image' ? 'Image Alt Text' : 'Alt text'}<input name="image_alt" defaultValue={model.image_alt ?? ''} className={input} />{type === 'image' && <span className="mt-2 block normal-case tracking-normal text-zinc-500">Describe the meaningful visual content for people using assistive technology.</span>}</label>}
