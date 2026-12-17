@@ -140,3 +140,38 @@ export async function deleteBlockAction(articleId: string, blockId: string, _for
   revalidatePath(`/daily/${article.slug}`); revalidatePath(`/admin/daily/${articleId}/preview`)
   redirect(`/admin/daily/${articleId}/edit?blockSuccess=removed#magazine-blocks`)
 }
+
+/**
+ * Move an existing magazine block to another paragraph gap.
+ * This updates only placement metadata; images, content and references are preserved.
+ */
+export async function moveBlockAction(articleId: string, blockId: string, afterParagraph: number): Promise<{ error?: string; success?: boolean }> {
+  const { supabase, article } = await context(articleId)
+  if (!UUID.test(blockId) || !Number.isSafeInteger(afterParagraph) || afterParagraph < 0) {
+    return { error: 'Choose a valid block and paragraph position.' }
+  }
+  const { data: stored, error: articleError } = await supabase.from('evo_daily_articles').select('content').eq('id', articleId).maybeSingle()
+  if (articleError || !stored) return { error: 'The article could not be loaded. Please refresh.' }
+  const paragraphCount = stored.content?.trim() ? stored.content.replace(/\r\n?/g, '\n').trim().split(/\n[\t ]*\n+/).filter(Boolean).length : 0
+  if (afterParagraph > paragraphCount) return { error: 'The article changed. Save your text and refresh before moving blocks.' }
+  const { data: block, error: readError } = await supabase.from('evo_daily_article_blocks')
+    .select('id, position_after_paragraph').eq('id', blockId).eq('article_id', articleId).maybeSingle()
+  if (readError || !block) return { error: 'That block is unavailable. Refresh and try again.' }
+  if (block.position_after_paragraph === afterParagraph) return { success: true }
+
+  const { data: neighbors, error: neighborsError } = await supabase.from('evo_daily_article_blocks')
+    .select('sort_order').eq('article_id', articleId).eq('position_after_paragraph', afterParagraph).order('sort_order', { ascending: false }).limit(1)
+  if (neighborsError) return { error: 'Could not load block positions. Please retry.' }
+  const sortOrder = Math.min(2_147_483_647, (neighbors?.[0]?.sort_order ?? -1) + 1)
+  const { error: updateError } = await supabase.from('evo_daily_article_blocks')
+    .update({ position_after_paragraph: afterParagraph, sort_order: sortOrder })
+    .eq('id', blockId).eq('article_id', articleId)
+  if (updateError) {
+    logMutationError('update', articleId, blockId, updateError)
+    return { error: 'Could not move this block. No article text was changed.' }
+  }
+  revalidatePath(`/daily/${article.slug}`)
+  revalidatePath(`/admin/daily/${articleId}/preview`)
+  revalidatePath(`/admin/daily/${articleId}/edit`)
+  return { success: true }
+}
