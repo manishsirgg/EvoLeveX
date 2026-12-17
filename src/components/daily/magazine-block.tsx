@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { DailyBlock, DailyBlockResources, safeHttpUrl } from '@/lib/daily-blocks'
 import { formatMoney } from '@/lib/currency'
+import { isFaqMetadata, readFaqItems } from '@/lib/daily-faq'
 
 /* External editorial images are intentionally runtime-configurable and cannot use a fixed Next Image host allowlist. */
 /* eslint-disable @next/next/no-img-element */
@@ -17,6 +18,20 @@ export function MagazineBlock({ block, resources }: { block: DailyBlock; resourc
     const url = safeHttpUrl(block.image_url); if (!url) return null
     const wide = block.metadata?.variant === 'wide'
     return <figure className={`magazine-image${wide ? ' magazine-image-wide' : ''}`}><img src={url} alt={block.image_alt || ''} />{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
+  }
+  if (block.block_type === 'callout' && isFaqMetadata(block.metadata)) {
+    const items=readFaqItems(block.metadata)
+    if(!items.length)return null
+    return <section className="my-10 rounded-2xl border border-amber-300/25 bg-zinc-950/70 p-5 shadow-lg shadow-black/20 sm:p-7" aria-labelledby={`faq-title-${block.id}`}>
+      <p className="text-xs font-bold uppercase tracking-[.2em] text-amber-300">Evo Daily · Questions answered</p>
+      <h2 id={`faq-title-${block.id}`} className="mt-2 mb-5 text-2xl font-bold text-white">Frequently Asked Questions</h2>
+      <div className="divide-y divide-white/10">{items.map((item,index)=><details key={index} className="group py-4">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold leading-7 text-zinc-100 hover:text-amber-200">
+          <span>{item.question}</span><span aria-hidden="true" className="shrink-0 text-xl text-amber-300 group-open:rotate-45">+</span>
+        </summary>
+        <p className="mt-3 whitespace-pre-line text-sm leading-7 text-zinc-300">{item.answer}</p>
+      </details>)}</div>
+    </section>
   }
   if (block.block_type === 'callout') return <aside className="magazine-callout"><p className="magazine-label">Editor&apos;s note</p>{block.heading && <h3>{block.heading}</h3>}<Copy value={block.body} /></aside>
   if (block.block_type === 'evo_tv') {
