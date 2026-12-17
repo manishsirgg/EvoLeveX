@@ -1,8 +1,8 @@
 'use client'
-import { ClipboardEvent, useRef, useState } from 'react'
+import { ClipboardEvent, useEffect, useRef, useState } from 'react'
 import { EditorialFormattedText } from '@/components/site/editorial-formatted-text'
 
-type Props = { value: string; onChange(value: string): void }
+type Props = { value: string; onChange(value: string): void; insertRequest?: {id:number; markdown:string} | null }
 const toolClass = 'rounded border border-white/15 px-3 py-2 text-xs font-bold text-zinc-200 hover:border-amber-300/60 hover:bg-amber-300/10'
 
 function htmlToMarkdown(html: string) {
@@ -37,10 +37,21 @@ function htmlToMarkdown(html: string) {
   return [...doc.body.childNodes].map(block).join('').replace(/\n{3,}/g, '\n\n').trim()
 }
 
-export function RichArticleBody({value,onChange}: Props) {
+export function RichArticleBody({value,onChange,insertRequest}: Props) {
   const textarea = useRef<HTMLTextAreaElement>(null)
   const [mode,setMode] = useState<'write'|'split'|'preview'>('write')
   const [notice,setNotice] = useState('')
+  const lastRequest = useRef(0)
+  useEffect(() => {
+    if (!insertRequest || insertRequest.id === lastRequest.current) return
+    lastRequest.current = insertRequest.id
+    const element = textarea.current
+    const offset = element?.selectionStart ?? value.length
+    const insertion = insertRequest.markdown
+    const prefix = offset > 0 && value[offset-1] !== '\n' ? ' ' : ''
+    onChange(value.slice(0,offset)+prefix+insertion+value.slice(offset))
+    requestAnimationFrame(() => {element?.focus();element?.setSelectionRange(offset+prefix.length+insertion.length, offset+prefix.length+insertion.length)})
+  }, [insertRequest, onChange, value])
   function format(before: string, after = '', line = false) {
     const el = textarea.current
     if (!el) return
