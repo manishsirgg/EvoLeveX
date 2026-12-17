@@ -48,7 +48,7 @@ export function RichArticleBody({value,onChange,insertRequest}: Props) {
     const element = textarea.current
     const offset = element?.selectionStart ?? value.length
     const insertion = insertRequest.markdown
-    const prefix = offset > 0 && value[offset-1] !== '\\n' ? ' ' : ''
+    const prefix = offset > 0 && value[offset-1] !== '\n' ? ' ' : ''
     onChange(value.slice(0,offset)+prefix+insertion+value.slice(offset))
     requestAnimationFrame(() => {element?.focus();element?.setSelectionRange(offset+prefix.length+insertion.length, offset+prefix.length+insertion.length)})
   }, [insertRequest, onChange, value])
