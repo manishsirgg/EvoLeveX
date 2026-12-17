@@ -44,9 +44,9 @@ function EditorialImageManager({ imageUrl }: { imageUrl: string | null }) {
   </div>
 }
 
-function BlockForm({ articleId, block, data, content, onCancel }: { articleId: string; block?: DailyBlock; data: BlockComposerData; content: string; onCancel(): void }) {
+function BlockForm({ articleId, block, data, content, onCancel, initialType }: { articleId: string; block?: DailyBlock; data: BlockComposerData; content: string; onCancel(): void; initialType?: DailyBlockType }) {
   const model = block ?? blank
-  const [type, setType] = useState<DailyBlockType>(model.block_type)
+  const [type, setType] = useState<DailyBlockType>(initialType ?? model.block_type)
   const fields = relevant[type]
   const action = saveBlockAction.bind(null, articleId, block?.id ?? null)
   return <form action={action} className="mt-5 border border-amber-300/20 bg-black/20 p-4 sm:p-5">
@@ -72,9 +72,32 @@ function BlockForm({ articleId, block, data, content, onCancel }: { articleId: s
 
 export function MagazineBlockComposer({ articleId, content, data, error, success }: { articleId: string; content: string; data: BlockComposerData; error?: string; success?: string }) {
   const [editing, setEditing] = useState<string | 'new' | null>(null)
-  return <section id="magazine-blocks" className="mt-7 border border-white/10 bg-zinc-950/40 p-5 sm:p-7"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.18em] text-amber-300">Editorial composition</p><h2 className="mt-2 text-2xl font-semibold">Magazine Blocks</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500">Place controlled editorial elements between the article&apos;s plain-text paragraphs.</p></div><button type="button" onClick={() => setEditing('new')} className="button-secondary px-4 py-2.5 text-sm font-bold">Add block</button></div>
+  const [newType, setNewType] = useState<DailyBlockType>('section_heading')
+  const availablePositions = paragraphPositionOptions(content)
+  const templates: Array<{ type: DailyBlockType; title: string; description: string }> = [
+    { type: 'section_heading', title: 'Section heading', description: 'Divide a long story into clear sections.' },
+    { type: 'pull_quote', title: 'Pull quote', description: 'Highlight a memorable statement.' },
+    { type: 'image', title: 'Editorial image', description: 'Add a visual with alt text and caption.' },
+    { type: 'callout', title: 'Insight box', description: 'Emphasize a lesson or explanation.' },
+    { type: 'evo_tv', title: 'Evo TV', description: 'Embed a related video.' },
+    { type: 'cta', title: 'Call to action', description: 'Guide readers to their next step.' },
+  ]
+  function addBlock(type: DailyBlockType) { setNewType(type); setEditing('new') }
+  return <section id="magazine-blocks" className="mt-7 rounded-2xl border border-white/10 bg-zinc-950/50 p-5 shadow-xl shadow-black/20 sm:p-7"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.18em] text-amber-300">Editorial composition</p><h2 className="mt-2 text-2xl font-semibold">Magazine Blocks</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500">Place controlled editorial elements between the article&apos;s plain-text paragraphs.</p></div><button type="button" onClick={() => addBlock('section_heading')} className="button-primary px-4 py-2.5 text-sm font-bold">+ Add block</button></div>
+    <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <div className="rounded-xl border border-white/10 bg-black/20 p-4"><strong className="text-2xl text-white">{data.blocks.length}</strong><p className="mt-1 text-xs text-zinc-400">Magazine blocks</p></div>
+      <div className="rounded-xl border border-white/10 bg-black/20 p-4"><strong className="text-2xl text-white">{availablePositions.length - 1}</strong><p className="mt-1 text-xs text-zinc-400">Article paragraphs</p></div>
+      <div className="rounded-xl border border-white/10 bg-black/20 p-4"><strong className="text-2xl text-white">{data.blocks.filter((block) => block.is_active).length}</strong><p className="mt-1 text-xs text-zinc-400">Active blocks</p></div>
+    </div>
+    <div className="mt-6">
+      <h3 className="text-sm font-semibold text-white">Quick add a magazine element</h3>
+      <p className="mt-1 text-xs leading-5 text-zinc-400">Choose a block to start with the right fields. Select the paragraph where it should appear, then save and preview.</p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        {templates.map((template) => <button key={template.type} type="button" onClick={() => addBlock(template.type)} className="rounded-xl border border-white/10 bg-black/20 p-4 text-left transition hover:border-amber-300/50 hover:bg-amber-300/5"><strong className="block text-sm text-amber-100">{template.title}</strong><span className="mt-1 block text-xs leading-5 text-zinc-400">{template.description}</span></button>)}
+      </div>
+    </div>
     {error && <p role="alert" className="mt-4 text-sm text-rose-300">{error}</p>}{success && <p role="status" className="mt-4 text-sm text-emerald-300">Block {success}.</p>}{data.hasError && <p className="mt-4 text-sm text-amber-200">Could not load {data.failedSources.join(', ')}. Refresh before editing.</p>}
-    {editing === 'new' && <BlockForm articleId={articleId} content={content} data={data} onCancel={() => setEditing(null)} />}
-    <div className="mt-6 space-y-3">{data.blocks.length ? data.blocks.map((block) => <div key={block.id} className="border border-white/10 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><strong>{DAILY_BLOCK_LABELS[block.block_type]}</strong><p className="mt-1 text-xs text-zinc-500">After paragraph {block.position_after_paragraph} · order {block.sort_order} · {block.is_active ? 'Active' : 'Inactive'}{block.heading ? ` · ${block.heading}` : ''}</p></div><div className="flex gap-3"><button type="button" onClick={() => setEditing(editing === block.id ? null : block.id)} className="text-sm font-semibold text-amber-200">Edit</button><form action={deleteBlockAction.bind(null, articleId, block.id)}><button className="text-sm font-semibold text-rose-300">Remove</button></form></div></div>{editing === block.id && <BlockForm articleId={articleId} block={block} content={content} data={data} onCancel={() => setEditing(null)} />}</div>) : <p className="border border-dashed border-white/15 p-6 text-sm text-zinc-500">No magazine blocks yet. The article will render as clean editorial text.</p>}</div>
+    {editing === 'new' && <BlockForm key={newType} initialType={newType} articleId={articleId} content={content} data={data} onCancel={() => setEditing(null)} />}
+    <div className="mt-6 space-y-3"><h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-300">Existing layout elements</h3>{data.blocks.length ? data.blocks.map((block) => <div key={block.id} className="border border-white/10 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><strong>{DAILY_BLOCK_LABELS[block.block_type]}</strong><p className="mt-1 text-xs text-zinc-500">After paragraph {block.position_after_paragraph} · order {block.sort_order} · {block.is_active ? 'Active' : 'Inactive'}{block.heading ? ` · ${block.heading}` : ''}</p></div><div className="flex gap-3"><button type="button" onClick={() => setEditing(editing === block.id ? null : block.id)} className="text-sm font-semibold text-amber-200">Edit</button><form action={deleteBlockAction.bind(null, articleId, block.id)}><button className="text-sm font-semibold text-rose-300">Remove</button></form></div></div>{editing === block.id && <BlockForm articleId={articleId} block={block} content={content} data={data} onCancel={() => setEditing(null)} />}</div>) : <p className="border border-dashed border-white/15 p-6 text-sm text-zinc-500">No magazine blocks yet. The article will render as clean editorial text.</p>}</div>
   </section>
 }
