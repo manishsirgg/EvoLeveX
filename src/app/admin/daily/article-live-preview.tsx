@@ -6,7 +6,7 @@ import type {StagedBlock} from './draft-magazine-canvas'
 import type {DailyBlock} from '@/lib/daily-blocks'
 
 type Block = StagedBlock | DailyBlock
-type Props={title:string;excerpt:string;content:string;image:string;blocks:Block[];localImages?:Record<string,string>;resources?:{videos:{id:string;title:string}[];vaultProducts:{id:string;name:string}[];storeProducts:{id:string;name:string}[]}}
+type Props={title:string;excerpt:string;content:string;image:string;blocks:Block[];localImages?:Record<string,string>;resources?:{videos:{id:string;title:string;youtube_video_id?:string|null;thumbnail_url?:string|null}[];vaultProducts:{id:string;name:string;cover_image_url?:string|null;short_description?:string|null}[];storeProducts:{id:string;name:string;cover_image_url?:string|null;short_description?:string|null}[]}}
 function textOf(value:string|null|undefined){return value||''}
 function MagazinePreviewBlock({block,localImage,resources}:{block:Block;localImage?:string;resources:Props['resources']}) {
  const type=block.block_type
@@ -29,7 +29,13 @@ function MagazinePreviewBlock({block,localImage,resources}:{block:Block;localIma
  return <aside className="my-8 rounded-xl border border-white/15 bg-zinc-900 p-5">
   <span className="text-xs font-bold uppercase tracking-widest text-amber-300">{type==='evo_tv'?'Watch on Evo TV':type==='evo_vault'?'From Evo Vault':'From Evo Store'}</span>
   <h3 className="mt-2 text-xl font-bold">{ref ? ('title' in ref ? ref.title : ref.name) : 'Selected EvoLeveX content'}</h3>
-  <p className="mt-2 text-sm text-zinc-400">Content card preview. The published page uses its full media and product layout.</p>
+  {ref && 'youtube_video_id' in ref && typeof ref.youtube_video_id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(ref.youtube_video_id) &&
+    <div className="mt-4 aspect-video overflow-hidden rounded-lg"><iframe loading="lazy" title={ref.title} src={'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(ref.youtube_video_id)} className="h-full w-full" allowFullScreen /></div>}
+  {ref && 'cover_image_url' in ref && ref.cover_image_url && /^https?:\/\//i.test(ref.cover_image_url) &&
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={ref.cover_image_url} alt="" className="mt-4 max-h-64 w-full rounded-lg object-contain" />}
+  {ref && 'short_description' in ref && ref.short_description && <p className="mt-3 text-sm text-zinc-300">{ref.short_description}</p>}
+  {!ref && <p className="mt-2 text-sm text-zinc-400">The selected content is not available in the preview library.</p>}
  </aside>
 }
 export function ArticleLivePreview({title,excerpt,content,image,blocks,localImages,resources}:Props) {
