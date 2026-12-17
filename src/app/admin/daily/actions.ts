@@ -7,6 +7,7 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { EditorActionState, slugify } from '@/lib/admin-daily-validation'
 import { DAILY_IMAGE_BUCKET, DAILY_IMAGE_MAX_BYTES, featuredImageExtension, hasValidImageSignature, ownedFeaturedImagePath } from '@/lib/daily-featured-image'
 import { createClient } from '@/lib/supabase/server'
+import { validateStagedMagazine, saveStagedMagazine } from './staged-magazine-server'
 
 type Intent = 'save' | 'draft' | 'publish' | 'schedule' | 'compose'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -127,6 +128,8 @@ async function mutateArticle(articleId: string | null, formData: FormData): Prom
   if (!title) return fail('Title is required.', formData)
   if (!slug || !SLUG.test(slug) || slug.length > 120) return fail('Use a lowercase URL slug with words separated by hyphens.', formData)
   if (!content) return fail('Article body is required.', formData)
+  const staged = articleId ? { blocks: [] as Awaited<ReturnType<typeof validateStagedMagazine>>['blocks'], error: undefined as string | undefined } : await validateStagedMagazine(formData, content)
+  if (staged.error) return fail(staged.error, formData)
   const readTime = readTimeValue ? Number(readTimeValue) : null
   if (readTimeValue && (readTime === null || !/^\d+$/.test(readTimeValue) || !Number.isSafeInteger(readTime) || readTime < 1 || readTime > 2_147_483_647)) {
     return fail('Read time must be a positive whole number.', formData)
@@ -199,6 +202,20 @@ async function mutateArticle(articleId: string | null, formData: FormData): Prom
       return imageFailure('The featured image could not be uploaded. The existing article and image were not changed.', formData)
     }
     finalImageUrl = supabase.storage.from(DAILY_IMAGE_BUCKET).getPublicUrl(uploadedPath).data.publicUrl
+  }
+
+  // Stage magazine content while the article remains private. A failed image or
+  // block insertion must never publish an incomplete article.
+  if (!articleId && staged.blocks.length) {
+    const blockError = await saveStagedMagazine(supabase, savedId, staged.blocks, formData)
+    if (blockError) {
+      const { error: draftUpdateError } = await supabase.from('evo_daily_articles').update({
+        ...payload, status: 'draft', published_at: null, featured_image_url: finalImageUrl,
+      }).eq('id', savedId)
+      if (draftUpdateError) console.error('Failed to finalize draft after magazine block error', { articleId: savedId, code: draftUpdateError.code })
+      revalidateArticle(savedId, existing?.slug ?? null, slug)
+      redirect(`/admin/daily/${savedId}/edit?warning=${encodeURIComponent(blockError)}#inline-magazine-board`)
+    }
   }
 
   const update = await supabase.from('evo_daily_articles').update({ ...payload, featured_image_url: finalImageUrl }).eq('id', savedId).select('id').single()
