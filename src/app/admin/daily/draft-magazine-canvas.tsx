@@ -71,6 +71,12 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
   }
   return <section id="magazine-step" aria-labelledby="magazine-studio-title" className="mt-5 rounded-2xl border border-amber-300/25 bg-[#0b0d10] p-4 sm:p-5">
     <input type="hidden" name="staged_magazine_blocks" value={JSON.stringify(ordered)} readOnly/>
+    {blocks.filter(block=>block.block_type==='image').map(block=><label key={block.id}
+      className={active?.id===block.id ? 'mt-4 block text-xs font-semibold text-zinc-300' : 'hidden'}>
+      Upload image for {block.image_alt || 'magazine block'} (JPG, PNG, WebP · max 5 MB)
+      <input type="file" accept="image/jpeg,image/png,image/webp" name={'staged_image_'+block.id}
+        className={fieldClass+' mt-2 file:mr-3 file:border-0 file:bg-amber-300 file:px-2 file:py-1 file:text-black'} />
+    </label>)}
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Evo Daily · Live magazine studio</p>
         <h3 id="magazine-studio-title" className="mt-2 text-xl font-semibold text-white">Design your article before saving</h3>
@@ -131,9 +137,7 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
             {['section_heading','callout','cta','affiliate','pull_quote'].includes(active.block_type) && input(active.block_type==='pull_quote'?'Attribution':'Heading',active.heading,value=>patch(active.id,{heading:value}))}
             {['section_heading','callout','cta','affiliate','pull_quote'].includes(active.block_type) && textarea(active.block_type==='pull_quote'?'Quote':'Body',active.body,value=>patch(active.id,{body:value}))}
             {active.block_type==='image' && <>
-              <label className="block text-xs font-semibold text-zinc-300">Upload image (JPG, PNG, WebP · max 5 MB)
-                <input type="file" accept="image/jpeg,image/png,image/webp" name={'staged_image_'+active.id} className={fieldClass+' mt-2 file:mr-3 file:border-0 file:bg-amber-300 file:px-2 file:py-1 file:text-black'}/>
-              </label>
+              <p className="text-xs text-amber-200">The image upload field stays mounted in the magazine studio, preserving the selected file when you switch between blocks.</p>
               {input('Or use an image URL',active.image_url,value=>patch(active.id,{image_url:value}),'https://…')}
               {input('Image alt text',active.image_alt,value=>patch(active.id,{image_alt:value}),'Describe the image')}
               {input('Caption',active.caption,value=>patch(active.id,{caption:value}))}
