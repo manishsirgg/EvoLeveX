@@ -44,13 +44,13 @@ function EditorialImageManager({ imageUrl }: { imageUrl: string | null }) {
   </div>
 }
 
-function BlockForm({ articleId, block, data, content, onCancel, initialType }: { articleId: string; block?: DailyBlock; data: BlockComposerData; content: string; onCancel(): void; initialType?: DailyBlockType }) {
+export function BlockForm({ articleId, block, data, content, onCancel, initialType, initialPosition }: { articleId: string; block?: DailyBlock; data: BlockComposerData; content: string; onCancel(): void; initialType?: DailyBlockType; initialPosition?: number }) {
   const model = block ?? blank
   const [type, setType] = useState<DailyBlockType>(initialType ?? model.block_type)
   const fields = relevant[type]
   const action = saveBlockAction.bind(null, articleId, block?.id ?? null)
-  return <form action={action} className="mt-5 border border-amber-300/20 bg-black/20 p-4 sm:p-5">
-    <div className="grid gap-4 md:grid-cols-3"><label className={label}>Block type<select name="block_type" value={type} onChange={(e) => setType(e.target.value as DailyBlockType)} className={input}>{DAILY_BLOCK_TYPES.map((value) => <option key={value} value={value}>{DAILY_BLOCK_LABELS[value]}</option>)}</select></label><label className={`${label} md:col-span-2`}>Insertion position<select name="position_after_paragraph" defaultValue={model.position_after_paragraph} className={input}>{paragraphPositionOptions(content).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label></div>
+  return <form action={action} onSubmit={(event) => event.stopPropagation()} className="mt-5 border border-amber-300/20 bg-black/20 p-4 sm:p-5">
+    <div className="grid gap-4 md:grid-cols-3"><label className={label}>Block type<select name="block_type" value={type} onChange={(e) => setType(e.target.value as DailyBlockType)} className={input}>{DAILY_BLOCK_TYPES.map((value) => <option key={value} value={value}>{DAILY_BLOCK_LABELS[value]}</option>)}</select></label><label className={`${label} md:col-span-2`}>Insertion position<select name="position_after_paragraph" defaultValue={initialPosition ?? model.position_after_paragraph} className={input}>{paragraphPositionOptions(content).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label></div>
     <div className="mt-4 grid gap-4 md:grid-cols-2">
       {fields.includes('heading') && <label className={label}>{type === 'pull_quote' ? 'Attribution / context' : type === 'section_heading' ? 'Section heading / title' : 'Heading'}<input name="heading" required={type === 'section_heading'} defaultValue={model.heading ?? ''} className={input} /></label>}
       {fields.includes('body') && <label className={`${label} md:col-span-2`}>{type === 'pull_quote' ? 'Quote' : 'Body'}<textarea name="body" rows={4} defaultValue={model.body ?? ''} className={input} /></label>}
