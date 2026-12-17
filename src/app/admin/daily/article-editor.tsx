@@ -133,6 +133,9 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
   ))
   const [scheduleIso, setScheduleIso] = useState(article?.published_at ?? '')
   const [archiveConfirmed, setArchiveConfirmed] = useState(false)
+  const [clientError, setClientError] = useState<string | null>(null)
+  const errorRef = useRef<HTMLDivElement>(null)
+  const scheduleInputRef = useRef<HTMLInputElement>(null)
   const status = article ? displayStatus(article.status, article.published_at) : 'New article'
   const success = feedbackMessage(feedback)
   const selectedTags = useMemo(() => new Set(article?.tagIds ?? []), [article?.tagIds])
@@ -142,10 +145,54 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
     if (!slugTouched) setSlug(slugify(value))
   }
 
-  function prepareSchedule(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (state.error) errorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [state.error])
+
+  function prepareSubmit(event: FormEvent<HTMLFormElement>) {
+    setClientError(null)
+    const form = event.currentTarget
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
-    if (submitter?.value !== 'schedule') return
-    setScheduleIso(localDateTimeToIso(scheduleLocal))
+    const intent = submitter?.value ?? 'save'
+    // Update the actual hidden input synchronously before React captures FormData.
+    // A state update inside onSubmit alone can submit the previous schedule value.
+    if (intent === 'schedule' && scheduleInputRef.current) {
+      scheduleInputRef.current.value = localDateTimeToIso(scheduleLocal)
+      if (!scheduleLocal || !scheduleInputRef.current.value || Date.parse(scheduleInputRef.current.value) <= Date.now()) {
+        event.preventDefault()
+        setClientError('Choose a publication date and time in the future before scheduling.')
+        document.getElementById('schedule-local')?.focus()
+        return
+      }
+    }
+
+    const titleInput = form.elements.namedItem('title') as HTMLInputElement | null
+    const slugInput = form.elements.namedItem('slug') as HTMLInputElement | null
+    const bodyInput = form.elements.namedItem('content') as HTMLTextAreaElement | null
+    const requiredIssue = !titleInput?.value.trim() ? { element: titleInput, message: 'Enter an article title.' }
+      : !slugInput?.value.trim() ? { element: slugInput, message: 'Enter a valid article URL slug.' }
+      : !bodyInput?.value.trim() ? { element: bodyInput, message: 'Add the article body before saving.' }
+      : null
+
+    // Validate every field, including controls nested in collapsed SEO settings.
+    // Native validation otherwise silently blocks form submission and scrolls unexpectedly.
+    const invalid = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, textarea, select'))
+      .find((element) => element.willValidate && !element.checkValidity())
+    if (requiredIssue || invalid) {
+      event.preventDefault()
+      const target = requiredIssue?.element ?? invalid ?? null
+      const details = target?.closest('details')
+      if (details instanceof HTMLDetailsElement) details.open = true
+      const name = target?.getAttribute('name') ?? ''
+      const fieldNames: Record<string, string> = {
+        title: 'Article title', slug: 'URL slug', content: 'Article body',
+        canonical_url: 'Canonical URL', seo_title: 'SEO title',
+        featured_image: 'Featured image', read_time_minutes: 'Reading time',
+      }
+      const fieldLabel = fieldNames[name] ?? target?.labels?.[0]?.textContent?.trim() ?? 'A field'
+      setClientError(requiredIssue?.message ?? `${fieldLabel}: ${invalid?.validationMessage || 'Check this value and try again.'}`)
+      target?.focus()
+    }
   }
 
   const field = (name: string, fallback: string | null | undefined) => state.fields?.[name] ?? fallback ?? ''
@@ -170,15 +217,19 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
 
       {success ? <p role="status" className="mt-6 border border-emerald-400/30 bg-emerald-400/5 p-4 text-sm text-emerald-200">{success}</p> : null}
       {warning ? <p role="alert" className="mt-6 border border-amber-300/30 bg-amber-300/5 p-4 text-sm text-amber-100">{warning}</p> : null}
-      {state.error ? <p role="alert" className="mt-6 border border-rose-400/30 bg-rose-400/5 p-4 text-sm text-rose-200">{state.error}</p> : null}
+      {(clientError || state.error) ? <div ref={errorRef} role="alert" aria-live="assertive" className="mt-6 rounded-xl border-2 border-rose-400/60 bg-rose-950/40 p-5 text-sm text-rose-100 shadow-lg shadow-rose-950/20">
+        <strong className="block text-base">Article not saved — action required</strong>
+        <p className="mt-2 leading-6">{clientError || state.error}</p>
+        <p className="mt-2 text-xs text-rose-200/80">Correct the highlighted field and select Save Draft, Publish Now or Schedule again. Your entered content remains in the editor.</p>
+      </div> : null}
 
       <nav aria-label="Editorial workflow" className="mt-6 grid gap-2 sm:grid-cols-3">
         <a href="#article-writing" className="rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm font-semibold text-amber-100 hover:bg-amber-300/15"><span className="mr-2 text-amber-300">01</span>Write article</a>
         <a href="#article-publishing" className="rounded-xl border border-white/10 bg-zinc-900/60 px-4 py-3 text-sm font-semibold text-zinc-200 hover:border-amber-300/30"><span className="mr-2 text-amber-300">02</span>Organize & publish</a>
         <a href={article ? '#magazine-blocks' : '#magazine-step'} className="rounded-xl border border-white/10 bg-zinc-900/60 px-4 py-3 text-sm font-semibold text-zinc-200 hover:border-amber-300/30"><span className="mr-2 text-amber-300">03</span>Compose magazine</a>
       </nav>
-      <form action={formAction} onSubmit={prepareSchedule} className="mt-7">
-        <input type="hidden" name="schedule_at" value={scheduleIso} />
+      <form action={formAction} onSubmit={prepareSubmit} onInputCapture={() => { if (clientError) setClientError(null) }} noValidate className="mt-7">
+        <input ref={scheduleInputRef} type="hidden" name="schedule_at" value={scheduleIso} readOnly />
         <div className="grid items-start gap-7 xl:grid-cols-[minmax(0,1fr)_22rem]">
           <div id="article-writing" className="space-y-6 rounded-2xl border border-white/10 bg-zinc-950/60 p-5 shadow-lg shadow-black/20 sm:p-7">
             <div>
@@ -213,7 +264,8 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
                 <button name="intent" value="publish" disabled={pending || optionsError} className="button-primary px-4 py-3 text-sm">Publish Now</button>
                 <button name="intent" value="schedule" disabled={pending || optionsError} className="button-secondary px-4 py-3 text-sm font-bold">{status === 'Scheduled' ? 'Reschedule' : 'Schedule'}</button>
               </div>
-              {pending ? <p role="status" className="mt-3 text-xs text-zinc-400">Saving article…</p> : null}
+              {(clientError || state.error) ? <div role="alert" className="mt-3 rounded-lg border border-rose-400/40 bg-rose-950/30 p-3 text-sm text-rose-200"><strong>Could not save:</strong> {clientError || state.error}</div> : null}
+              {pending ? <p role="status" className="mt-3 text-xs font-semibold text-amber-200">Saving article… please keep this page open until confirmation.</p> : null}
             </div>
 
             <div className="border border-white/10 bg-zinc-950/40 p-5">
