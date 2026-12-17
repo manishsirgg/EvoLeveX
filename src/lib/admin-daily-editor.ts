@@ -109,9 +109,9 @@ export async function getAdminPreviewArticle(id: string): Promise<DailyArticle |
 export async function getMagazineLibraryOptions() {
   const supabase = await createClient()
   const [videos, vault, store] = await Promise.all([
-    supabase.from('evo_tv_videos').select('id, title').eq('active', true).order('title'),
-    supabase.from('evo_vault_products').select('id, name').eq('is_active', true).order('name'),
-    supabase.from('evo_store_products').select('id, name').eq('is_active', true).order('name'),
+    supabase.from('evo_tv_videos').select('id, title, youtube_video_id, thumbnail_url').eq('active', true).order('title'),
+    supabase.from('evo_vault_products').select('id, name, cover_image_url, short_description').eq('is_active', true).order('name'),
+    supabase.from('evo_store_products').select('id, name, cover_image_url, short_description').eq('is_active', true).order('name'),
   ])
   return {
     videos: videos.data ?? [],
