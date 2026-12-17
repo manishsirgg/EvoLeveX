@@ -122,6 +122,10 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
     article ? archiveArticleAction.bind(null, article.id) : async () => initialEditorState, initialEditorState,
   )
   const [title, setTitle] = useState(article?.title ?? '')
+  const [bodyText, setBodyText] = useState(article?.content ?? '')
+  const wordCount = bodyText.trim() ? bodyText.trim().split(/\s+/).length : 0
+  const estimatedReadTime = Math.max(1, Math.ceil(wordCount / 200))
+  const paragraphCount = bodyText.trim() ? bodyText.trim().split(/\n\s*\n/).filter(Boolean).length : 0
   const [slug, setSlug] = useState(article?.slug ?? '')
   const [slugTouched, setSlugTouched] = useState(Boolean(article))
   const [scheduleLocal, setScheduleLocal] = useState(() => (
@@ -168,10 +172,15 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
       {warning ? <p role="alert" className="mt-6 border border-amber-300/30 bg-amber-300/5 p-4 text-sm text-amber-100">{warning}</p> : null}
       {state.error ? <p role="alert" className="mt-6 border border-rose-400/30 bg-rose-400/5 p-4 text-sm text-rose-200">{state.error}</p> : null}
 
+      <nav aria-label="Editorial workflow" className="mt-6 grid gap-2 sm:grid-cols-3">
+        <a href="#article-writing" className="rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm font-semibold text-amber-100 hover:bg-amber-300/15"><span className="mr-2 text-amber-300">01</span>Write article</a>
+        <a href="#article-publishing" className="rounded-xl border border-white/10 bg-zinc-900/60 px-4 py-3 text-sm font-semibold text-zinc-200 hover:border-amber-300/30"><span className="mr-2 text-amber-300">02</span>Organize & publish</a>
+        <a href={article ? '#magazine-blocks' : '#magazine-step'} className="rounded-xl border border-white/10 bg-zinc-900/60 px-4 py-3 text-sm font-semibold text-zinc-200 hover:border-amber-300/30"><span className="mr-2 text-amber-300">03</span>Compose magazine</a>
+      </nav>
       <form action={formAction} onSubmit={prepareSchedule} className="mt-7">
         <input type="hidden" name="schedule_at" value={scheduleIso} />
         <div className="grid items-start gap-7 xl:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="space-y-6 border border-white/10 bg-zinc-950/40 p-5 sm:p-7">
+          <div id="article-writing" className="space-y-6 rounded-2xl border border-white/10 bg-zinc-950/60 p-5 shadow-lg shadow-black/20 sm:p-7">
             <div>
               <label htmlFor="title" className={labelClass}>Title <span className="text-amber-300">*</span></label>
               <input id="title" name="title" required maxLength={240} value={title} onChange={(e) => handleTitle(e.target.value)} className={`${inputClass} text-lg font-semibold`} placeholder="A clear, compelling article title" />
@@ -182,12 +191,19 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
               <p className="mt-2 text-xs leading-5 text-zinc-600">Generated from the title until you edit it. Existing slugs are always preserved.</p>
             </div>
             <div><label htmlFor="excerpt" className={labelClass}>Excerpt</label><textarea id="excerpt" name="excerpt" rows={4} maxLength={1000} defaultValue={field('excerpt', article?.excerpt)} className={inputClass} placeholder="A concise introduction for article cards and previews." /></div>
-            <div><label htmlFor="content" className={labelClass}>Article body <span className="text-amber-300">*</span></label><textarea id="content" name="content" required rows={24} defaultValue={field('content', article?.content)} className={`${inputClass} resize-y leading-7`} placeholder="Write in plain text. Paragraph breaks and newlines are preserved." /><p className="mt-2 text-xs leading-5 text-zinc-600">Plain text only. Use blank lines to separate paragraphs.</p></div>
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-3"><label htmlFor="content" className={labelClass}>Article body <span className="text-amber-300">*</span></label><span className="text-xs font-medium text-amber-200">{wordCount.toLocaleString()} words · {paragraphCount} paragraphs · ~{estimatedReadTime} min read</span></div>
+              <textarea id="content" name="content" required rows={24} value={bodyText} onChange={(e) => setBodyText(e.target.value)} className={`${inputClass} min-h-[32rem] resize-y rounded-lg leading-8`} placeholder="Write or paste the full article here. Separate paragraphs with a blank line." />
+              <p className="mt-2 text-xs leading-5 text-zinc-400">Use a blank line between paragraphs. Magazine blocks can be inserted between these paragraphs after the first save. The article body stays intact.</p>
+              <div className="mt-4 grid gap-3 rounded-lg border border-white/10 bg-black/25 p-4 text-xs text-zinc-400 sm:grid-cols-3">
+                <span><strong className="block text-lg text-white">{wordCount}</strong>Words</span><span><strong className="block text-lg text-white">{paragraphCount}</strong>Paragraphs</span><span><strong className="block text-lg text-white">{estimatedReadTime} min</strong>Estimated reading time</span>
+              </div>
+            </div>
           </div>
 
-          <aside className="space-y-5">
+          <aside id="article-publishing" className="space-y-5">
             <div className="border border-white/10 bg-zinc-950/40 p-5">
-              <h2 className="font-semibold">Publishing</h2>
+              <h2 className="font-semibold">Publishing controls</h2><p className="mt-2 text-xs text-amber-200">Save Draft → Add magazine blocks → Preview → Publish. You can also publish plain-text articles directly.</p>
               <p className="mt-2 text-xs leading-5 text-zinc-500">Saving changes preserves the current state. Scheduling uses your browser&apos;s local time and stores the exact UTC instant.</p>
               <label htmlFor="schedule-local" className={`${labelClass} mt-5`}>Publication date &amp; time</label>
               <input id="schedule-local" type="datetime-local" value={scheduleLocal} onChange={(e) => { setScheduleLocal(e.target.value); setScheduleIso(localDateTimeToIso(e.target.value)) }} className={inputClass} />
@@ -222,18 +238,18 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
           </aside>
         </div>
 
-        <section className="mt-7 border border-white/10 bg-zinc-950/40 p-5 sm:p-7" aria-labelledby="seo-title">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">Metadata</p><h2 id="seo-title" className="mt-2 text-2xl font-semibold">Search and sharing</h2><p className="mt-2 text-sm text-zinc-500">Optional inline SEO fields for this article.</p></div>
+        <details className="group mt-7 rounded-2xl border border-white/10 bg-zinc-950/40 p-5 sm:p-7" open={Boolean(article?.seo_title || article?.seo_description)}>
+          <summary className="cursor-pointer select-none"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">Metadata</p><h2 className="mt-2 text-2xl font-semibold">Search and sharing <span className="text-sm text-amber-300">(expand / collapse)</span></h2><p className="mt-2 text-sm text-zinc-400">Optional SEO metadata, canonical URL and social previews. Leave the canonical URL blank for a normal Evo Daily article.</p></summary>
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div><label htmlFor="seo_title" className={labelClass}>SEO title</label><input id="seo_title" name="seo_title" maxLength={300} defaultValue={field('seo_title', article?.seo_title)} className={inputClass} /></div>
             <div><label htmlFor="canonical_url" className={labelClass}>Canonical URL</label><input id="canonical_url" name="canonical_url" type="url" defaultValue={field('canonical_url', article?.canonical_url)} className={inputClass} placeholder="https://…" /></div>
             <div><label htmlFor="seo_description" className={labelClass}>SEO description</label><textarea id="seo_description" name="seo_description" rows={4} defaultValue={field('seo_description', article?.seo_description)} className={inputClass} /></div>
             <div><label htmlFor="seo_keywords" className={labelClass}>SEO keywords</label><textarea id="seo_keywords" name="seo_keywords" rows={4} defaultValue={field('seo_keywords', article?.seo_keywords?.join(', '))} className={inputClass} placeholder="growth, discipline, wellbeing" /><p className="mt-2 text-xs text-zinc-600">Comma-separated; blanks and duplicates are removed.</p></div>
           </div>
-        </section>
+        </details>
       </form>
 
-      {!article ? <section className="mt-7 border border-dashed border-white/15 p-6 text-sm text-zinc-400"><strong className="block text-white">Magazine Blocks</strong><span className="mt-2 block">Save the article first to add magazine blocks.</span></section> : null}
+      {!article ? <section id="magazine-step" className="mt-7 rounded-2xl border border-amber-300/20 bg-amber-300/5 p-6 text-sm text-zinc-300"><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Step 3 · Magazine composition</p><strong className="mt-2 block text-xl text-white">Add rich magazine blocks after your first save</strong><span className="mt-2 block leading-6">Save the draft to unlock pull quotes, section headings, images, callouts, video and product embeds, promotional cards and CTAs. Existing article text is preserved.</span></section> : null}
 
       {article && article.status !== 'archived' ? (
         <section className="mt-7 border border-rose-400/20 bg-rose-400/5 p-5 sm:p-7" aria-labelledby="archive-title">
