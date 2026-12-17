@@ -25,7 +25,7 @@ type Props = {
   composer?: BlockComposerData
   blockError?: string
   blockSuccess?: string
-  magazineOptions?: { videos: {id:string;title:string}[]; vaultProducts: {id:string;name:string}[]; storeProducts: {id:string;name:string}[]; hasError:boolean }
+  magazineOptions?: { videos: {id:string;title:string;youtube_video_id?:string|null;thumbnail_url?:string|null}[]; vaultProducts: {id:string;name:string;cover_image_url?:string|null;short_description?:string|null}[]; storeProducts: {id:string;name:string;cover_image_url?:string|null;short_description?:string|null}[]; hasError:boolean }
   suggestions?: EditorialSuggestion[]
 }
 
