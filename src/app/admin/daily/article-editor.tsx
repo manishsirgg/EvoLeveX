@@ -136,6 +136,7 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
   )
   const [title, setTitle] = useState(article?.title ?? '')
   const [bodyText, setBodyText] = useState(article?.content ?? '')
+  const [linkRequest,setLinkRequest] = useState<{id:number;markdown:string}|null>(null)
   const [excerptText,setExcerptText] = useState(article?.excerpt ?? '')
   const [metaTitle,setMetaTitle] = useState(article?.seo_title ?? '')
   const [metaDescription,setMetaDescription] = useState(article?.seo_description ?? '')
@@ -264,7 +265,7 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
             <div><label htmlFor="excerpt" className={labelClass}>Excerpt</label><textarea id="excerpt" name="excerpt" rows={4} maxLength={1000} value={excerptText} onChange={e=>setExcerptText(e.target.value)} className={inputClass} placeholder="A concise introduction for article cards and previews." /></div>
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3"><label htmlFor="content" className={labelClass}>Article body <span className="text-amber-300">*</span></label><span className="text-xs font-medium text-amber-200">{wordCount.toLocaleString()} words · {paragraphCount} paragraphs · ~{estimatedReadTime} min read</span></div>
-              <RichArticleBody value={bodyText} onChange={setBodyText} />
+              <RichArticleBody value={bodyText} onChange={setBodyText} insertRequest={linkRequest} />
               <p className="mt-2 text-xs leading-5 text-zinc-400">Paste from ChatGPT or use the toolbar. Build the magazine layout below before saving; images, CTAs and embeds are saved together with the article.</p>
               {article && composer
                 ? <InlineMagazineBoard articleId={article.id} savedContent={article.content} currentContent={bodyText} data={composer} blockError={blockError} blockSuccess={blockSuccess} />
@@ -274,7 +275,7 @@ export function ArticleEditor({ article, categories, tags, feedback, warning, op
                 resources={article ? composer ? {videos:composer.videos,vaultProducts:composer.vaultProducts,storeProducts:composer.storeProducts} : undefined : magazineOptions} />
               <EditorialIntelligence title={title} body={bodyText} metaTitle={metaTitle}
                 description={metaDescription} focusKeyword={metaKeywords.split(',')[0] || ''} featuredImagePresent={Boolean(featuredPreview)}
-                suggestions={suggestions} currentSlug={slug} onAddLink={link=>setBodyText(prev=>prev.trimEnd()+'\n\n'+link+'\n')} />
+                suggestions={suggestions} currentSlug={slug} onAddLink={markdown=>setLinkRequest(prev=>({id:(prev?.id ?? 0)+1,markdown}))} />
               <div className="mt-4 grid gap-3 rounded-lg border border-white/10 bg-black/25 p-4 text-xs text-zinc-400 sm:grid-cols-3">
                 <span><strong className="block text-lg text-white">{wordCount}</strong>Words</span><span><strong className="block text-lg text-white">{paragraphCount}</strong>Paragraphs</span><span><strong className="block text-lg text-white">{estimatedReadTime} min</strong>Estimated reading time</span>
               </div>
