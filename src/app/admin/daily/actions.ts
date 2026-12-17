@@ -198,7 +198,15 @@ async function mutateArticle(articleId: string | null, formData: FormData): Prom
       upsert: false,
     })
     if (upload.error) {
-      if (!articleId) redirect(`/admin/daily/${savedId}/edit?warning=${encodeURIComponent('Draft saved, but the featured image could not be uploaded. Select it again and retry.')}`)
+      if (!articleId) {
+        // Even if the featured upload fails, preserve the complete staged magazine
+        // arrangement rather than discarding the user's unsaved canvas.
+        const blockFailure = staged.blocks.length ? await saveStagedMagazine(supabase, savedId, staged.blocks, formData) : null
+        const warning = 'Draft saved, but the featured image could not be uploaded. Select it again and retry.' +
+          (blockFailure ? ' '+blockFailure : '')
+        revalidateArticle(savedId, existing?.slug ?? null, slug)
+        redirect(`/admin/daily/${savedId}/edit?warning=${encodeURIComponent(warning)}#inline-magazine-board`)
+      }
       return imageFailure('The featured image could not be uploaded. The existing article and image were not changed.', formData)
     }
     finalImageUrl = supabase.storage.from(DAILY_IMAGE_BUCKET).getPublicUrl(uploadedPath).data.publicUrl
