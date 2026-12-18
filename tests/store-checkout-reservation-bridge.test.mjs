@@ -28,7 +28,9 @@ test('checkout reservation currency argument matches PostgreSQL RPC signature', 
   const route = await readFile(new URL('../src/app/api/store/checkout/reserve/route.ts',import.meta.url),'utf8')
   const migration = await readFile(new URL('../supabase/migrations/20261006010000_evo_store_transactional_inventory_reservations.sql',import.meta.url),'utf8')
   assert.match(migration,/create function public\.create_evo_store_checkout\([\s\S]*?p_items jsonb, p_currency text, p_idempotency_key uuid, p_address_id uuid/)
-  assert.match(route,/rpc\('create_evo_store_checkout',[\s\S]*?p_currency: await getCurrencyPreference\(\)/)
+  assert.match(route,/const currency=await getCurrencyPreference\(\)/)
+  assert.match(route,/rpc\('check_store_merchant_market',[\s\S]*?p_currency:currency/)
+  assert.match(route,/rpc\('create_evo_store_checkout',[\s\S]*?p_currency: currency/)
   assert.doesNotMatch(route,/p_requested_currency:/)
 })
 

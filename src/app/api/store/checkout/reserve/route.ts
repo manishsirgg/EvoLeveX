@@ -49,11 +49,24 @@ export async function POST(request: NextRequest) {
   const supabase = await createClient()
   const { data: auth, error: authError } = await supabase.auth.getUser()
   if (authError || !auth.user) return json({ error: 'Sign in required' }, 401)
+  const currency=await getCurrencyPreference()
+  const {data:market,error:marketError}=await supabase.rpc('check_store_merchant_market',{
+    p_address_id:fields.address_id,p_currency:currency,p_variant_ids:items.map(item=>item.variant_id),
+  })
+  if(marketError||!market)return json({error:'Delivery availability could not be checked. Please retry.'},503)
+  if(market.status!=='ready'){
+    const alternatives=Array.isArray(market.currencies)?market.currencies.filter((c:unknown)=>typeof c==='string'&&/^[A-Z]{3}$/.test(c)).join(', '):''
+    const message=market.status==='address'?'Edit the delivery address and select a country before continuing.':
+      market.status==='variant'?'One or more items are not available for delivery to this destination.':
+      alternatives?'This currency is not available for this destination. Select '+alternatives+' using the currency switcher and try again.':
+      'Checkout is not yet available for this destination. No order or payment was created.'
+    return json({error:message},409)
+  }
   // Existing SECURITY DEFINER RPC owns price, address, stock and idempotency checks.
   // Browser-supplied amounts, order status and payment facts are never accepted.
   const { data, error } = await supabase.rpc('create_evo_store_checkout', {
     p_items: items,
-    p_currency: await getCurrencyPreference(),
+    p_currency: currency,
     p_idempotency_key: fields.idempotency_key,
     p_address_id: fields.address_id,
   })

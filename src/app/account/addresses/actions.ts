@@ -1,5 +1,6 @@
 'use server'
 
+import {normalizeShippingCountry} from '@/lib/shipping-countries'
 import {revalidatePath} from 'next/cache'
 import {createClient} from '@/lib/supabase/server'
 
@@ -15,7 +16,7 @@ export async function addShippingAddress(_:AddressActionResult,form:FormData):Pr
  const full_name=field(form,'full_name',120),phone=field(form,'phone',24)
  const address_line1=field(form,'address_line1',200),address_line2=field(form,'address_line2',200)
  const landmark=field(form,'landmark',120),city=field(form,'city',100)
- const state=field(form,'state',100),postal_code=field(form,'postal_code',20),country=field(form,'country',80)
+ const state=field(form,'state',100),postal_code=field(form,'postal_code',20),country=normalizeShippingCountry(field(form,'country',80))
  if(!full_name||!phone||!address_line1||!city||!state||!postal_code||!country
   ||address_line2===null||landmark===null
   ||!/^[+0-9()\-\s]{7,24}$/.test(phone)
@@ -54,7 +55,7 @@ export async function updateShippingAddress(_:AddressActionResult,form:FormData)
  const full_name=field(form,'full_name',120),phone=field(form,'phone',24)
  const address_line1=field(form,'address_line1',200),address_line2=field(form,'address_line2',200)
  const landmark=field(form,'landmark',120),city=field(form,'city',100)
- const state=field(form,'state',100),postal_code=field(form,'postal_code',20),country=field(form,'country',80)
+ const state=field(form,'state',100),postal_code=field(form,'postal_code',20),country=normalizeShippingCountry(field(form,'country',80))
  if(!full_name||!phone||!address_line1||!city||!state||!postal_code||!country
   ||address_line2===null||landmark===null
   ||!/^[+0-9()\-\s]{7,24}$/.test(phone)
