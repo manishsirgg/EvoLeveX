@@ -507,3 +507,8 @@ begin
 end;
 $function$
 ;
+
+-- Do not rely on privileges from the separately applied server checkout setup.
+-- A fresh migration database must enforce the same server-only trust boundary.
+REVOKE ALL ON FUNCTION public.create_server_vault_order(uuid,text,uuid) FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION public.create_server_vault_order(uuid,text,uuid) TO service_role;
