@@ -68,6 +68,7 @@ export function InlineMagazineBoard({ articleId, savedContent, currentContent, d
   function openEdit(block: DailyBlock) {
     if (isDirty) { setMessage('Save the article text before editing magazine blocks to avoid losing unsaved changes.'); return }
     setNewType(null)
+    setNewFaq(false)
     setEditing(block)
     setMounted(true)
   }
