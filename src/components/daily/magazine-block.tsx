@@ -37,13 +37,13 @@ export function MagazineBlock({ block, resources }: { block: DailyBlock; resourc
   if (block.block_type === 'evo_tv') {
     const video = block.evo_tv_video_id ? resources.videos[block.evo_tv_video_id] : null
     if (!video?.youtube_video_id) return null
-    return <section className="magazine-video"><div className="magazine-promo-copy"><p className="magazine-label">Watch on Evo TV</p><h3>{video.title}</h3><Copy value={video.description} /></div><div className="magazine-video-frame"><iframe src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtube_video_id)}`} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></div></section>
+    return <section className="magazine-video"><div className="magazine-promo-copy"><p className="magazine-label">Watch on Evo TV</p><h3>{video.title}</h3></div><div className="magazine-video-frame"><iframe src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtube_video_id)}`} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></div></section>
   }
   if (block.block_type === 'evo_vault' || block.block_type === 'evo_store') {
     const item = block.block_type === 'evo_vault' ? (block.vault_product_id ? resources.vaultProducts[block.vault_product_id] : null) : (block.store_product_id ? resources.storeProducts[block.store_product_id] : null)
     if (!item) return null
     const isVault = block.block_type === 'evo_vault'; const amount = isVault && 'price' in item ? item.price : !isVault && 'base_price' in item ? item.base_price : null; const price = amount !== null && item.currency ? formatMoney(amount, item.currency) : null
-    return <aside className="magazine-product">{item.cover_image_url && safeHttpUrl(item.cover_image_url) ? <img src={item.cover_image_url} alt="" /> : null}<div><p className="magazine-label">From Evo {isVault ? 'Vault' : 'Store'}</p><h3>{item.name}</h3><p>{item.short_description}</p>{price && <strong>{price}</strong>}<p className="magazine-availability">Explore the {isVault ? 'Vault' : 'Store'} collection for availability.</p></div></aside>
+    return <aside className="magazine-product">{item.cover_image_url && safeHttpUrl(item.cover_image_url) ? <img src={item.cover_image_url} alt={item.name} /> : <div className="magazine-product-image-fallback" aria-hidden="true">EvoLeveX</div>}<div><p className="magazine-label">From Evo {isVault ? 'Vault' : 'Store'}</p><h3>{item.name}</h3><p>{item.short_description}</p>{price && <strong>{price}</strong>}<p className="magazine-availability">Explore the {isVault ? 'Vault' : 'Store'} collection for availability.</p></div></aside>
   }
   if (block.block_type === 'affiliate') {
     const url = safeHttpUrl(block.external_url); if (!url) return null
