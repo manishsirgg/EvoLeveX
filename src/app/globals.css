@@ -2492,3 +2492,13 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
 @media (prefers-reduced-motion:reduce) {
   .experience-v2 *, .experience-v2 *::before, .experience-v2 *::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; }
 }
+
+/* Keep the content grid in sync with the public exploration sidebar's compact state. */
+@media (min-width:1280px) {
+  .experience-v2 .experience-workspace {
+    transition:grid-template-columns .22s ease;
+  }
+  .experience-v2 .experience-workspace:has(> .experience-sidebar[data-compact="true"]) {
+    grid-template-columns:3.8rem minmax(0,1fr);
+  }
+}
