@@ -3,37 +3,67 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-const links = [
-  { href: '/admin', label: 'Dashboard' },
-  { href: '/admin/daily', label: 'Evo Daily' },
-  { href: '/admin/tv', label: 'Evo TV' },
-  { href: '/admin/circle', label: 'Evo Circle' },
-  { href: '/admin/vault', label: 'Evo Vault' },
-  { href: '/admin/store', label: 'Evo Store' },
-  { href: '/admin/store/support', label: 'Order Support' },
-  { href: '/admin/newsletter', label: 'Newsletter' },
-  { href: '/admin/payments/webhooks', label: 'Payments / Webhooks' },
-  { href: '/admin/commerce/tax', label: 'Tax & Invoicing' },
+const groups = [
+  {
+    label: 'Overview',
+    links: [{ href: '/admin', label: 'Dashboard', icon: '⌂' }],
+  },
+  {
+    label: 'Publishing',
+    links: [
+      { href: '/admin/daily', label: 'Evo Daily', icon: '▤' },
+      { href: '/admin/tv', label: 'Evo TV', icon: '▷' },
+      { href: '/admin/newsletter', label: 'Newsletter', icon: '✉' },
+    ],
+  },
+  {
+    label: 'Community & library',
+    links: [
+      { href: '/admin/circle', label: 'Evo Circle', icon: '◉' },
+      { href: '/admin/vault', label: 'Evo Vault', icon: '▣' },
+    ],
+  },
+  {
+    label: 'Commerce',
+    links: [
+      { href: '/admin/store', label: 'Evo Store', icon: '◇' },
+      { href: '/admin/store/support', label: 'Order Support', icon: '↗' },
+      { href: '/admin/payments/webhooks', label: 'Payments & webhooks', icon: '⌁' },
+      { href: '/admin/commerce/tax', label: 'Tax & invoicing', icon: '▧' },
+    ],
+  },
 ]
+
+function isActive(pathname: string, href: string) {
+  if (href === '/admin') return pathname === href
+  if (href === '/admin/store') return pathname.startsWith(href) && !pathname.startsWith('/admin/store/support')
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
 
 export function AdminNav() {
   const pathname = usePathname()
 
   return (
-    <nav aria-label="Admin navigation" className="flex gap-1 overflow-x-auto lg:flex-col">
-      {links.map((link) => {
-        const active = link.href === '/admin' ? pathname === link.href : pathname.startsWith(link.href) && !(link.href==='/admin/store'&&pathname.startsWith('/admin/store/support'))
-        return (
-          <Link key={link.href} href={link.href} aria-current={active ? 'page' : undefined}
-            className={`min-w-max border-l-2 px-4 py-3 text-sm font-semibold transition-colors ${active ? 'border-amber-300 bg-white/[0.06] text-white' : 'border-transparent text-zinc-400 hover:bg-white/[0.03] hover:text-white'}`}>
-            {link.label}
-          </Link>
-        )
-      })}
-      <div className="ml-4 hidden border-t border-white/10 pt-5 lg:ml-0 lg:mt-4 lg:block">
-        <p className="px-4 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-zinc-600">Coming later</p>
-        <p className="mt-3 px-4 text-xs leading-6 text-zinc-600">Users</p>
-      </div>
+    <nav aria-label="Admin navigation" className="admin-navigation">
+      {groups.map((group) => (
+        <div className="admin-nav-group" key={group.label}>
+          <p className="admin-nav-label">{group.label}</p>
+          <div className="admin-nav-items">
+            {group.links.map((link) => {
+              const active = isActive(pathname, link.href)
+              return (
+                <Link key={link.href} href={link.href} aria-current={active ? 'page' : undefined}
+                  className={`admin-nav-link${active ? ' is-active' : ''}`}>
+                  <span className="admin-nav-icon" aria-hidden="true">{link.icon}</span>
+                  <span>{link.label}</span>
+                  {active && <span className="admin-nav-indicator" aria-hidden="true" />}
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+      <div className="admin-nav-coming"><span>COMING LATER</span><p>More workspace tools are on the way.</p></div>
     </nav>
   )
 }
