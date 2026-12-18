@@ -42,8 +42,16 @@ export function MagazineBlock({ block, resources }: { block: DailyBlock; resourc
   if (block.block_type === 'evo_vault' || block.block_type === 'evo_store') {
     const item = block.block_type === 'evo_vault' ? (block.vault_product_id ? resources.vaultProducts[block.vault_product_id] : null) : (block.store_product_id ? resources.storeProducts[block.store_product_id] : null)
     if (!item) return null
-    const isVault = block.block_type === 'evo_vault'; const amount = isVault && 'price' in item ? item.price : !isVault && 'base_price' in item ? item.base_price : null; const price = amount !== null && item.currency ? formatMoney(amount, item.currency) : null
-    return <aside className="magazine-product">{item.cover_image_url && safeHttpUrl(item.cover_image_url) ? <img src={item.cover_image_url} alt={item.name} /> : <div className="magazine-product-image-fallback" aria-hidden="true">EvoLeveX</div>}<div><p className="magazine-label">From Evo {isVault ? 'Vault' : 'Store'}</p><h3>{item.name}</h3><p>{item.short_description}</p>{price && <strong>{price}</strong>}<p className="magazine-availability">Explore the {isVault ? 'Vault' : 'Store'} collection for availability.</p></div></aside>
+    const isVault = block.block_type === 'evo_vault'
+    const isCourse = isVault && 'kind' in item && item.kind === 'course'
+    const amount = isVault && 'price' in item ? item.price : !isVault && 'base_price' in item ? item.base_price : null
+    const price = amount !== null && item.currency ? formatMoney(amount, item.currency) : null
+    const href = isVault ? (isCourse ? '/vault' : `/vault/${encodeURIComponent(item.slug)}`) : `/store/${encodeURIComponent(item.slug)}`
+    const action = isCourse ? 'Explore courses & enrol' : isVault ? 'View book & buy now' : 'View product & buy now'
+    return <Link href={href} className="magazine-product" aria-label={`${item.name} — ${action}`}>
+      {item.cover_image_url && safeHttpUrl(item.cover_image_url) ? <img src={item.cover_image_url} alt={item.name} /> : <div className="magazine-product-image-fallback" aria-hidden="true">EvoLeveX</div>}
+      <span className="magazine-product-copy"><span className="magazine-label">From Evo {isVault ? 'Vault' : 'Store'}{isCourse ? ' · Course' : ''}</span><strong className="magazine-product-title">{item.name}</strong>{item.short_description && <span>{item.short_description}</span>}{price && <strong>{price}</strong>}<span className="magazine-product-action">{action} →</span></span>
+    </Link>
   }
   if (block.block_type === 'affiliate') {
     const url = safeHttpUrl(block.external_url); if (!url) return null
