@@ -22,12 +22,12 @@ const logMutationError = (operation: 'insert' | 'update' | 'delete', articleId: 
 type ImageIntent = 'keep' | 'upload' | 'remove' | 'url'
 
 async function validateEditorialImage(formData: FormData, blockType: DailyBlockType) {
-  if (blockType !== 'image') return { intent: 'remove' as const }
+  if (blockType !== 'image' && blockType !== 'affiliate') return { intent: 'remove' as const }
   const intent = text(formData, 'image_intent') as ImageIntent
   if (!['keep', 'upload', 'remove', 'url'].includes(intent)) return { error: 'Choose a valid editorial image option.' }
   if (intent !== 'upload') return { intent }
   const file = formData.get('editorial_image')
-  if (!(file instanceof File) || file.size === 0) return { error: 'Choose an image to upload.' }
+  if (!(file instanceof File) || file.size === 0) return blockType === 'affiliate' ? {intent: 'keep' as const} : { error: 'Choose an image to upload.' }
   if (file.size > DAILY_IMAGE_MAX_BYTES) return { error: 'Editorial images must be 5 MB or smaller.' }
   const extension = featuredImageExtension(file)
   if (!extension || !(await hasValidImageSignature(file, extension))) return { error: 'Choose a valid JPG, PNG, or WebP image.' }
@@ -92,7 +92,9 @@ export async function saveBlockAction(articleId: string, blockId: string | null,
     existing = data
   }
   const variant = blockType === 'image' && text(formData, 'variant') === 'wide' ? 'wide' : 'standard'
-  const requestedImageUrl = blockType !== 'image' ? optional(imageUrl) : image.intent === 'remove' ? null : image.intent === 'url' ? imageUrl : existing?.image_url ?? null
+  const requestedImageUrl = blockType === 'image' || blockType === 'affiliate'
+    ? image.intent === 'remove' ? null : image.intent === 'url' ? optional(imageUrl) : existing?.image_url ?? null
+    : optional(imageUrl)
   const isSectionHeading = blockType === 'section_heading'
   const payload = {
     article_id: articleId, block_type: blockType, position_after_paragraph: Number(positionValue), sort_order: Number(sortValue),
@@ -105,7 +107,7 @@ export async function saveBlockAction(articleId: string, blockId: string | null,
   }
   let uploadedPath: string | null = null
   let finalImageUrl = requestedImageUrl
-  if (blockType === 'image' && image.intent === 'upload' && image.file && image.extension) {
+  if ((blockType === 'image' || blockType === 'affiliate') && image.intent === 'upload' && image.file && image.extension) {
     uploadedPath = `articles/${articleId}/editorial/${crypto.randomUUID()}.${image.extension}`
     finalImageUrl = supabase.storage.from(DAILY_IMAGE_BUCKET).getPublicUrl(uploadedPath).data.publicUrl
   }
