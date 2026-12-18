@@ -2502,3 +2502,67 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
     grid-template-columns:3.8rem minmax(0,1fr);
   }
 }
+
+
+/* Landscape/tablet navigation: remove the desktop rail before it crowds the
+   content. The header menu remains the full navigation entry point. */
+@media (min-width:768px) and (max-width:1023px) {
+  .experience-v2 .experience-workspace {
+    display:block;
+    min-height:calc(100vh - 4.65rem);
+  }
+  .experience-v2 .experience-sidebar {
+    display:none;
+  }
+  .experience-v2 .experience-workspace > #site-content {
+    width:100%;
+    padding:clamp(1rem,2.4vw,1.75rem);
+  }
+}
+
+/* Give compact tablet rails a little more room for touch targets while
+   preserving the full-width content grid. */
+@media (min-width:1024px) and (max-width:1279px) {
+  .experience-v2 .experience-workspace {
+    grid-template-columns:3.5rem minmax(0,1fr);
+  }
+  .experience-v2 .experience-sidebar {
+    padding-inline:.3rem;
+  }
+  .experience-v2 .experience-sidebar nav a {
+    min-height:2.9rem;
+    justify-content:center;
+    padding-inline:.25rem;
+  }
+  .experience-v2 .experience-sidebar nav a svg {
+    width:1.25rem;
+    height:1.25rem;
+  }
+}
+
+/* Short landscape phone viewports use the hamburger menu and a compact
+   bottom navigation; reduce chrome height to protect the reading area. */
+@media (max-width:767px) and (orientation:landscape) and (max-height:500px) {
+  .experience-v2 .site-header-inner {
+    min-height:3.45rem;
+  }
+  .experience-v2 .experience-workspace {
+    min-height:calc(100svh - 3.45rem);
+  }
+  .experience-v2 .experience-workspace > #site-content {
+    padding-top:.75rem;
+    padding-bottom:4.6rem;
+  }
+  .experience-v2 .experience-mobile-tabs {
+    padding-top:.25rem;
+    padding-bottom:calc(.25rem + env(safe-area-inset-bottom));
+  }
+  .experience-v2 .experience-mobile-tabs a {
+    gap:.1rem;
+    font-size:.58rem;
+  }
+  .experience-v2 .experience-mobile-tabs svg {
+    width:1.05rem;
+    height:1.05rem;
+  }
+}
