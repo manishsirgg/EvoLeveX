@@ -6,6 +6,8 @@ import { DAILY_BLOCK_LABELS, DAILY_BLOCK_TYPES, DailyBlock, DailyBlockType } fro
 import { paragraphPositionOptions } from '@/lib/daily-paragraphs'
 import { deleteBlockAction, saveBlockAction } from './block-actions'
 import { DAILY_IMAGE_ACCEPT } from '@/lib/daily-featured-image'
+import { FaqFields } from './faq-fields'
+import { isFaqMetadata,readFaqItems,type FaqItem } from '@/lib/daily-faq'
 
 const input = 'mt-2 w-full border border-white/15 bg-black/30 px-3 py-2.5 text-sm text-white focus:border-amber-300 focus:outline-none'
 const label = 'block text-xs font-bold uppercase tracking-wider text-zinc-400'
@@ -44,16 +46,22 @@ function EditorialImageManager({ imageUrl }: { imageUrl: string | null }) {
   </div>
 }
 
-export function BlockForm({ articleId, block, data, content, onCancel, initialType, initialPosition }: { articleId: string; block?: DailyBlock; data: BlockComposerData; content: string; onCancel(): void; initialType?: DailyBlockType; initialPosition?: number }) {
+export function BlockForm({ articleId, block, data, content, onCancel, initialType, initialPosition, initialFaq=false }: { articleId: string; block?: DailyBlock; data: BlockComposerData; content: string; onCancel(): void; initialType?: DailyBlockType; initialPosition?: number; initialFaq?: boolean }) {
   const model = block ?? blank
   const [type, setType] = useState<DailyBlockType>(initialType ?? model.block_type)
+  const [faqMode,setFaqMode]=useState(block ? (block.block_type==='callout' && isFaqMetadata(block.metadata)) : (initialType === 'callout' && initialFaq))
+  const [faqItems,setFaqItems]=useState<FaqItem[]>(block && isFaqMetadata(block.metadata)?readFaqItems(block.metadata):[{question:'',answer:''}])
   const fields = relevant[type]
   const action = saveBlockAction.bind(null, articleId, block?.id ?? null)
   return <form action={action} onSubmit={(event) => event.stopPropagation()} className="mt-5 border border-amber-300/20 bg-black/20 p-4 sm:p-5">
-    <div className="grid gap-4 md:grid-cols-3"><label className={label}>Block type<select name="block_type" value={type} onChange={(e) => setType(e.target.value as DailyBlockType)} className={input}>{DAILY_BLOCK_TYPES.map((value) => <option key={value} value={value}>{DAILY_BLOCK_LABELS[value]}</option>)}</select></label><label className={`${label} md:col-span-2`}>Insertion position<select name="position_after_paragraph" defaultValue={initialPosition ?? model.position_after_paragraph} className={input}>{paragraphPositionOptions(content).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label></div>
+    <input type="hidden" name="faq_mode" value={type==='callout' && faqMode ? 'true':'false'} />
+    {type==='callout' && faqMode && <input type="hidden" name="faq_items" value={JSON.stringify(faqItems)} />}
+    <div className="grid gap-4 md:grid-cols-3"><label className={label}>Block type<select name="block_type" value={type} onChange={(e) => {setType(e.target.value as DailyBlockType);if(e.target.value!=='callout')setFaqMode(false)}} className={input}>{DAILY_BLOCK_TYPES.map((value) => <option key={value} value={value}>{DAILY_BLOCK_LABELS[value]}</option>)}</select></label><label className={`${label} md:col-span-2`}>Insertion position<select name="position_after_paragraph" defaultValue={initialPosition ?? model.position_after_paragraph} className={input}>{paragraphPositionOptions(content).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label></div>
+    {type==='callout' && <label className="mt-4 flex items-center gap-2 text-sm text-zinc-200"><input type="checkbox" checked={faqMode} onChange={e=>setFaqMode(e.target.checked)} className="accent-amber-300"/> Frequently asked questions (FAQ) layout</label>}
+    {type==='callout' && faqMode && <div className="mt-4"><FaqFields value={faqItems} onChange={setFaqItems}/></div>}
     <div className="mt-4 grid gap-4 md:grid-cols-2">
-      {fields.includes('heading') && <label className={label}>{type === 'pull_quote' ? 'Attribution / context' : type === 'section_heading' ? 'Section heading / title' : 'Heading'}<input name="heading" required={type === 'section_heading'} defaultValue={model.heading ?? ''} className={input} /></label>}
-      {fields.includes('body') && <label className={`${label} md:col-span-2`}>{type === 'pull_quote' ? 'Quote' : 'Body'}<textarea name="body" rows={4} defaultValue={model.body ?? ''} className={input} /></label>}
+      {!faqMode && fields.includes('heading') && <label className={label}>{type === 'pull_quote' ? 'Attribution / context' : type === 'section_heading' ? 'Section heading / title' : 'Heading'}<input name="heading" required={type === 'section_heading'} defaultValue={model.heading ?? ''} className={input} /></label>}
+      {!faqMode && fields.includes('body') && <label className={`${label} md:col-span-2`}>{type === 'pull_quote' ? 'Quote' : 'Body'}<textarea name="body" rows={4} defaultValue={model.body ?? ''} className={input} /></label>}
       {type === 'image' && <EditorialImageManager imageUrl={model.block_type === 'image' ? model.image_url : null} />}
       {type !== 'image' && fields.includes('image_url') && <label className={label}>Image URL<input name="image_url" type="url" defaultValue={model.image_url ?? ''} className={input} /></label>}
       {fields.includes('image_alt') && <label className={label}>{type === 'image' ? 'Image Alt Text' : 'Alt text'}<input name="image_alt" defaultValue={model.image_alt ?? ''} className={input} />{type === 'image' && <span className="mt-2 block normal-case tracking-normal text-zinc-500">Describe the meaningful visual content for people using assistive technology.</span>}</label>}
@@ -73,16 +81,18 @@ export function BlockForm({ articleId, block, data, content, onCancel, initialTy
 export function MagazineBlockComposer({ articleId, content, data, error, success }: { articleId: string; content: string; data: BlockComposerData; error?: string; success?: string }) {
   const [editing, setEditing] = useState<string | 'new' | null>(null)
   const [newType, setNewType] = useState<DailyBlockType>('section_heading')
+  const [newFaq,setNewFaq]=useState(false)
   const availablePositions = paragraphPositionOptions(content)
-  const templates: Array<{ type: DailyBlockType; title: string; description: string }> = [
+  const templates: Array<{ type: DailyBlockType; title: string; description: string; faq?:boolean }> = [
     { type: 'section_heading', title: 'Section heading', description: 'Divide a long story into clear sections.' },
     { type: 'pull_quote', title: 'Pull quote', description: 'Highlight a memorable statement.' },
     { type: 'image', title: 'Editorial image', description: 'Add a visual with alt text and caption.' },
     { type: 'callout', title: 'Insight box', description: 'Emphasize a lesson or explanation.' },
+    { type: 'callout', title: 'FAQ', description: 'Add expandable questions and answers.',faq:true },
     { type: 'evo_tv', title: 'Evo TV', description: 'Embed a related video.' },
     { type: 'cta', title: 'Call to action', description: 'Guide readers to their next step.' },
   ]
-  function addBlock(type: DailyBlockType) { setNewType(type); setEditing('new') }
+  function addBlock(type: DailyBlockType,faq=false) { setNewType(type);setNewFaq(faq); setEditing('new') }
   return <section id="magazine-blocks" className="mt-7 rounded-2xl border border-white/10 bg-zinc-950/50 p-5 shadow-xl shadow-black/20 sm:p-7"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.18em] text-amber-300">Editorial composition</p><h2 className="mt-2 text-2xl font-semibold">Magazine Blocks</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500">Place controlled editorial elements between the article&apos;s plain-text paragraphs.</p></div><button type="button" onClick={() => addBlock('section_heading')} className="button-primary px-4 py-2.5 text-sm font-bold">+ Add block</button></div>
     <div className="mt-5 grid gap-3 sm:grid-cols-3">
       <div className="rounded-xl border border-white/10 bg-black/20 p-4"><strong className="text-2xl text-white">{data.blocks.length}</strong><p className="mt-1 text-xs text-zinc-400">Magazine blocks</p></div>
@@ -93,11 +103,11 @@ export function MagazineBlockComposer({ articleId, content, data, error, success
       <h3 className="text-sm font-semibold text-white">Quick add a magazine element</h3>
       <p className="mt-1 text-xs leading-5 text-zinc-400">Choose a block to start with the right fields. Select the paragraph where it should appear, then save and preview.</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-        {templates.map((template) => <button key={template.type} type="button" onClick={() => addBlock(template.type)} className="rounded-xl border border-white/10 bg-black/20 p-4 text-left transition hover:border-amber-300/50 hover:bg-amber-300/5"><strong className="block text-sm text-amber-100">{template.title}</strong><span className="mt-1 block text-xs leading-5 text-zinc-400">{template.description}</span></button>)}
+        {templates.map((template) => <button key={template.title} type="button" onClick={() => addBlock(template.type,template.faq)} className="rounded-xl border border-white/10 bg-black/20 p-4 text-left transition hover:border-amber-300/50 hover:bg-amber-300/5"><strong className="block text-sm text-amber-100">{template.title}</strong><span className="mt-1 block text-xs leading-5 text-zinc-400">{template.description}</span></button>)}
       </div>
     </div>
     {error && <p role="alert" className="mt-4 text-sm text-rose-300">{error}</p>}{success && <p role="status" className="mt-4 text-sm text-emerald-300">Block {success}.</p>}{data.hasError && <p className="mt-4 text-sm text-amber-200">Could not load {data.failedSources.join(', ')}. Refresh before editing.</p>}
-    {editing === 'new' && <BlockForm key={newType} initialType={newType} articleId={articleId} content={content} data={data} onCancel={() => setEditing(null)} />}
+    {editing === 'new' && <BlockForm key={newType+String(newFaq)} initialType={newType} initialFaq={newFaq} articleId={articleId} content={content} data={data} onCancel={() => setEditing(null)} />}
     <div className="mt-6 space-y-3"><h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-300">Existing layout elements</h3>{data.blocks.length ? data.blocks.map((block) => <div key={block.id} className="border border-white/10 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><strong>{DAILY_BLOCK_LABELS[block.block_type]}</strong><p className="mt-1 text-xs text-zinc-500">After paragraph {block.position_after_paragraph} · order {block.sort_order} · {block.is_active ? 'Active' : 'Inactive'}{block.heading ? ` · ${block.heading}` : ''}</p></div><div className="flex gap-3"><button type="button" onClick={() => setEditing(editing === block.id ? null : block.id)} className="text-sm font-semibold text-amber-200">Edit</button><form action={deleteBlockAction.bind(null, articleId, block.id)}><button className="text-sm font-semibold text-rose-300">Remove</button></form></div></div>{editing === block.id && <BlockForm articleId={articleId} block={block} content={content} data={data} onCancel={() => setEditing(null)} />}</div>) : <p className="border border-dashed border-white/15 p-6 text-sm text-zinc-500">No magazine blocks yet. The article will render as clean editorial text.</p>}</div>
   </section>
 }

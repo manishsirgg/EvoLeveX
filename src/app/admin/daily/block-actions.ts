@@ -6,6 +6,7 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { DAILY_BLOCK_TYPES, DailyBlockType, safeHttpUrl } from '@/lib/daily-blocks'
 import { DAILY_IMAGE_BUCKET, DAILY_IMAGE_MAX_BYTES, featuredImageExtension, hasValidImageSignature, ownedEditorialImagePath } from '@/lib/daily-featured-image'
 import { createClient } from '@/lib/supabase/server'
+import { validateFaqItems } from '@/lib/daily-faq'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const text = (data: FormData, key: string) => String(data.get(key) ?? '').trim()
@@ -61,6 +62,15 @@ export async function saveBlockAction(articleId: string, blockId: string | null,
   if (!DAILY_BLOCK_TYPES.includes(blockType)) fail(articleId, 'Choose a supported block type.')
   const heading = text(formData, 'heading')
   if (blockType === 'section_heading' && !heading) fail(articleId, 'Enter a section heading.')
+  const faqMode = blockType === 'callout' && text(formData, 'faq_mode') === 'true'
+  let faqItems: ReturnType<typeof validateFaqItems>['items'] = []
+  if (faqMode) {
+    let raw: unknown
+    try { raw = JSON.parse(text(formData, 'faq_items')) } catch { fail(articleId, 'FAQ answers could not be read. Please check the question list.') }
+    const faq = validateFaqItems(raw)
+    if(faq.error) fail(articleId,faq.error)
+    faqItems=faq.items
+  }
   const image = await validateEditorialImage(formData, blockType)
   if (image.error) fail(articleId, image.error)
   const positionValue = text(formData, 'position_after_paragraph'), sortValue = text(formData, 'sort_order')
@@ -91,7 +101,7 @@ export async function saveBlockAction(articleId: string, blockId: string | null,
     evo_tv_video_id: blockType === 'evo_tv' ? referenceId : null, vault_product_id: blockType === 'evo_vault' ? referenceId : null, store_product_id: blockType === 'evo_store' ? referenceId : null,
     external_url: isSectionHeading ? null : optional(externalUrl), button_label: isSectionHeading ? null : optional(text(formData, 'button_label')),
     affiliate_disclosure: isSectionHeading ? null : optional(text(formData, 'affiliate_disclosure')),
-    metadata: blockType === 'image' ? { variant } : {}, is_active: formData.get('is_active') === 'on',
+    metadata: faqMode ? {kind:'faq',faq_items:faqItems} : blockType === 'image' ? { variant } : {}, is_active: formData.get('is_active') === 'on',
   }
   let uploadedPath: string | null = null
   let finalImageUrl = requestedImageUrl

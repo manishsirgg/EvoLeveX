@@ -9,6 +9,7 @@ import { DailyBlock, DAILY_BLOCK_LABELS, DailyBlockType } from '@/lib/daily-bloc
 import { splitEditorialParagraphs } from '@/lib/daily-paragraphs'
 import { moveBlockAction } from './block-actions'
 import { BlockForm } from './magazine-block-composer'
+import { isFaqMetadata } from '@/lib/daily-faq'
 
 type Props = {
   articleId: string
@@ -19,11 +20,12 @@ type Props = {
   blockSuccess?: string
 }
 
-const templates: { type: DailyBlockType; name: string; symbol: string }[] = [
+const templates: { type: DailyBlockType; name: string; symbol: string; faq?:boolean }[] = [
   { type: 'section_heading', name: 'Heading', symbol: 'H2' },
   { type: 'pull_quote', name: 'Quote', symbol: '❝' },
   { type: 'image', name: 'Image', symbol: '▧' },
   { type: 'callout', name: 'Callout', symbol: '✦' },
+  { type: 'callout', name: 'FAQ', symbol: '?', faq:true },
   { type: 'divider', name: 'Divider', symbol: '—' },
   { type: 'evo_tv', name: 'Evo TV', symbol: '▶' },
   { type: 'evo_vault', name: 'Evo Vault', symbol: '◇' },
@@ -36,6 +38,7 @@ export function InlineMagazineBoard({ articleId, savedContent, currentContent, d
   const router = useRouter()
   const [editing, setEditing] = useState<DailyBlock | null>(null)
   const [newType, setNewType] = useState<DailyBlockType | null>(null)
+  const [newFaq,setNewFaq]=useState(false)
   const [newPosition, setNewPosition] = useState(0)
   const [dragging, setDragging] = useState<string | null>(null)
   const [highlight, setHighlight] = useState<number | null>(null)
@@ -54,16 +57,18 @@ export function InlineMagazineBoard({ articleId, savedContent, currentContent, d
     byPosition.set(key, [...(byPosition.get(key) || []), block])
   })
 
-  function openNew(type: DailyBlockType, position = paragraphs.length) {
+  function openNew(type: DailyBlockType, position = paragraphs.length, faq=false) {
     if (isDirty) { setMessage('Save your article changes before adding a magazine block. This keeps block positions aligned with the published paragraphs.'); return }
     setEditing(null)
     setNewPosition(position)
     setNewType(type)
+    setNewFaq(faq)
     setMounted(true)
   }
   function openEdit(block: DailyBlock) {
     if (isDirty) { setMessage('Save the article text before editing magazine blocks to avoid losing unsaved changes.'); return }
     setNewType(null)
+    setNewFaq(false)
     setEditing(block)
     setMounted(true)
   }
@@ -100,7 +105,7 @@ export function InlineMagazineBoard({ articleId, savedContent, currentContent, d
         </div>
         <p className="mt-3 text-xs leading-5 text-zinc-400">This block is saved separately from the article body. The preview and public layout will use the same paragraph position.</p>
         <BlockForm key={editing?.id || String(newType) + newPosition} articleId={articleId} block={editing || undefined}
-          data={data} content={savedContent} initialType={newType || undefined} initialPosition={editing ? undefined : newPosition} onCancel={close} />
+          data={data} content={savedContent} initialType={newType || undefined} initialPosition={editing ? undefined : newPosition} initialFaq={newFaq} onCancel={close} />
       </div>
     </div>
   )
@@ -119,7 +124,7 @@ export function InlineMagazineBoard({ articleId, savedContent, currentContent, d
     {blockSuccess && <p role="status" className="mt-3 text-sm text-emerald-300">Magazine block {blockSuccess} successfully.</p>}
     {data.hasError && <p role="alert" className="mt-3 text-sm text-amber-200">Some magazine resources could not load: {data.failedSources.join(', ')}.</p>}
     <div className="mt-5 flex flex-wrap gap-2">
-      {templates.map(item => <button key={item.type} type="button" disabled={isDirty} onClick={()=>openNew(item.type)} className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-amber-300/60 disabled:cursor-not-allowed disabled:opacity-40"><span className="mr-1.5 text-amber-300">{item.symbol}</span>{item.name}</button>)}
+      {templates.map(item => <button key={item.name} type="button" disabled={isDirty} onClick={()=>openNew(item.type,paragraphs.length,item.faq)} className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-amber-300/60 disabled:cursor-not-allowed disabled:opacity-40"><span className="mr-1.5 text-amber-300">{item.symbol}</span>{item.name}</button>)}
     </div>
 
     <div className="mt-5 max-h-[36rem] space-y-1 overflow-y-auto rounded-lg border border-white/10 bg-black/20 p-3">
@@ -138,7 +143,7 @@ export function InlineMagazineBoard({ articleId, savedContent, currentContent, d
                 className={'mt-2 flex flex-wrap items-center gap-3 rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 '+(dragging===block.id?'opacity-40':'')}>
                 <span className="cursor-grab text-amber-300" title="Drag to move">⠿</span>
                 <button type="button" onClick={()=>openEdit(block)} className="min-w-0 flex-1 text-left text-xs font-semibold text-zinc-100 hover:text-amber-300">
-                  {DAILY_BLOCK_LABELS[block.block_type]}{block.heading?' · '+block.heading:''}
+                  {isFaqMetadata(block.metadata)?'FAQ':DAILY_BLOCK_LABELS[block.block_type]}{block.heading?' · '+block.heading:''}
                   {block.body && <span className="mt-1 block truncate font-normal text-zinc-400">{block.body.slice(0,90)}</span>}
                 </button>
                 <select aria-label={'Move '+DAILY_BLOCK_LABELS[block.block_type]+' to paragraph'} disabled={isDirty||isPending} value={position} onChange={e=>move(block.id,Number(e.target.value))}

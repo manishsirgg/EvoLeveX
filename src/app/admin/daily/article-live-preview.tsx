@@ -4,6 +4,7 @@ import {EditorialParagraph} from '@/components/site/editorial-formatted-text'
 import {splitEditorialParagraphs} from '@/lib/daily-paragraphs'
 import type {StagedBlock} from './draft-magazine-canvas'
 import type {DailyBlock} from '@/lib/daily-blocks'
+import {isFaqMetadata,readFaqItems,type FaqItem} from '@/lib/daily-faq'
 
 type Block = StagedBlock | DailyBlock
 type Props={title:string;excerpt:string;content:string;image:string;blocks:Block[];localImages?:Record<string,string>;resources?:{videos:{id:string;title:string;youtube_video_id?:string|null;thumbnail_url?:string|null}[];vaultProducts:{id:string;name:string;cover_image_url?:string|null;short_description?:string|null}[];storeProducts:{id:string;name:string;cover_image_url?:string|null;short_description?:string|null}[]}}
@@ -23,6 +24,16 @@ function MagazinePreviewBlock({block,localImage,resources}:{block:Block;localIma
    {/* eslint-disable-next-line @next/next/no-img-element */}
    <img src={url} alt={textOf(block.image_alt)} className="mx-auto max-h-[30rem] w-full rounded-lg object-contain"/>
    </>:<div className="grid min-h-48 place-items-center rounded border border-dashed border-white/20 text-zinc-500">Choose an editorial image</div>}{block.caption&&<figcaption className="mt-2 text-center text-xs text-zinc-400">{block.caption}</figcaption>}</figure>
+ if(type==='callout' && (('faq_mode' in block && block.faq_mode === true) || ('metadata' in block && isFaqMetadata(block.metadata)))) {
+   const items:FaqItem[]='faq_items' in block && Array.isArray(block.faq_items) ? block.faq_items : 'metadata' in block ? readFaqItems(block.metadata) : []
+   return <section className="my-8 rounded-xl border border-amber-300/25 bg-zinc-950 p-5">
+     <p className="text-xs font-bold uppercase tracking-widest text-amber-300">Frequently Asked Questions</p>
+     <div className="mt-3 divide-y divide-white/10">{items.filter(x=>x.question.trim()||x.answer.trim()).map((item,i)=><details key={i} className="py-3">
+       <summary className="cursor-pointer text-sm font-semibold text-white">{item.question||'Untitled question'}</summary>
+       <p className="mt-2 whitespace-pre-line text-sm leading-6 text-zinc-300">{item.answer||'Add an answer'}</p>
+     </details>)}</div>
+   </section>
+ }
  if(type==='callout')return <aside className="my-8 rounded-xl border border-amber-300/30 bg-amber-300/10 p-6"><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Key insight</p>{heading&&<h3 className="mt-3 text-xl font-bold">{heading}</h3>}{body&&<p className="mt-3 leading-7 text-zinc-200">{body}</p>}</aside>
  if(type==='cta')return <aside className="my-8 rounded-xl bg-amber-300/10 p-6 text-center"><h3 className="text-xl font-bold">{heading||'Take the next step'}</h3><p className="my-3 text-zinc-300">{body}</p><span className="inline-block rounded bg-amber-300 px-5 py-3 font-semibold text-black">{block.button_label||'Explore more'} →</span></aside>
  if(type==='affiliate')return <aside className="my-8 rounded-xl border border-white/15 p-5"><span className="text-xs font-bold uppercase text-amber-300">Recommended</span><h3 className="mt-2 text-lg font-bold">{heading}</h3><p className="mt-2 text-zinc-300">{body}</p><span className="mt-4 inline-block rounded bg-amber-300 px-4 py-2 text-sm text-black">{block.button_label||'View recommendation'} ↗</span></aside>
