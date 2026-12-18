@@ -7,7 +7,16 @@ import type { StoreAdminVariantPrice } from '@/lib/admin-store'
 import { CurrencyPreview } from '@/app/admin/pricing/currency-preview'
 import { createStoreVariantPriceAction, updateStoreVariantPriceAction, type StoreVariantPriceActionState } from './actions'
 
-export function ProductVariantPriceManager({ productId, variantId, prices, archived }: { productId: string; variantId: string; prices: StoreAdminVariantPrice[]; archived: boolean }) {
+type PriceManagerProps = { productId: string; variantId: string; prices: StoreAdminVariantPrice[]; archived: boolean }
+
+export function ProductVariantPriceManager(props: PriceManagerProps) {
+  const saved = props.prices.find(price => price.currency === 'USD')
+  // Refreshes after individual or bulk saves must discard stale input and preview state.
+  const editorKey = JSON.stringify([props.variantId, saved?.id, saved?.amount, saved?.is_active])
+  return <MasterPriceEditor key={editorKey} {...props} />
+}
+
+function MasterPriceEditor({ productId, variantId, prices, archived }: PriceManagerProps) {
   const router = useRouter()
   const master = prices.find(price=>price.currency==='USD')
   const legacy = prices.filter(price=>price.currency!=='USD'&&price.is_active)

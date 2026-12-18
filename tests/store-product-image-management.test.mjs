@@ -57,7 +57,10 @@ test('all five image mutations authorize, validate ownership, and guard archives
   for (const name of ['prepareStoreProductImageUpload', 'finalizeStoreProductImageUpload', 'setStoreProductPrimaryImage', 'setStoreProductImageActiveState', 'updateStoreProductImageMetadata']) {
     assert.match(actions, new RegExp(`export async function ${name}[\\s\\S]*?await requireAdmin\\(\\)`))
   }
-  assert.equal((actions.match(/await requireAdmin\(\)/g) ?? []).length, 19)
+  const exported = [...actions.matchAll(/^export async function (\w+)\(/gm)].map(match => match[1])
+  const guarded = [...actions.matchAll(/^export async function (\w+)\([^\n]*\{\n(?:  void _state; void _formData\n)?  await requireAdmin\(\)/gm)].map(match => match[1])
+  assert.ok(exported.length > 0)
+  assert.deepEqual(guarded, exported, 'Every exported server action must authorize before doing work')
   assert.match(actions, /\.eq\('id', imageId\)\.eq\('product_id', productId\)/)
   assert.match(actions, /publication_status === 'archived'/)
   assert.match(actions, /if \(!isStoreUuid\(productId\)\)/)

@@ -89,3 +89,11 @@ test('merged prerequisite still guards authoritative price mutations', () => {
   assert.match(migration, /before insert or update or delete on public\.evo_store_variant_prices/)
   assert.match(migration, /EVO_STORE_VARIANT_PRICE_ARCHIVED_PRODUCT/)
 })
+
+test('authoritative USD master changes remount the input and preview state', () => {
+  assert.match(prices, /const saved = props\.prices\.find\(price => price\.currency === 'USD'\)/)
+  assert.match(prices, /JSON\.stringify\(\[props\.variantId, saved\?\.id, saved\?\.amount, saved\?\.is_active\]\)/)
+  assert.match(prices, /<MasterPriceEditor key=\{editorKey\} \{\.\.\.props\} \/>/)
+  assert.match(prices, /useState\(master\?\.amount\?\?''\)/)
+  assert.match(prices, /<CurrencyPreview amount=\{amount\}/)
+})
