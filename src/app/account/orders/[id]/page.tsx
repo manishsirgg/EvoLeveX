@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getCustomerOrder, isExpiredCheckout, orderReference } from '@/lib/customer-orders'
 import {OrderStatusRefresh} from '../order-status-refresh'
 import {customerOrderOutcome} from '@/lib/customer-order-outcome'
+import {receiptPayments} from '@/lib/customer-payment-receipt'
 import { dateTime, Definition, money, StatusBadge } from '../order-ui'
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -41,6 +42,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <h2 className="text-xl font-semibold text-white">{outcome.title}</h2>
       <p className="mt-2 text-sm text-zinc-200">{outcome.message}</p>
       {outcome.tone==='warning'&&<OrderStatusRefresh/>}
+      {receiptPayments(order).length>0&&<a href={'/api/account/orders/'+order.id+'/receipt'} className="mt-4 inline-flex rounded-md border border-amber-300/50 px-4 py-2 text-sm font-semibold text-amber-200">View / download payment receipt</a>}
     </section>
     <div className="grid gap-6 xl:grid-cols-2">
       <section aria-labelledby="summary-heading" className="border border-white/10 bg-zinc-900/50 p-5 sm:p-6">
