@@ -1,6 +1,7 @@
 'use client'
 
-import { ChangeEvent, useActionState, useState } from 'react'
+import { ChangeEvent, useActionState, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import type { VaultProductImage } from '@/lib/vault-gallery'
 import { VAULT_GALLERY_ACCEPT, VAULT_GALLERY_MAX_BYTES } from '@/lib/vault-gallery-image'
 import {
@@ -62,9 +63,11 @@ function GalleryImageEditor({ image, productId }: { image: VaultProductImage; pr
 }
 
 export function ProductGalleryManager({ productId, images, hasError }: { productId: string; images: VaultProductImage[]; hasError: boolean }) {
+  const router = useRouter()
   const uploadAction = uploadVaultGalleryImageAction.bind(null, productId)
   const [state, formAction, pending] = useActionState(uploadAction, initialGalleryState)
   const [fileError, setFileError] = useState('')
+  useEffect(() => { if (state.success) router.refresh() }, [state.success, router])
 
   return <section id="product-gallery" className="mt-7 scroll-mt-24 border border-amber-300/20 bg-zinc-950/40 p-5 sm:p-7">
     <h2 className="text-xl font-semibold">Product Gallery</h2>
