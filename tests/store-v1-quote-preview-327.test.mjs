@@ -14,7 +14,7 @@ test('checkout displays only nonpayable quote details, not a checkout charge',as
  const review=await read('src/components/store/store-checkout-review.tsx')
  assert.ok(review.includes('/api/store/checkout/quote'))
  assert.ok(review.includes('q.quote_payable===false'))
- assert.ok(review.includes('No final payable total is available'))
+ assert.ok(review.includes('Shipping tax and final total will be confirmed before payment'))
  assert.match(review,/<button type="button" disabled/)
  assert.doesNotMatch(review,/razorpay\.open|finalize_evo_store_merchant_order/)
 })

@@ -62,6 +62,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
   const [reservationResult,setReservationResult]=useState<'idle'|'created'|'failed'>('idle')
   const [quotePreview,setQuotePreview]=useState<NonpayableQuote|null>(null)
   const [quoteError,setQuoteError]=useState(false)
+  const [reviewingQuote,setReviewingQuote]=useState(false)
   const [checkoutId,setCheckoutId]=useState<string|null>(null)
   const [finalizing,setFinalizing]=useState(false)
   const [finalOrder,setFinalOrder]=useState<{order_id:string;currency:string;amount:string}|null>(null)
@@ -106,12 +107,12 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
     router.refresh()
   }
   async function reserveOrder(){
-    if(!reservationEnabled||!readiness?.readyForOrderAttempt||!selectedAddressDetails||addressLoadFailed||showAddressForm||!isSignedIn||submitting||reservationResult==='created')return
+    if(!reservationEnabled||(!readiness?.readyForOrderAttempt&&!quoteError)||!selectedAddressDetails||addressLoadFailed||showAddressForm||!isSignedIn||submitting||(reservationResult==='created'&&!quoteError))return
     const fingerprint=JSON.stringify({items,address_id:selectedAddress,currency})
     if(reservationAttempt.current?.fingerprint!==fingerprint){
       reservationAttempt.current={fingerprint,key:getStoreCheckoutAttemptKey('reservation',fingerprint)}
     }
-    const idempotencyKey=reservationAttempt.current.key
+    let idempotencyKey=reservationAttempt.current.key
     setSubmitting(true)
     setReservationResult('idle')
     setQuoteError(false)
@@ -122,12 +123,23 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
     setClaimStatus('idle')
     claimAttempt.current=null
     try{
-      const response=await fetch('/api/store/checkout/reserve',{
+      const submitReservation=()=>fetch('/api/store/checkout/reserve',{
         method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({items,address_id:selectedAddress,idempotency_key:idempotencyKey}),
       })
+      let response=await submitReservation()
       if(!response.ok){setReservationResult('failed');return}
-      const payload:unknown=await response.json()
+      let payload:unknown=await response.json()
+      const previous=payload&&typeof payload==='object'&&'reservation' in payload?payload.reservation:null
+      // Rotate only after the server confirms an ended, unfinalized hold. Never rotate an ambiguous payment attempt.
+      if(previous&&typeof previous==='object'&&'status' in previous&&'grand_total' in previous&&previous.grand_total===null&&(
+        previous.status==='expired'||previous.status==='released')){
+        idempotencyKey=getStoreCheckoutAttemptKey('reservation',fingerprint,true)
+        reservationAttempt.current={fingerprint,key:idempotencyKey}
+        response=await submitReservation()
+        if(!response.ok){setReservationResult('failed');return}
+        payload=await response.json()
+      }
       if(!payload||typeof payload!=='object'||!('reservation' in payload)||!payload.reservation){
         setReservationResult('failed');return
       }
@@ -138,31 +150,39 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
       setCheckoutId(id)
       setReservationResult('created')
       setQuotePreview(null)
-      if(id){
-        try{
-          const response=await fetch('/api/store/checkout/quote',{
-            method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({checkout_id:id}),
-          })
-          const result:unknown=await response.json()
-          if(response.ok&&result&&typeof result==='object'&&'quote' in result){
-            const q=(result as {quote:NonpayableQuote}).quote
-            if(q&&q.quote_payable===false&&q.checkout_id===id){setQuotePreview(q);return}
-          }
-        }catch{}
-      }
-      setQuoteError(true)
+      await reviewQuote(id)
     }catch{setReservationResult('failed')}
     finally{setSubmitting(false)}
   }
-  async function finalizeOrder(){
-    if(!reservationEnabled||!finalizationEnabled||!checkoutId||!quotePreview||finalizing||finalOrder)return
+  async function reviewQuote(id:string){
+    if(reviewingQuote)return
+    setReviewingQuote(true)
+    setQuoteError(false)
+    try{
+      const response=await fetch('/api/store/checkout/quote',{
+        method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({checkout_id:id}),
+      })
+      const result:unknown=await response.json()
+      if(response.ok&&result&&typeof result==='object'&&'quote' in result){
+        const q=(result as {quote:NonpayableQuote}).quote
+        if(q&&q.quote_payable===false&&q.checkout_id===id){
+          setQuotePreview(q)
+          if(customerPaymentEnabled)await finalizeOrder(id,q)
+          return
+        }
+      }
+      setQuoteError(true)
+    }catch{setQuoteError(true)}finally{setReviewingQuote(false)}
+  }
+  async function finalizeOrder(id=checkoutId,preview=quotePreview){
+    if(!reservationEnabled||!finalizationEnabled||!id||!preview||preview.checkout_id!==id||finalizing||finalOrder)return
     setFinalizing(true)
     setFinalError(false)
     try{
       const response=await fetch('/api/store/checkout/finalize',{
         method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({checkout_id:checkoutId}),
+        body:JSON.stringify({checkout_id:id}),
       })
       if(!response.ok){setFinalError(true);return}
       const result:unknown=await response.json()
@@ -173,19 +193,21 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
         ||typeof o.order_id!=='string'||typeof o.currency!=='string'||typeof o.amount!=='string'){
         setFinalError(true);return
       }
-      setFinalOrder({order_id:o.order_id,currency:o.currency,amount:o.amount})
+      const order={order_id:o.order_id,currency:o.currency,amount:o.amount}
+      setFinalOrder(order)
       setPreflightStatus('idle')
       setClaimStatus('idle')
+      if(customerPaymentEnabled)await checkPaymentReadiness(order)
     }catch{setFinalError(true)}
     finally{setFinalizing(false)}
   }
-  async function checkPaymentReadiness(){
-    if(!paymentPreflightEnabled||!finalOrder||preflightStatus==='checking')return
+  async function checkPaymentReadiness(order=finalOrder){
+    if(!paymentPreflightEnabled||!order||preflightStatus==='checking')return
     setPreflightStatus('checking')
     try{
       const response=await fetch('/api/store/checkout/payment-preflight',{
         method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({order_id:finalOrder.order_id}),
+        body:JSON.stringify({order_id:order.order_id}),
       })
       if(!response.ok){setPreflightStatus('unavailable');return}
       const result:unknown=await response.json()
@@ -194,24 +216,25 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
       if(!p||typeof p!=='object'||!('order_id' in p)||!('amount' in p)
         ||!('currency' in p)||!('payment_ready' in p)
         ||!('requires_provider_capability_check' in p)
-        ||p.order_id!==finalOrder.order_id||p.amount!==finalOrder.amount
-        ||p.currency!==finalOrder.currency||p.payment_ready!==false
+        ||p.order_id!==order.order_id||p.amount!==order.amount
+        ||p.currency!==order.currency||p.payment_ready!==false
         ||p.requires_provider_capability_check!==true){
         setPreflightStatus('unavailable');return
       }
       setPreflightStatus('reviewed')
+      if(customerPaymentEnabled)await claimPaymentIntent(order,true)
     }catch{setPreflightStatus('unavailable')}
   }
-  async function claimPaymentIntent(){
-    if(!intentClaimEnabled||!finalOrder||preflightStatus!=='reviewed'
+  async function claimPaymentIntent(order=finalOrder,reviewed=preflightStatus==='reviewed'){
+    if(!intentClaimEnabled||!order||!reviewed
       ||claimStatus==='claiming'||claimStatus==='reserved')return
-    if(claimAttempt.current?.orderId!==finalOrder.order_id)
-      claimAttempt.current={orderId:finalOrder.order_id,key:getStoreCheckoutAttemptKey('intent',finalOrder.order_id)}
+    if(claimAttempt.current?.orderId!==order.order_id)
+      claimAttempt.current={orderId:order.order_id,key:getStoreCheckoutAttemptKey('intent',order.order_id)}
     setClaimStatus('claiming')
     try{
       const response=await fetch('/api/store/checkout/claim-intent',{
         method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({order_id:finalOrder.order_id,idempotency_key:claimAttempt.current.key}),
+        body:JSON.stringify({order_id:order.order_id,idempotency_key:claimAttempt.current.key}),
       })
       if(!response.ok){setClaimStatus('unavailable');return}
       const result:unknown=await response.json()
@@ -219,8 +242,8 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
       const p=(result as {intent:unknown}).intent
       if(!p||typeof p!=='object'||!('order_id' in p)||!('amount' in p)
         ||!('currency' in p)||!('provider_order_created' in p)||!('payment_ready' in p)
-        ||p.order_id!==finalOrder.order_id||p.amount!==finalOrder.amount
-        ||p.currency!==finalOrder.currency||p.provider_order_created!==false||p.payment_ready!==false){
+        ||p.order_id!==order.order_id||p.amount!==order.amount
+        ||p.currency!==order.currency||p.provider_order_created!==false||p.payment_ready!==false){
         setClaimStatus('unavailable');return
       }
       setClaimStatus('reserved')
@@ -270,26 +293,28 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
     </section>}
     {reservationEnabled&&isHydrated&&items.length>0&&isSignedIn&&<section className="evo-checkout-panel space-y-3">
       <h2 className="text-lg font-semibold">Review delivery & charges</h2>
-      {reservationResult==='created'&&<p role="status" className="text-amber-300">Reservation request accepted. This is not a paid order.</p>}
+      {reservationResult==='created'&&<p role="status" className="text-amber-300">Delivery details reserved.</p>}
       {reservationResult==='failed'&&<p role="alert">Reservation failed. Review your cart and shipping details.</p>}
-      {quotePreview&&<div role="status" className="space-y-2 border border-amber-300/30 p-4">
-        <h3 className="font-semibold">Shipping and tax preview — not payable</h3>
+      {quotePreview&&!finalOrder&&<div role="status" className="space-y-2 border border-amber-300/30 p-4">
+        <h3 className="font-semibold">Delivery charge breakdown</h3>
         <p>Destination: {quotePreview.country} · Currency: {quotePreview.currency}</p>
         <p>Product subtotal (includes product tax): {String(quotePreview.subtotal_tax_inclusive)}</p>
         <p>Included product tax: {String(quotePreview.included_product_tax)}</p>
-        <p>Shipping before applicable shipping tax: {String(quotePreview.shipping_before_any_applicable_shipping_tax)}</p>
-        <p>Shipping tax still requires validation. No final payable total is available.</p>
+        {Number(quotePreview.shipping_before_any_applicable_shipping_tax)===0?<p>Delivery included in the listed price.</p>:<p>Shipping before applicable shipping tax: {String(quotePreview.shipping_before_any_applicable_shipping_tax)}</p>}
+        <p>Shipping tax and final total will be confirmed before payment.</p>
       </div>}
-      {quoteError&&reservationResult==='created'&&<p role="alert">Reservation recorded, but shipping and tax preview is unavailable. No payment can be made.</p>}
-      {finalizationEnabled&&quotePreview&&checkoutId&&!finalOrder&&<button type="button" className="button-primary px-4 py-3" disabled={finalizing} onClick={()=>void finalizeOrder()}>{finalizing?'Finalizing…':'Finalize order — no payment'}</button>}
+      {(submitting||reviewingQuote||finalizing||preflightStatus==='checking'||claimStatus==='claiming')&&<p role="status">Preparing your secure checkout…</p>}
+      {quoteError&&reservationResult==='created'&&<p role="alert">Delivery charges could not be calculated. Please retry before proceeding to payment.</p>}
+      {quoteError&&checkoutId&&<button type="button" className="button-secondary px-4 py-3" disabled={submitting||reviewingQuote} onClick={()=>void reserveOrder()}>Retry delivery charges</button>}
+      {finalizationEnabled&&quotePreview&&checkoutId&&!finalOrder&&(!customerPaymentEnabled||finalError)&&<button type="button" className="button-primary px-4 py-3" disabled={finalizing||submitting||reviewingQuote} onClick={()=>void finalizeOrder()}>{finalizing?'Finalizing…':'Confirm order total'}</button>}
       {finalError&&<p role="alert">Final order charges are unavailable or have changed. No payment was initiated.</p>}
-      {intentClaimEnabled&&finalOrder&&preflightStatus==='reviewed'&&<div className="space-y-2">
-        <button type="button" className="button-secondary px-4 py-3" disabled={claimStatus==='claiming'||claimStatus==='reserved'} onClick={()=>void claimPaymentIntent()}>{claimStatus==='claiming'?'Reserving intent…':'Reserve payment intent — no charge'}</button>
+      {intentClaimEnabled&&finalOrder&&preflightStatus==='reviewed'&&(!customerPaymentEnabled||claimStatus==='unavailable')&&<div className="space-y-2">
+        <button type="button" className="button-secondary px-4 py-3" disabled={submitting||reviewingQuote||finalizing||claimStatus==='claiming'||claimStatus==='reserved'} onClick={()=>void claimPaymentIntent()}>{claimStatus==='claiming'?'Reserving intent…':'Retry payment preparation'}</button>
         {claimStatus==='reserved'&&<p role="status">Internal intent reserved.</p>}
         {claimStatus==='unavailable'&&<p role="alert">Intent reservation could not be confirmed. No charge was attempted.</p>}
       </div>}
-      {paymentPreflightEnabled&&finalOrder&&<div className="space-y-2">
-        <button type="button" className="button-secondary px-4 py-3" disabled={preflightStatus==='checking'} onClick={()=>void checkPaymentReadiness()}>{preflightStatus==='checking'?'Checking…':'Check payment readiness — no charge'}</button>
+      {paymentPreflightEnabled&&finalOrder&&(!customerPaymentEnabled||preflightStatus==='unavailable')&&<div className="space-y-2">
+        <button type="button" className="button-secondary px-4 py-3" disabled={submitting||reviewingQuote||finalizing||preflightStatus==='checking'} onClick={()=>void checkPaymentReadiness()}>{preflightStatus==='checking'?'Checking…':'Retry payment preparation'}</button>
         {preflightStatus==='reviewed'&&<p role="status">Order passed database preflight.</p>}
         {preflightStatus==='unavailable'&&<p role="alert">Payment readiness could not be confirmed. No charge was attempted.</p>}
       </div>}
@@ -299,7 +324,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
         <p>Final amount: {finalOrder.currency} {finalOrder.amount}</p>
         <p>This order is pending and has not been paid. No fulfilment is initiated.</p>
       </div>}
-      <button type="button" className="button-primary px-4 py-3" disabled={!readiness?.readyForOrderAttempt||!selectedAddressDetails||addressLoadFailed||showAddressForm||submitting||reservationResult==='created'} onClick={()=>void reserveOrder()}>{submitting?'Reserving…':'Reserve order — no payment'}</button>
+      {reservationResult!=='created'&&<button type="button" className="button-primary px-4 py-3" disabled={!readiness?.readyForOrderAttempt||!selectedAddressDetails||addressLoadFailed||showAddressForm||submitting} onClick={()=>void reserveOrder()}>{submitting?'Preparing order…':'Review order & continue'}</button>}
     </section>}
     <section className="evo-checkout-panel space-y-3"><h2 className="text-lg font-semibold">Payment</h2><p className="text-sm text-zinc-400">Review the final total before authorizing payment.</p><div className="flex flex-wrap gap-3"><Link className="button-secondary px-4 py-3" href="/store/cart">Back to cart</Link>
       {customerPaymentEnabled&&finalOrder&&claimStatus==='reserved'?<StorePayButton key={finalOrder.order_id} order={finalOrder}/>:<button type="button" disabled className="button-primary px-4 py-3 opacity-40">{customerPaymentEnabled?'Complete order review first':'Payment currently unavailable'}</button>}</div>
@@ -313,7 +338,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
         <p className="text-sm text-zinc-400">Currency: {quote.summary.currency}. Shipping and applicable tax are reviewed before payment.</p>
         {readiness&&!readiness.readyForOrderAttempt&&<p role="alert" className="text-amber-300">Some items are not eligible for checkout. Please review your cart.</p>}
         {readiness?.readyForOrderAttempt&&<p className="text-amber-300">{reservationEnabled?'Items are eligible for order review.':'Items are eligible, but checkout is currently unavailable.'}</p>}
-      {quotePreview&&<div className="border-t border-white/10 pt-3"><p>Shipping before applicable shipping tax: {quotePreview.currency} {String(quotePreview.shipping_before_any_applicable_shipping_tax)}</p><p className="text-xs text-zinc-400">Shipping tax requires validation.</p></div>}
+      {quotePreview&&<div className="border-t border-white/10 pt-3">{Number(quotePreview.shipping_before_any_applicable_shipping_tax)===0?<p>Shipping included</p>:<p>Shipping: {quotePreview.currency} {String(quotePreview.shipping_before_any_applicable_shipping_tax)}</p>}</div>}
         {finalOrder&&<div className="evo-checkout-final"><span>Final total</span><strong>{finalOrder.currency} {finalOrder.amount}</strong></div>}
       </section>}
 
