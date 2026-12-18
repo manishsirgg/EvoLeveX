@@ -49,7 +49,7 @@ function EditorialImageManager({ imageUrl }: { imageUrl: string | null }) {
 export function BlockForm({ articleId, block, data, content, onCancel, initialType, initialPosition, initialFaq=false }: { articleId: string; block?: DailyBlock; data: BlockComposerData; content: string; onCancel(): void; initialType?: DailyBlockType; initialPosition?: number; initialFaq?: boolean }) {
   const model = block ?? blank
   const [type, setType] = useState<DailyBlockType>(initialType ?? model.block_type)
-  const [faqMode,setFaqMode]=useState(initialFaq || (block?.block_type==='callout' && isFaqMetadata(block.metadata)))
+  const [faqMode,setFaqMode]=useState(block ? (block.block_type==='callout' && isFaqMetadata(block.metadata)) : (initialType === 'callout' && initialFaq))
   const [faqItems,setFaqItems]=useState<FaqItem[]>(block && isFaqMetadata(block.metadata)?readFaqItems(block.metadata):[{question:'',answer:''}])
   const fields = relevant[type]
   const action = saveBlockAction.bind(null, articleId, block?.id ?? null)
