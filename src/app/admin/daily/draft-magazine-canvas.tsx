@@ -134,7 +134,7 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
           </div>)}
         </div>
         <div ref={editorRef} className="rounded-xl border border-white/15 bg-zinc-950/70 p-4">
-    {blocks.filter(block=>block.block_type==='image').map(block=><label key={block.id}
+    {blocks.filter(block=>block.block_type==='image' || block.block_type==='affiliate').map(block=><label key={block.id}
       className={active?.id===block.id ? 'mt-4 block text-xs font-semibold text-zinc-300' : 'hidden'}>
       Upload image for {block.image_alt || 'magazine block'} (JPG, PNG, WebP · max 5 MB)
       <input type="file" accept="image/jpeg,image/png,image/webp" name={'staged_image_'+block.id}
@@ -161,7 +161,7 @@ export function DraftMagazineCanvas({content,disabled,videos,vaultProducts,store
               {input('Caption',active.caption,value=>patch(active.id,{caption:value}))}
               <label className="block text-xs text-zinc-300">Image width<select className={fieldClass+' mt-2'} value={active.variant} onChange={e=>patch(active.id,{variant:e.target.value as 'wide'|'standard'})}><option value="standard">Standard</option><option value="wide">Wide</option></select></label>
             </>}
-            {active.block_type==='affiliate' && <>{input('Recommendation image URL',active.image_url,v=>patch(active.id,{image_url:v}))}{input('Affiliate disclosure',active.affiliate_disclosure,v=>patch(active.id,{affiliate_disclosure:v}))}</>}
+            {active.block_type==='affiliate' && <>{input('Or use an affiliate image URL',active.image_url,v=>patch(active.id,{image_url:v}))}{input('Affiliate image alt text',active.image_alt,v=>patch(active.id,{image_alt:v}))}{input('Affiliate disclosure',active.affiliate_disclosure,v=>patch(active.id,{affiliate_disclosure:v}))}</>}
             {(['cta','affiliate'] as DailyBlockType[]).includes(active.block_type) && <>
               {input('Button URL',active.external_url,v=>patch(active.id,{external_url:v}),active.block_type==='cta'?'/circle or https://…':'https://…')}
               {input('Button label',active.button_label,v=>patch(active.id,{button_label:v}),'Explore now')}
