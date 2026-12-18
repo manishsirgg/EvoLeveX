@@ -30,7 +30,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <div className="admin-sidebar-logout"><LogoutButton compact /></div>
           </div>
         </aside>
-        <main className="admin-main min-w-0" id="admin-main">{children}</main>
+        <main className="admin-main min-w-0" id="admin-main"><div className="admin-content">{children}</div></main>
       </div>
     </div>
   )
