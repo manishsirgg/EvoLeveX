@@ -1,6 +1,7 @@
 'use client'
 
 import { ChangeEvent, FormEvent, useRef, useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
 import type { AdminVaultBookAsset } from '@/lib/admin-vault-book-assets'
 import { createClient } from '@/lib/supabase/client'
 import { VAULT_BOOK_PDF_ACCEPT, VAULT_BOOK_PDF_MAX_BYTES } from '@/lib/vault-book-pdf'
@@ -98,6 +99,7 @@ function AssetEditor({ asset, productId, position, count }: { asset: AdminVaultB
 }
 
 export function BookPdfManager({ productId, assets, hasError }: { productId: string; assets: AdminVaultBookAsset[]; hasError: boolean }) {
+  const router = useRouter()
   const [files, setFiles] = useState<File[]>([])
   const [titles, setTitles] = useState<string[]>([])
   const [state, setState] = useState<BookPdfActionState>(initialState)
@@ -121,6 +123,7 @@ export function BookPdfManager({ productId, assets, hasError }: { productId: str
       }
       setState({ success: `${files.length} ${files.length === 1 ? 'PDF' : 'PDFs'} added.` })
       setFiles([]); setTitles([]); if (picker.current) picker.current.value = ''
+      router.refresh()
     })
   }
 
