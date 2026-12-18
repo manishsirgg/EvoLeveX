@@ -66,7 +66,7 @@ export function ProductGalleryManager({ productId, images, hasError }: { product
   const [state, formAction, pending] = useActionState(uploadAction, initialGalleryState)
   const [fileError, setFileError] = useState('')
 
-  return <section className="mt-7 border border-amber-300/20 bg-zinc-950/40 p-5 sm:p-7">
+  return <section id="product-gallery" className="mt-7 scroll-mt-24 border border-amber-300/20 bg-zinc-950/40 p-5 sm:p-7">
     <h2 className="text-xl font-semibold">Product Gallery</h2>
     <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-400">The primary cover is managed in Product details above. Add separate supporting product images here; gallery actions never change or duplicate the cover.</p>
     {hasError ? <p role="alert" className="mt-5 border border-rose-400/30 bg-rose-400/5 p-4 text-sm text-rose-200">The gallery could not be loaded. Refresh before making changes.</p> : null}
