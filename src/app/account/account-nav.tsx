@@ -4,23 +4,24 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 const accountLinks = [
-  { href: '/account', label: 'Overview' },
-  { href: '/account/library', label: 'My Library' },
-  { href: '/account/orders', label: 'Orders' },
-  { href: '/account/addresses', label: 'Addresses' },
-  { href: '/account/profile', label: 'Profile' },
-  { href: '/account/notifications', label: 'Notifications' },
-  { href: '/account/saved', label: 'Saved Articles' },
-  { href: '/account/saved-videos', label: 'Saved Videos' },
-  { href: '/account/saved-discussions', label: 'Saved Discussions' },
-  { href: '/account/security', label: 'Security' },
+  { href: '/account', label: 'Overview', icon: '◫' },
+  { href: '/account/library', label: 'My Library', icon: '▤' },
+  { href: '/account/orders', label: 'Orders', icon: '▣' },
+  { href: '/account/addresses', label: 'Addresses', icon: '⌖' },
+  { href: '/account/profile', label: 'Profile', icon: '◉' },
+  { href: '/account/notifications', label: 'Notifications', icon: '♧' },
+  { href: '/account/saved', label: 'Saved Articles', icon: '▧' },
+  { href: '/account/saved-videos', label: 'Saved Videos', icon: '▷' },
+  { href: '/account/saved-discussions', label: 'Saved Discussions', icon: '◎' },
+  { href: '/account/newsletter', label: 'Newsletter', icon: '✉' },
+  { href: '/account/security', label: 'Security', icon: '◇' },
 ]
 
 export function AccountNav({ showAdmin = false }: { showAdmin?: boolean }) {
   const pathname = usePathname()
 
   return (
-    <nav aria-label="Account navigation" className="member-navigation flex gap-1 overflow-x-auto lg:flex-col">
+    <nav aria-label="Account navigation" className="member-navigation">
       {accountLinks.map((link) => {
         const isActive = pathname === link.href
           || (link.href !== '/account' && pathname.startsWith(`${link.href}/`))
@@ -30,19 +31,19 @@ export function AccountNav({ showAdmin = false }: { showAdmin?: boolean }) {
             key={link.href}
             href={link.href}
             aria-current={isActive ? (pathname === link.href ? 'page' : 'location') : undefined}
-            className={`member-nav-link min-w-max border-l-2 px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
-              isActive
-                ? 'border-amber-300 bg-white/[0.06] text-white'
-                : 'border-transparent text-zinc-400 hover:bg-white/[0.03] hover:text-zinc-100'
-            }`}
+            className={`member-nav-link ${isActive ? 'is-active' : ''}`}
           >
-            {link.label}<span aria-hidden="true" className="member-nav-arrow">↗</span>
+            <span className="member-nav-icon" aria-hidden="true">{link.icon}</span>
+            <span>{link.label}</span>
+            <span aria-hidden="true" className="member-nav-arrow">↗</span>
           </Link>
         )
       })}
       {showAdmin ? (
-        <Link href="/admin" className="min-w-max border-l-2 border-transparent px-4 py-3 text-sm font-medium text-amber-300 transition-colors hover:bg-white/[0.03] hover:text-amber-200">
-          Admin
+        <Link href="/admin" className="member-nav-link member-admin-link">
+          <span className="member-nav-icon" aria-hidden="true">⌘</span>
+          <span>Admin workspace</span>
+          <span aria-hidden="true" className="member-nav-arrow">↗</span>
         </Link>
       ) : null}
     </nav>
