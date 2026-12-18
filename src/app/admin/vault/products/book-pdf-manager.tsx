@@ -124,7 +124,7 @@ export function BookPdfManager({ productId, assets, hasError }: { productId: str
     })
   }
 
-  return <section className="mt-7 border border-amber-300/20 bg-zinc-950/40 p-5 sm:p-7">
+  return <section id="digital-book-files" className="mt-7 scroll-mt-24 border border-amber-300/20 bg-zinc-950/40 p-5 sm:p-7">
     <h2 className="text-xl font-semibold">Digital Book Files</h2>
     <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-400">Manage private customer PDFs, their display titles, order, and primary file. Secondary files remain admin-only until a later customer-delivery stage.</p>
     {hasError ? <p role="alert" className="mt-5 border border-rose-400/30 p-4 text-sm text-rose-200">PDF assets could not be loaded. Refresh before making changes.</p> : null}
