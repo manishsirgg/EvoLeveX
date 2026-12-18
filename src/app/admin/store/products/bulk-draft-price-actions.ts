@@ -6,7 +6,7 @@ import {parseStoreCurrency,isStoreUuid} from '@/lib/admin-store-validation'
 
 export type BulkDraftPriceResult={error?:string;success?:string}
 const MONEY=/^(?:0|[1-9][0-9]{0,9})\.[0-9]{2}$/
-export async function saveBulkInactiveDraftPrices(
+export async function saveBulkDraftMasterPrices(
  productId:string,currencyInput:string,
  lines:{variant_id:string;amount:string}[],
  confirmed:boolean,
@@ -24,12 +24,12 @@ export async function saveBulkInactiveDraftPrices(
   return {error:'Enter a unique variant and verified positive two-decimal price for every row.'}
  if(currency!=='USD')return {error:'New master prices must be entered in USD.'}
  const supabase=await createClient()
- const {data,error}=await supabase.rpc('seed_evo_store_inactive_draft_prices',{
+ const {data,error}=await supabase.rpc('save_evo_store_draft_master_prices',{
   p_product_id:productId,p_currency:currency,p_prices:lines,
  })
  if(error||data!==lines.length)
   return {error:'Draft prices were not confirmed. Refresh the product to check existing rows before retrying.'}
  revalidatePath(`/admin/store/products/${productId}`)
  revalidatePath('/admin/store/readiness')
- return {success:`${lines.length} inactive ${currency} draft prices saved. Review each before activation.`}
+ return {success:`${lines.length} USD master prices saved. The product remains a draft until published.`}
 }

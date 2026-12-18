@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { ChangeEvent, useActionState, useEffect, useRef, useState } from 'react'
 import type { Instructor, VaultBook, VaultCategory, VaultCourse, VaultProduct } from '@/lib/admin-vault'
 import { initialVaultState, slugifyVault, type VaultActionState, type VaultKind } from '@/lib/admin-vault-validation'
-import { DEFAULT_CURRENCY, parseSupportedCurrency, SUPPORTED_CURRENCIES, type SupportedCurrency } from '@/lib/currency'
+import { CurrencyPreview } from '@/app/admin/pricing/currency-preview'
 import { VAULT_COVER_ACCEPT, VAULT_COVER_MAX_BYTES } from '@/lib/vault-cover-image'
 import { createVaultProductAction, updateVaultProductAction } from './actions'
 import { ProductGalleryManager } from './product-gallery-manager'
@@ -80,7 +80,7 @@ export function ProductEditor({ product, book, course, categories, categoriesErr
   const [slug, setSlug] = useState(state.fields?.slug ?? product?.slug ?? '')
   const [slugTouched, setSlugTouched] = useState(Boolean(product || state.fields?.slug))
   const [kind, setKind] = useState<VaultKind>((state.fields?.kind || product?.kind || 'book') as VaultKind)
-  const [baseCurrency, setBaseCurrency] = useState<SupportedCurrency>(() => parseSupportedCurrency(state.fields?.currency ?? product?.currency) ?? DEFAULT_CURRENCY)
+  const [masterAmount, setMasterAmount] = useState(String(state.fields?.price ?? (product?.currency === 'USD' ? product.price : product ? '' : '0.00')))
   const field = (key: string, fallback?: string | number | null) => state.fields?.[key] ?? fallback ?? ''
   return <section>
     <div className="flex flex-wrap items-end justify-between gap-5"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-amber-300">Evo Vault</p><h1 className="mt-3 text-3xl font-semibold">{product ? 'Edit product' : 'Add product'}</h1><p className="mt-3 text-zinc-400">{product ? 'Update this product and its matching subtype details.' : 'Create a book or course in the Vault.'}</p></div><Link href="/admin/vault/products" className="button-secondary px-4 py-3 text-sm font-bold">Back to products</Link></div>
@@ -105,8 +105,8 @@ export function ProductEditor({ product, book, course, categories, categoriesErr
         <h2 className="text-xl font-semibold uppercase">Base price</h2>
         <p className="mt-2 text-sm text-zinc-500">Enter the reviewed master price in USD. EvoLeveX automatically converts it to customer-selected currencies using trusted exchange rates.</p>
         <div className="mt-6 grid gap-6 md:grid-cols-2">
-          <div><label htmlFor="currency" className={label}>Currency</label><select id="currency" name="currency" value={baseCurrency} onChange={event => setBaseCurrency(parseSupportedCurrency(event.target.value) ?? DEFAULT_CURRENCY)} className={input}>{SUPPORTED_CURRENCIES.filter(option => option.code==='USD'||option.code===baseCurrency).map(option => <option key={option.code} value={option.code}>{option.code} — {option.name}</option>)}</select></div>
-          <div><label htmlFor="price" className={label}>Amount</label><input id="price" name="price" required type="number" min="0" step={baseCurrency === 'JPY' ? '1' : '0.01'} defaultValue={field('price', product?.price ?? '0.00')} className={input} /></div>
+          <input type="hidden" name="currency" value="USD"/>{product&&product.currency!=='USD'?<p className="text-sm text-amber-200">Previously priced in {product.currency}. Enter a reviewed USD master price before saving.</p>:null}
+          <div><label htmlFor="price" className={label}>Master selling price (USD)</label><input id="price" name="price" required type="number" min="0" step="0.01" value={masterAmount} onChange={event=>setMasterAmount(event.target.value)} className={input}/><CurrencyPreview amount={masterAmount}/></div>
         </div>
       </section>
       {kind === 'book' ? <section className="border border-white/10 bg-zinc-950/40 p-5 sm:p-7"><h2 className="text-xl font-semibold">Book details</h2><p className="mt-2 text-sm text-zinc-500">Save the product first, then manage its protected PDFs in Digital Book Files below.</p><div className="mt-6 grid gap-6 md:grid-cols-2">

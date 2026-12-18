@@ -34,12 +34,14 @@ test('price UI is nested in preserved variant manager and image manager remains'
   assert.match(page, /ProductImageManager/)
   assert.match(page, /ProductVariantManager/)
   assert.match(prices, /Archived product prices are read-only/)
-  assert.match(prices, /available\.length/)
+  assert.match(prices, /Save master price/)
+  assert.match(prices, /CurrencyPreview/)
+  assert.doesNotMatch(prices, /setStoreVariantPriceActiveStateAction/)
   assert.doesNotMatch(prices, /Delete|Remove permanently|exchange|tax|GST|quantity/i)
 })
 
 test('all price mutations authorize and verify the complete ownership chain', () => {
-  const names = ['createStoreVariantPriceAction', 'updateStoreVariantPriceAction', 'setStoreVariantPriceActiveStateAction']
+  const names = ['createStoreVariantPriceAction', 'updateStoreVariantPriceAction']
   for (const [index, name] of names.entries()) {
     const end = index + 1 < names.length ? actions.indexOf(`export async function ${names[index + 1]}`) : actions.indexOf('export async function createStoreProductAction')
     const body = actions.slice(actions.indexOf(`export async function ${name}`), end)
@@ -58,9 +60,9 @@ test('all price mutations authorize and verify the complete ownership chain', ()
 test('mutations whitelist writes, force creation active, and preserve lifecycle rules', () => {
   const priceActions = actions.slice(actions.indexOf('export async function createStoreVariantPriceAction'), actions.indexOf('export async function createStoreProductAction'))
   assert.match(priceActions, /amount: parsed\.amount, is_active: true/)
-  assert.match(priceActions, /update\(\{ amount: parsed\.amount \}\)/)
-  assert.match(priceActions, /update\(\{ is_active: parsedActive \}\)/)
-  assert.match(priceActions, /Active prices must be greater than zero/)
+  assert.match(priceActions, /update\(\{ amount: parsed\.amount, is_active: true \}\)/)
+  assert.doesNotMatch(priceActions, /setStoreVariantPriceActiveStateAction/)
+  assert.match(priceActions, /Master prices must be greater than zero/)
   assert.doesNotMatch(priceActions, /publication_status: 'draft'|evo_store_inventory|\.rpc\(|\.delete\(|currency:/)
   assert.doesNotMatch(priceActions, /parseFloat|Number\(/)
   assert.doesNotMatch(priceActions, /evo_store_variants[^\n]*update\([\s\S]*?(?:price|currency)/)

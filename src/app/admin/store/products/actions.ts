@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 
 import { requireAdmin } from '@/lib/admin-auth'
 import { getStoreReadinessMessage, mapStoreProductDatabaseError, mapStoreProductImageDatabaseError, mapStoreProductVariantDatabaseError, mapStoreVariantInventoryDatabaseError, mapStoreVariantPriceDatabaseError } from '@/lib/admin-store-errors'
-import { isStoreUuid, parseStoreCurrency, parseStoreInventoryPositiveQuantity, parseStoreInventoryQuantity, parseStorePriceActiveState, parseStoreProductImageFile, parseStoreProductImageMetadata, parseStoreProductMutation, parseStoreVariantMutation, parseStoreVariantPriceAmount, STORE_PRODUCT_IMAGE_BUCKET, type StoreAdminActionState, type StoreVariantMutation } from '@/lib/admin-store-validation'
+import { isStoreUuid, parseStoreCurrency, parseStoreInventoryPositiveQuantity, parseStoreInventoryQuantity, parseStoreProductImageFile, parseStoreProductImageMetadata, parseStoreProductMutation, parseStoreVariantMutation, parseStoreVariantPriceAmount, STORE_PRODUCT_IMAGE_BUCKET, type StoreAdminActionState, type StoreVariantMutation } from '@/lib/admin-store-validation'
 import { createClient } from '@/lib/supabase/server'
 
 const ARCHIVED_MESSAGE = 'Archived products are read-only and cannot be restored in the V1 admin.'
@@ -173,12 +173,12 @@ export async function createStoreVariantPriceAction(productId: string, variantId
   if (!currency || currency !== 'USD') return { error: 'New master prices must be entered in USD. Other currencies are calculated automatically.' }
   const parsed = parseStoreVariantPriceAmount(amountInput, currency)
   if (!parsed.success) return { error: parsed.error }
-  if (!parsed.positive) return { error: 'Active prices must be greater than zero.' }
+  if (!parsed.positive) return { error: 'Master prices must be greater than zero.' }
   const payload = { variant_id: owned.variant.id, currency, amount: parsed.amount, is_active: true }
   const { error } = await supabase.from('evo_store_variant_prices').insert(payload)
   if (error) return { error: mapStoreVariantPriceDatabaseError(error) }
   revalidateProductRoutes(productId)
-  return { success: `${currency} price added and activated.` }
+  return { success: 'USD master price saved.' }
 }
 
 export async function updateStoreVariantPriceAction(productId: string, variantId: string, priceId: string, amountInput: string): Promise<StoreVariantPriceActionState> {
@@ -194,42 +194,16 @@ export async function updateStoreVariantPriceAction(productId: string, variantId
   const ownedPrice = await loadOwnedVariantPrice(supabase, variantId, priceId)
   if ('error' in ownedPrice) return { error: ownedPrice.error }
   const currency = parseStoreCurrency(ownedPrice.price.currency)
-  if (!currency) return { error: 'The existing price currency is not supported.' }
+  if (currency !== 'USD') return { error: 'Legacy currency prices are read-only. Save a USD master price instead.' }
   const parsed = parseStoreVariantPriceAmount(amountInput, currency)
   if (!parsed.success) return { error: parsed.error }
-  if (ownedPrice.price.is_active && !parsed.positive) return { error: 'Active prices must be greater than zero.' }
-  const { data, error } = await supabase.from('evo_store_variant_prices').update({ amount: parsed.amount })
+  if (!parsed.positive) return { error: 'Master prices must be greater than zero.' }
+  const { data, error } = await supabase.from('evo_store_variant_prices').update({ amount: parsed.amount, is_active: true })
     .eq('id', priceId).eq('variant_id', ownedVariant.variant.id).select('id').maybeSingle()
   if (error) return { error: mapStoreVariantPriceDatabaseError(error) }
   if (!data) return { error: STALE_MESSAGE }
   revalidateProductRoutes(productId)
-  return { success: `${currency} amount updated.` }
-}
-
-export async function setStoreVariantPriceActiveStateAction(productId: string, variantId: string, priceId: string, active: boolean): Promise<StoreVariantPriceActionState> {
-  await requireAdmin()
-  if (!isStoreUuid(productId)) return { error: 'This product could not be found.' }
-  if (!isStoreUuid(variantId)) return { error: 'This variant could not be found.' }
-  if (!isStoreUuid(priceId)) return { error: 'This price could not be found.' }
-  const parsedActive = parseStorePriceActiveState(active)
-  if (parsedActive === null) return { error: 'Choose a valid price state.' }
-  const supabase = await createClient()
-  const current = await loadMutablePriceProduct(supabase, productId)
-  if ('error' in current) return { error: current.error }
-  const ownedVariant = await loadOwnedVariant(supabase, productId, variantId)
-  if ('error' in ownedVariant) return { error: ownedVariant.error }
-  const ownedPrice = await loadOwnedVariantPrice(supabase, variantId, priceId)
-  if ('error' in ownedPrice) return { error: ownedPrice.error }
-  const currency = parseStoreCurrency(ownedPrice.price.currency)
-  if (!currency) return { error: 'The existing price currency is not supported.' }
-  const amount = parseStoreVariantPriceAmount(String(ownedPrice.price.amount), currency)
-  if (parsedActive && (!amount.success || !amount.positive)) return { error: 'Active prices must be greater than zero.' }
-  const { data, error } = await supabase.from('evo_store_variant_prices').update({ is_active: parsedActive })
-    .eq('id', priceId).eq('variant_id', ownedVariant.variant.id).select('id').maybeSingle()
-  if (error) return { error: mapStoreVariantPriceDatabaseError(error) }
-  if (!data) return { error: STALE_MESSAGE }
-  revalidateProductRoutes(productId)
-  return { success: parsedActive ? 'Price activated.' : 'Price deactivated.' }
+  return { success: 'USD master price saved.' }
 }
 
 export async function createStoreProductAction(_state: StoreAdminActionState, formData: FormData): Promise<StoreAdminActionState> {
