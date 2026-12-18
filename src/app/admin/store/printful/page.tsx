@@ -19,13 +19,17 @@ import { LandedCostWorksheetControl } from './landed-cost-worksheet-control'
 import { ProductionConfigurationControl } from './production-configuration-control'
 import { BlackSFileAuditControl } from './black-s-file-audit-control'
 
-export default async function PrintfulAdminPage() {
-  await requireAdmin()
+import { PrintfulMappingVerification } from './mapping-verification'
+
+export default async function PrintfulAdminPage({ searchParams }: { searchParams: Promise<{ mapping?: string }> }) {
+  const user = await requireAdmin()
+  const { mapping } = await searchParams
   return <section>
     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">Evo Store · Integrations</p>
     <h1 className="mt-3 text-3xl font-semibold">Printful product synchronization</h1>
     <p className="mt-3 text-zinc-400">Discover Printful products, match them to Evo Store records and prepare controlled draft imports. Checkout and automated fulfillment are not yet enabled.</p>
     <ConnectionCheck importEnabled={process.env.PRINTFUL_IMPORT_ENABLED === 'true' && process.env.PRINTFUL_STORE_ID === '18878485'} />
+    <PrintfulMappingVerification actor={user.id} outcome={mapping} />
     <CatalogSyncDiscoveryControl />
     <CatalogReconciliationPreview />
     <DraftSyncControl />
