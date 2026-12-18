@@ -14,7 +14,7 @@ test('Store checkout preflight is opt-in and payment remains disabled',async()=>
  const review=await read('src/components/store/store-checkout-review.tsx')
  assert.ok(page.includes("STORE_V1_PAYMENT_PREFLIGHT_UI_ENABLED === 'true'"))
  assert.ok(review.includes('/api/store/checkout/payment-preflight'))
- assert.ok(review.includes('Check payment readiness — no charge'))
+ assert.ok(review.includes('Retry payment preparation'))
  assert.ok(review.includes('p.payment_ready!==false'))
  assert.match(review,/<button type="button" disabled/)
  assert.doesNotMatch(review,/razorpay\.open|createRazorpayOrder/)

@@ -11,6 +11,6 @@ test('Store checkout retry keys persist in tab storage and reject malformed stor
  assert.ok(helper.includes('UUID.test(value.key)'))
  assert.ok(helper.includes("kind:'reservation'|'intent'"))
  assert.ok(review.includes("getStoreCheckoutAttemptKey('reservation',fingerprint)"))
- assert.ok(review.includes("getStoreCheckoutAttemptKey('intent',finalOrder.order_id)"))
+ assert.ok(review.includes("getStoreCheckoutAttemptKey('intent',order.order_id)"))
  assert.doesNotMatch(review,/key:crypto\.randomUUID\(\)/)
 })
