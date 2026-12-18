@@ -35,11 +35,11 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
     const result = productId
       ? await updateVaultProductDraftAction(productId, data)
       : await createVaultProductDraftAction(data)
+    if (result.productId) setProductId(result.productId)
     if (result.error || !result.productId) {
       setError(result.error ?? "The draft could not be saved.")
       return false
     }
-    setProductId(result.productId)
     if (result.warning) setNotice(result.warning)
     setError("")
     return true
