@@ -29,7 +29,7 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
   const [notice, setNotice] = useState("")
   const [pending, startTransition] = useTransition()
 
-  async function saveDraft(publishing = false) {
+  async function saveDraft(publishing = false): Promise<string | null> {
     if (!formRef.current) return false
     const data = new FormData(formRef.current)
     if (!publishing) { data.delete("is_active"); data.set("is_featured", "off") }
@@ -44,14 +44,13 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
     if (result.warning) setNotice(result.warning)
     if (coverInputRef.current) coverInputRef.current.value = ""
     setError("")
-    return true
+    return result.productId
   }
 
   function continueToFiles() {
     startTransition(async () => {
-      if (await saveDraft() && productId) {
-        router.push("/admin/vault/products/" + productId + "/edit?step=files")
-      }
+      const savedId = await saveDraft()
+      if (savedId) router.push("/admin/vault/products/" + savedId + "/edit?step=files")
     })
   }
 
@@ -62,9 +61,9 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
         setStep(1)
         return
       }
-      const saved = await saveDraft(true)
-      if (!saved) return
-      router.push("/admin/vault/products/" + productId + "/edit?success=saved")
+      const savedId = await saveDraft(true)
+      if (!savedId) return
+      router.push("/admin/vault/products/" + savedId + "/edit?success=saved")
     })
   }
 
