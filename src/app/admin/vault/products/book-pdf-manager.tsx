@@ -65,13 +65,14 @@ async function uploadOne(productId: string, assetId: string | null, file: File, 
 }
 
 function AssetEditor({ asset, productId, position, count }: { asset: AdminVaultBookAsset; productId: string; position: number; count: number }) {
+  const router = useRouter()
   const [title, setTitle] = useState(asset.title)
   const [state, setState] = useState<BookPdfActionState>(initialState)
   const [pending, startTransition] = useTransition()
   const replacement = useRef<HTMLInputElement>(null)
 
   function mutate(operation: 'rename' | 'primary' | 'up' | 'down' | 'remove') {
-    startTransition(async () => setState(await mutateVaultBookAssetAction(productId, asset.id, operation, title)))
+    startTransition(async () => { const result = await mutateVaultBookAssetAction(productId, asset.id, operation, title); setState(result); if (result.success) router.refresh() })
   }
 
   function replace(event: FormEvent) {
@@ -80,7 +81,7 @@ function AssetEditor({ asset, productId, position, count }: { asset: AdminVaultB
     startTransition(async () => {
       const result = file ? await uploadOne(productId, asset.id, file, title) : { error: 'Choose a replacement PDF.' }
       setState(result)
-      if (result.success && replacement.current) replacement.current.value = ''
+      if (result.success && replacement.current) { replacement.current.value = ''; router.refresh() }
     })
   }
 
