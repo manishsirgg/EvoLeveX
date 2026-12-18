@@ -22,6 +22,7 @@ export async function saveBulkInactiveDraftPrices(
    ||(currency==='JPY'&&!line.amount.endsWith('.00')))
    ||new Set(lines.map(l=>l.variant_id)).size!==lines.length)
   return {error:'Enter a unique variant and verified positive two-decimal price for every row.'}
+ if(currency!=='USD')return {error:'New master prices must be entered in USD.'}
  const supabase=await createClient()
  const {data,error}=await supabase.rpc('seed_evo_store_inactive_draft_prices',{
   p_product_id:productId,p_currency:currency,p_prices:lines,

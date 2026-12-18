@@ -20,13 +20,13 @@ export function BulkDraftPriceManager({productId,variants}:{productId:string;var
  return <section className="mt-8 border border-amber-300/30 p-5 sm:p-7">
   <div className="flex flex-wrap items-center justify-between gap-4">
    <div><h2 className="text-xl font-semibold">Bulk draft prices</h2>
-    <p className="mt-2 text-sm text-zinc-400">Enter merchant-verified retail prices for all {variants.length} variants in one currency. Prices are created inactive, never automatically published or charged.</p></div>
+    <p className="mt-2 text-sm text-zinc-400">Enter merchant-verified retail prices for all {variants.length} variants in USD. Other currencies are calculated automatically. Prices are created inactive, never automatically published or charged.</p></div>
    <button type="button" onClick={()=>setExpanded(v=>!v)} className="button-secondary px-4 py-2 text-sm">{expanded?'Close pricing editor':'Prepare draft prices'}</button>
   </div>
   {expanded?<div className="mt-5 space-y-4">
    <label className="block text-sm">Currency
     <select value={currency} onChange={e=>{setCurrency(e.target.value);setConfirmed(false);setResult({})}} className="ml-3 border border-white/20 bg-black px-3 py-2">
-     {SUPPORTED_CURRENCIES.map(c=><option key={c.code} value={c.code}>{c.code}</option>)}
+     {SUPPORTED_CURRENCIES.filter(c=>c.code==='USD').map(c=><option key={c.code} value={c.code}>{c.code}</option>)}
     </select>
    </label>
    {existing.length?<p role="alert" className="text-sm text-amber-200">{existing.length} variant(s) already have a {currency} price. To prevent duplicate or partial writes, edit existing prices individually or choose another currency.</p>:null}
