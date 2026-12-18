@@ -73,7 +73,7 @@ function CoverImageManager({ initialUrl, title }: { initialUrl: string; title: s
   </div>
 }
 
-export function ProductEditor({ product, book, course, categories, categoriesError, instructors, instructorsError, galleryImages = [], galleryError = false, bookAssets = [], bookAssetsError = false, feedback, warning }: { product: VaultProduct | null; book: VaultBook | null; course: VaultCourse | null; categories: VaultCategory[]; categoriesError: boolean; instructors: Instructor[]; instructorsError: boolean; galleryImages?: VaultProductImage[]; galleryError?: boolean; bookAssets?: AdminVaultBookAsset[]; bookAssetsError?: boolean; feedback?: string; warning?: string }) {
+export function ProductEditor({ product, book, course, categories, categoriesError, instructors, instructorsError, galleryImages = [], galleryError = false, bookAssets = [], bookAssetsError = false, feedback, warning, initialStep = 0 }: { product: VaultProduct | null; book: VaultBook | null; course: VaultCourse | null; categories: VaultCategory[]; categoriesError: boolean; instructors: Instructor[]; instructorsError: boolean; galleryImages?: VaultProductImage[]; galleryError?: boolean; bookAssets?: AdminVaultBookAsset[]; bookAssetsError?: boolean; feedback?: string; warning?: string; initialStep?: number }) {
   const action = product ? updateVaultProductAction.bind(null, product.id) : createVaultProductAction
   const [state, formAction, pending] = useActionState<VaultActionState, FormData>(action, initialVaultState)
   const [name, setName] = useState(state.fields?.name ?? product?.name ?? '')
@@ -81,7 +81,7 @@ export function ProductEditor({ product, book, course, categories, categoriesErr
   const [slugTouched, setSlugTouched] = useState(Boolean(product || state.fields?.slug))
   const [kind, setKind] = useState<VaultKind>((state.fields?.kind || product?.kind || 'book') as VaultKind)
   const [masterAmount, setMasterAmount] = useState(String(state.fields?.price ?? (product?.currency === 'USD' ? product.price : product ? '' : '0.00')))
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(initialStep)
   const steps = ['Basics', 'Pricing & details', 'Files & images', 'SEO & publish']
   const field = (key: string, fallback?: string | number | null) => state.fields?.[key] ?? fallback ?? ''
   return <section>
