@@ -300,7 +300,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
         <p>Destination: {quotePreview.country} · Currency: {quotePreview.currency}</p>
         <p>Product subtotal (includes product tax): {String(quotePreview.subtotal_tax_inclusive)}</p>
         <p>Included product tax: {String(quotePreview.included_product_tax)}</p>
-        <p>Shipping before applicable shipping tax: {String(quotePreview.shipping_before_any_applicable_shipping_tax)}</p>
+        {Number(quotePreview.shipping_before_any_applicable_shipping_tax)===0?<p>Delivery included in the listed price.</p>:<p>Shipping before applicable shipping tax: {String(quotePreview.shipping_before_any_applicable_shipping_tax)}</p>}
         <p>Shipping tax and final total will be confirmed before payment.</p>
       </div>}
       {(submitting||reviewingQuote||finalizing||preflightStatus==='checking'||claimStatus==='claiming')&&<p role="status">Preparing your secure checkout…</p>}
@@ -338,7 +338,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
         <p className="text-sm text-zinc-400">Currency: {quote.summary.currency}. Shipping and applicable tax are reviewed before payment.</p>
         {readiness&&!readiness.readyForOrderAttempt&&<p role="alert" className="text-amber-300">Some items are not eligible for checkout. Please review your cart.</p>}
         {readiness?.readyForOrderAttempt&&<p className="text-amber-300">{reservationEnabled?'Items are eligible for order review.':'Items are eligible, but checkout is currently unavailable.'}</p>}
-      {quotePreview&&<div className="border-t border-white/10 pt-3"><p>Shipping before applicable shipping tax: {quotePreview.currency} {String(quotePreview.shipping_before_any_applicable_shipping_tax)}</p><p className="text-xs text-zinc-400">Final shipping tax is included in the confirmed total.</p></div>}
+      {quotePreview&&<div className="border-t border-white/10 pt-3">{Number(quotePreview.shipping_before_any_applicable_shipping_tax)===0?<p>Shipping included</p>:<p>Shipping: {quotePreview.currency} {String(quotePreview.shipping_before_any_applicable_shipping_tax)}</p>}</div>}
         {finalOrder&&<div className="evo-checkout-final"><span>Final total</span><strong>{finalOrder.currency} {finalOrder.amount}</strong></div>}
       </section>}
 
