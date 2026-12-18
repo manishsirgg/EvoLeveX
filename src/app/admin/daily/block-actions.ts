@@ -148,7 +148,7 @@ export async function deleteBlockAction(articleId: string, blockId: string, _for
     logMutationError('delete', articleId, blockId, error)
     fail(articleId, 'The block could not be removed.')
   }
-  if (existingBlock.block_type === 'image') await cleanupOwnedEditorialImage(supabase, existingBlock.image_url, articleId)
+  if (existingBlock.block_type === 'image' || existingBlock.block_type === 'affiliate') await cleanupOwnedEditorialImage(supabase, existingBlock.image_url, articleId)
   revalidatePath(`/daily/${article.slug}`); revalidatePath(`/admin/daily/${articleId}/preview`)
   redirect(`/admin/daily/${articleId}/edit?blockSuccess=removed#magazine-blocks`)
 }
