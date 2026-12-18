@@ -1,3 +1,4 @@
+import {shippingCountryName} from '@/lib/shipping-countries'
 import Link from 'next/link'
 import {redirect} from 'next/navigation'
 import {createClient} from '@/lib/supabase/server'
@@ -16,8 +17,8 @@ export default async function ShippingAddressesPage(){
  return <section aria-labelledby="shipping-address-title" className="space-y-7">
   <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">Account · Delivery</p>
    <h1 id="shipping-address-title" className="mt-3 text-3xl font-semibold">Shipping addresses</h1>
-   <p className="mt-3 text-sm leading-6 text-zinc-400">Save a delivery address for future Evo Store orders. Checkout and payments are not enabled yet.</p>
-   <Link href="/store/checkout" className="mt-4 inline-block text-sm font-semibold text-amber-300">Return to checkout review</Link>
+   <p className="mt-3 text-sm leading-6 text-zinc-400">Save a delivery address for future Evo Store orders. Choose from your saved addresses when checking out.</p>
+   <Link href="/store/checkout" className="mt-4 inline-block text-sm font-semibold text-amber-300">Return to checkout</Link>
   </div>
   {error?<p role="alert" className="border border-rose-400/30 p-5 text-sm text-rose-200">Addresses could not be loaded. Please try again.</p>:
    !data?.length?<p className="border border-white/10 p-5 text-sm text-zinc-300">No saved addresses yet.</p>:
@@ -27,7 +28,7 @@ export default async function ShippingAddressesPage(){
      <p>{a.address_line1}</p>{a.address_line2?<p>{a.address_line2}</p>:null}
      {a.landmark?<p>{a.landmark}</p>:null}
      <p>{[a.city,a.state,a.postal_code].filter(Boolean).join(', ')}</p>
-     <p>{a.country}</p><p>{a.phone}</p>
+     <p>{shippingCountryName(a.country)}</p><p>{a.phone}</p>
     </address>
     {!a.is_default?<DefaultAddressButton addressId={a.id}/>:null}
     <EditAddressForm address={a}/>

@@ -1,4 +1,5 @@
 'use client'
+import {ShippingCountrySelect} from '@/components/store/shipping-country-select'
 import {useActionState,useState} from 'react'
 import {updateShippingAddress,type AddressActionResult} from './actions'
 
@@ -24,7 +25,7 @@ export function EditAddressForm({address}:{address:EditableAddress}){
    <label className="text-xs text-zinc-300">City *<input name="city" required maxLength={100} defaultValue={address.city} autoComplete="address-level2" className={input}/></label>
    <label className="text-xs text-zinc-300">State *<input name="state" required maxLength={100} defaultValue={address.state} autoComplete="address-level1" className={input}/></label>
    <label className="text-xs text-zinc-300">Postal code *<input name="postal_code" required maxLength={20} defaultValue={address.postal_code} autoComplete="postal-code" className={input}/></label>
-   <label className="text-xs text-zinc-300">Country *<input name="country" required maxLength={80} defaultValue={address.country} autoComplete="country-name" className={input}/></label>
+   <label className="text-xs text-zinc-300">Country *<ShippingCountrySelect defaultValue={address.country} className={input}/></label>
    {state.error?<p role="alert" className="text-sm text-rose-300 sm:col-span-2">{state.error}</p>:null}
    {state.success?<p role="status" className="text-sm text-emerald-300 sm:col-span-2">{state.success}</p>:null}
    <button disabled={pending} className="button-primary px-4 py-2 text-sm sm:col-span-2">{pending?'Saving…':'Save changes'}</button>

@@ -16,6 +16,7 @@ const destinations = [
   { title: 'Products', description: 'Manage products and their publication lifecycle.', phase: 'Manage products', href: '/admin/store/products' },
   { title: 'Catalog readiness', description: 'Inspect missing prices, weights and inventory across every product before launch.', phase: 'Review launch blockers', href: '/admin/store/readiness' },
   { title: 'Orders', description: 'Review merchandise orders and payment status. Financial records are read-only.', phase: 'Review Store orders', href: '/admin/store/orders' },
+  { title: 'International markets', description: 'Manage approved delivery destinations, transaction currencies and variant tax policies.', phase: 'Manage markets', href: '/admin/store/markets' },
   { title: 'Printful', description: 'Read-only Printful connection diagnostics.', phase: 'Check connection', href: '/admin/store/printful' },
 ]
 

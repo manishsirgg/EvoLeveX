@@ -1,4 +1,5 @@
 'use client'
+import {ShippingCountrySelect} from '@/components/store/shipping-country-select'
 import {useActionState} from 'react'
 import {addShippingAddress,type AddressActionResult} from './actions'
 
@@ -15,7 +16,7 @@ export function AddAddressForm(){
   <label className="text-sm text-zinc-300">City *<input name="city" required maxLength={100} className={input} autoComplete="address-level2"/></label>
   <label className="text-sm text-zinc-300">State *<input name="state" required maxLength={100} className={input} autoComplete="address-level1"/></label>
   <label className="text-sm text-zinc-300">Postal code *<input name="postal_code" required maxLength={20} className={input} autoComplete="postal-code"/></label>
-  <label className="text-sm text-zinc-300">Country *<input name="country" required maxLength={80} defaultValue="India" className={input} autoComplete="country-name"/></label>
+  <label className="text-sm text-zinc-300">Country *<ShippingCountrySelect defaultValue="IN" className={input}/></label>
   {state.error?<p role="alert" className="text-sm text-rose-300 sm:col-span-2">{state.error}</p>:null}
   {state.success?<p role="status" className="text-sm text-emerald-300 sm:col-span-2">{state.success}</p>:null}
   <button disabled={pending} className="button-primary px-5 py-3 text-sm sm:col-span-2">{pending?'Saving…':'Save shipping address'}</button>

@@ -1,5 +1,7 @@
 'use client'
 
+import {ShippingCountrySelect} from './shipping-country-select'
+import {shippingCountryName} from '@/lib/shipping-countries'
 import Link from 'next/link'
 import {StorePurchaseSteps} from './store-purchase-steps'
 import {StorePayButton,type StorePaymentOutcome} from './store-pay-button'
@@ -43,7 +45,7 @@ function CheckoutAddressForm({address,onSaved,onCancel}:{address?:ShippingAddres
     {address&&<input type="hidden" name="address_id" value={address.id}/>}
     <fieldset disabled={pending} className="grid gap-4 sm:grid-cols-2">
       {fields.map(f=><label key={f.key} className={'text-sm text-zinc-300 '+(f.wide?'sm:col-span-2':'')}>{f.label}{!f.optional?' *':''}
-        <input className={addressInput} name={f.key} type={f.type??'text'} required={!f.optional} maxLength={f.max} autoComplete={f.auto} value={values[f.key]} onChange={e=>setValues(v=>({...v,[f.key]:e.target.value}))}/>
+        {f.key==='country'?<ShippingCountrySelect className={addressInput} value={values.country} onChange={country=>setValues(v=>({...v,country}))}/>:<input className={addressInput} name={f.key} type={f.type??'text'} required={!f.optional} maxLength={f.max} autoComplete={f.auto} value={values[f.key]} onChange={e=>setValues(v=>({...v,[f.key]:e.target.value}))}/>}
       </label>)}
       {state.error&&<p role="alert" className="text-sm text-rose-300 sm:col-span-2">{state.error}</p>}
       <div className="flex flex-wrap gap-3 sm:col-span-2">
@@ -63,6 +65,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
   const [addressEditor,setAddressEditor]=useState<'add'|string|null>(null)
   const [addressNotice,setAddressNotice]=useState('')
   const [submitting,setSubmitting]=useState(false)
+  const [reservationMessage,setReservationMessage]=useState('')
   const [reservationResult,setReservationResult]=useState<'idle'|'created'|'failed'>('idle')
   const [quotePreview,setQuotePreview]=useState<NonpayableQuote|null>(null)
   const [quoteError,setQuoteError]=useState(false)
@@ -119,6 +122,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
     let idempotencyKey=reservationAttempt.current.key
     purchasedItems.current=items.map(item=>({...item}))
     setSubmitting(true)
+    setReservationMessage('')
     setReservationResult('idle')
     setQuoteError(false)
     setQuotePreview(null)
@@ -133,7 +137,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
         body:JSON.stringify({items,address_id:selectedAddress,idempotency_key:idempotencyKey}),
       })
       let response=await submitReservation()
-      if(!response.ok){setReservationResult('failed');return}
+      if(!response.ok){const failure=await response.json().catch(()=>null);if(typeof failure?.error==='string')setReservationMessage(failure.error);setReservationResult('failed');return}
       let payload:unknown=await response.json()
       const previous=payload&&typeof payload==='object'&&'reservation' in payload?payload.reservation:null
       // Rotate only after the server confirms an ended, unfinalized hold. Never rotate an ambiguous payment attempt.
@@ -142,7 +146,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
         idempotencyKey=getStoreCheckoutAttemptKey('reservation',fingerprint,true)
         reservationAttempt.current={fingerprint,key:idempotencyKey}
         response=await submitReservation()
-        if(!response.ok){setReservationResult('failed');return}
+        if(!response.ok){const failure=await response.json().catch(()=>null);if(typeof failure?.error==='string')setReservationMessage(failure.error);setReservationResult('failed');return}
         payload=await response.json()
       }
       if(!payload||typeof payload!=='object'||!('reservation' in payload)||!payload.reservation){
@@ -287,7 +291,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
                 <span className="block font-semibold text-white">{address.full_name}{address.is_default&&<span className="ml-2 text-xs text-amber-300">Default</span>}</span>
                 <span className="block">{address.address_line1}{address.address_line2?', '+address.address_line2:''}</span>
                 {address.landmark&&<span className="block">{address.landmark}</span>}
-                <span className="block">{address.city}, {address.state} {address.postal_code} · {address.country}</span>
+                <span className="block">{address.city}, {address.state} {address.postal_code} · {shippingCountryName(address.country)}</span>
                 <span className="block">{address.phone}</span>
               </span>
             </label>
@@ -309,7 +313,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
     {reservationEnabled&&isHydrated&&items.length>0&&isSignedIn&&<section className="evo-checkout-panel space-y-3">
       <h2 className="text-lg font-semibold">Delivery & charges</h2>
       
-      {reservationResult==='failed'&&<p role="alert" className="rounded-lg border border-rose-400/40 bg-rose-500/10 p-4 text-rose-100">We could not prepare your order. Check your cart and delivery details, then try again.</p>}
+      {reservationResult==='failed'&&<p role="alert" className="rounded-lg border border-rose-400/40 bg-rose-500/10 p-4 text-rose-100">{reservationMessage||'We could not prepare your order. Check your cart and delivery details, then try again.'}</p>}
       {quotePreview&&!finalOrder&&<div role="status" className="space-y-2 border border-amber-300/30 p-4">
         <h3 className="font-semibold">Delivery charge breakdown</h3>
         <p>Destination: {quotePreview.country} · Currency: {quotePreview.currency}</p>
