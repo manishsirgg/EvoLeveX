@@ -63,14 +63,14 @@ export async function validateStagedMagazine(formData:FormData,articleContent:st
     if (block.block_type==='cta' && !block.external_url) return {blocks:[],error:'CTA block '+(i+1)+' needs a destination.'}
     const ref=block.block_type==='evo_tv'?block.evo_tv_video_id:block.block_type==='evo_vault'?block.vault_product_id:block.block_type==='evo_store'?block.store_product_id:null
     if (ref!==null && !uuid.test(ref)) return {blocks:[],error:'Select valid EvoLeveX content for block '+(i+1)+'.'}
-    if (block.block_type==='image') {
+    if (block.block_type==='image' || block.block_type==='affiliate') {
       const file=formData.get('staged_image_'+block.id)
       if (file instanceof File && file.size) {
         totalUploadBytes+=file.size
         const extension=featuredImageExtension(file)
         if (file.size>DAILY_IMAGE_MAX_BYTES || !extension || !(await hasValidImageSignature(file,extension)))
           return {blocks:[],error:'Magazine image '+(i+1)+' must be a valid JPG, PNG or WebP of 5 MB or less.'}
-      } else if (!block.image_url) return {blocks:[],error:'Add an image or image URL for block '+(i+1)+'.'}
+      } else if (block.block_type==='image' && !block.image_url) return {blocks:[],error:'Add an image or image URL for block '+(i+1)+'.'}
     }
     blocks.push(block)
   }
@@ -85,7 +85,7 @@ export async function saveStagedMagazine(supabase:Db,articleId:string,blocks:Sta
   let failure:string|null=null
   for (const block of blocks) {
     let image=block.image_url||null
-    if (block.block_type==='image') {
+    if (block.block_type==='image' || block.block_type==='affiliate') {
       const file=formData.get('staged_image_'+block.id)
       if (file instanceof File && file.size) {
         const extension=featuredImageExtension(file)
