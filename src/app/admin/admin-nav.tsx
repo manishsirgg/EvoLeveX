@@ -12,6 +12,7 @@ const links = [
   { href: '/admin/store', label: 'Evo Store' },
   { href: '/admin/newsletter', label: 'Newsletter' },
   { href: '/admin/payments/webhooks', label: 'Payments / Webhooks' },
+  { href: '/admin/commerce/tax', label: 'Tax & Invoicing' },
 ]
 
 export function AdminNav() {
