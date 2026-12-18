@@ -30,7 +30,7 @@ export default async function AdminDashboard(){
    </div>
   </section>
   <section aria-labelledby="commerce-title" className="space-y-4">
-   <h2 id="commerce-title" className="text-xs font-semibold uppercase tracking-[.18em] text-zinc-400">Commerce & payments</h2>
+   <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="commerce-title" className="text-xs font-semibold uppercase tracking-[.18em] text-zinc-400">Commerce & payments</h2><Link href="/admin/commerce/audit" className="text-sm font-semibold text-amber-300">Commerce audit & invoice drafts →</Link></div>
    <div className="grid gap-4 xl:grid-cols-2">
     <Module title="Evo Store" eyebrow="Physical commerce" description="Manage merchandise, variants, inventory and catalogue publication." metrics={[{label:'Products',value:s.store},{label:'Drafts',value:s.draftStore},{label:'Published',value:s.publishedStore}]} href="/admin/store" action="Manage Store" secondary={{href:'/admin/store/readiness',label:'Catalog readiness'}}/>
     <Module title="Store orders" eyebrow="Fulfilment" description="Review physical orders, payment status and shipment records." metrics={[{label:'All Store orders',value:s.storeOrders},{label:'Paid orders',value:s.paidStore},{label:'Pending orders',value:s.pendingStore}]} href="/admin/store/orders" action="Manage orders"/>
