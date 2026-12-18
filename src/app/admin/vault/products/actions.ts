@@ -46,7 +46,7 @@ async function removeOwnedCover(supabase: Awaited<ReturnType<typeof createClient
   return !result.error
 }
 
-async function mutate(id: string | null, data: FormData, redirectAfterSave = true): Promise<VaultActionState & { productId?: string }> {
+async function mutate(id: string | null, data: FormData, redirectAfterSave = true): Promise<VaultActionState & { productId?: string; warning?: string }> {
   await requireAdmin()
   const supabase = await createClient()
   const kind = text(data, 'kind') as VaultKind
