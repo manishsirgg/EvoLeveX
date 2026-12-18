@@ -2,7 +2,9 @@
 
 import Link from 'next/link'
 import {StorePurchaseSteps} from './store-purchase-steps'
-import {StorePayButton} from './store-pay-button'
+import {StorePayButton,type StorePaymentOutcome} from './store-pay-button'
+import {StorePaymentResult} from './store-payment-outcome'
+import type {StoreCartItem} from '@/lib/store-cart'
 import {useActionState,useEffect,useRef,useState} from 'react'
 import {useRouter} from 'next/navigation'
 import {addShippingAddress,updateShippingAddress,type AddressActionResult} from '@/app/account/addresses/actions'
@@ -11,7 +13,7 @@ import {useStoreCart} from './store-cart-provider'
 import type {SupportedCurrency} from '@/lib/currency'
 import type {ResolvedStoreCartLine,StoreCartSummary} from '@/lib/store-cart-resolver'
 import {assessStoreCheckoutReadiness} from '@/lib/store-checkout-readiness'
-import {getStoreCheckoutAttemptKey} from '@/lib/store-checkout-attempt-key'
+import {getStoreCheckoutAttemptKey,clearStoreCheckoutAttemptKey} from '@/lib/store-checkout-attempt-key'
 
 type Resolution={lines:ResolvedStoreCartLine[];summary:StoreCartSummary}
 type ShippingAddressSummary={id:string;is_default:boolean;full_name:string;phone:string;address_line1:string;address_line2:string|null;landmark:string|null;city:string;state:string;postal_code:string;country:string}
@@ -53,8 +55,10 @@ function CheckoutAddressForm({address,onSaved,onCancel}:{address?:ShippingAddres
 }
 
 export function StoreCheckoutReview({currency,reservationEnabled,finalizationEnabled,paymentPreflightEnabled,intentClaimEnabled,customerPaymentEnabled=false,addresses,addressLoadFailed,isSignedIn}:{currency:SupportedCurrency;reservationEnabled:boolean;finalizationEnabled:boolean;paymentPreflightEnabled:boolean;intentClaimEnabled:boolean;customerPaymentEnabled?:boolean;addresses:ShippingAddressSummary[];addressLoadFailed:boolean;isSignedIn:boolean}) {
-  const {items,isHydrated}=useStoreCart()
+  const {items,isHydrated,clearPurchasedItems}=useStoreCart()
   const router=useRouter()
+  const [paymentOutcome,setPaymentOutcome]=useState<StorePaymentOutcome|null>(null)
+  const purchasedItems=useRef<StoreCartItem[]>([])
   const [addressId,setAddressId]=useState('')
   const [addressEditor,setAddressEditor]=useState<'add'|string|null>(null)
   const [addressNotice,setAddressNotice]=useState('')
@@ -113,6 +117,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
       reservationAttempt.current={fingerprint,key:getStoreCheckoutAttemptKey('reservation',fingerprint)}
     }
     let idempotencyKey=reservationAttempt.current.key
+    purchasedItems.current=items.map(item=>({...item}))
     setSubmitting(true)
     setReservationResult('idle')
     setQuoteError(false)
@@ -249,6 +254,16 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
       setClaimStatus('reserved')
     }catch{setClaimStatus('unavailable')}
   }
+  function paymentFinished(outcome:StorePaymentOutcome){
+    if(!finalOrder)return
+    if(outcome==='paid'){
+      clearPurchasedItems(purchasedItems.current)
+      if(reservationAttempt.current)clearStoreCheckoutAttemptKey('reservation',reservationAttempt.current.fingerprint)
+      clearStoreCheckoutAttemptKey('intent',finalOrder.order_id)
+    }
+    setPaymentOutcome(outcome)
+  }
+  if(paymentOutcome&&finalOrder)return <StorePaymentResult outcome={paymentOutcome} order={finalOrder}/>
   return <main className="evo-purchase evo-checkout-page">
     <header className="store-cart-heading"><p className="section-index">Evo Store · Checkout</p><h1>Checkout</h1><p>{customerPaymentEnabled&&reservationEnabled?'Review your delivery details and final total before paying.':reservationEnabled?'Review your delivery details. Payment is currently unavailable.':'Checkout is currently unavailable. You can still review your items.'}</p></header>
     <StorePurchaseSteps current={finalOrder?'payment':'delivery'} />
@@ -292,9 +307,9 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
       {!reservationEnabled&&<p className="text-xs text-amber-200">Checkout reservations and payment remain unavailable. You can still save delivery details.</p>}
     </section>}
     {reservationEnabled&&isHydrated&&items.length>0&&isSignedIn&&<section className="evo-checkout-panel space-y-3">
-      <h2 className="text-lg font-semibold">Review delivery & charges</h2>
-      {reservationResult==='created'&&<p role="status" className="text-amber-300">Delivery details reserved.</p>}
-      {reservationResult==='failed'&&<p role="alert">Reservation failed. Review your cart and shipping details.</p>}
+      <h2 className="text-lg font-semibold">Delivery & charges</h2>
+      
+      {reservationResult==='failed'&&<p role="alert" className="rounded-lg border border-rose-400/40 bg-rose-500/10 p-4 text-rose-100">We couldn't prepare your order. Check your cart and delivery details, then try again.</p>}
       {quotePreview&&!finalOrder&&<div role="status" className="space-y-2 border border-amber-300/30 p-4">
         <h3 className="font-semibold">Delivery charge breakdown</h3>
         <p>Destination: {quotePreview.country} · Currency: {quotePreview.currency}</p>
@@ -304,30 +319,30 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
         <p>Shipping tax and final total will be confirmed before payment.</p>
       </div>}
       {(submitting||reviewingQuote||finalizing||preflightStatus==='checking'||claimStatus==='claiming')&&<p role="status">Preparing your secure checkout…</p>}
-      {quoteError&&reservationResult==='created'&&<p role="alert">Delivery charges could not be calculated. Please retry before proceeding to payment.</p>}
+      {quoteError&&reservationResult==='created'&&<p role="alert" className="rounded-lg border border-rose-400/40 bg-rose-500/10 p-4 text-rose-100">Delivery charges could not be calculated. Please retry before proceeding to payment.</p>}
       {quoteError&&checkoutId&&<button type="button" className="button-secondary px-4 py-3" disabled={submitting||reviewingQuote} onClick={()=>void reserveOrder()}>Retry delivery charges</button>}
       {finalizationEnabled&&quotePreview&&checkoutId&&!finalOrder&&(!customerPaymentEnabled||finalError)&&<button type="button" className="button-primary px-4 py-3" disabled={finalizing||submitting||reviewingQuote} onClick={()=>void finalizeOrder()}>{finalizing?'Finalizing…':'Confirm order total'}</button>}
-      {finalError&&<p role="alert">Final order charges are unavailable or have changed. No payment was initiated.</p>}
+      {finalError&&<p role="alert" className="rounded-lg border border-rose-400/40 bg-rose-500/10 p-4 text-rose-100">Final order charges are unavailable or have changed. No payment was initiated.</p>}
       {intentClaimEnabled&&finalOrder&&preflightStatus==='reviewed'&&(!customerPaymentEnabled||claimStatus==='unavailable')&&<div className="space-y-2">
         <button type="button" className="button-secondary px-4 py-3" disabled={submitting||reviewingQuote||finalizing||claimStatus==='claiming'||claimStatus==='reserved'} onClick={()=>void claimPaymentIntent()}>{claimStatus==='claiming'?'Reserving intent…':'Retry payment preparation'}</button>
         {claimStatus==='reserved'&&<p role="status">Internal intent reserved.</p>}
-        {claimStatus==='unavailable'&&<p role="alert">Intent reservation could not be confirmed. No charge was attempted.</p>}
+        {claimStatus==='unavailable'&&<p role="alert" className="rounded-lg border border-rose-400/40 bg-rose-500/10 p-4 text-rose-100">Payment could not be prepared. No charge was attempted.</p>}
       </div>}
       {paymentPreflightEnabled&&finalOrder&&(!customerPaymentEnabled||preflightStatus==='unavailable')&&<div className="space-y-2">
         <button type="button" className="button-secondary px-4 py-3" disabled={submitting||reviewingQuote||finalizing||preflightStatus==='checking'} onClick={()=>void checkPaymentReadiness()}>{preflightStatus==='checking'?'Checking…':'Retry payment preparation'}</button>
         {preflightStatus==='reviewed'&&<p role="status">Order passed database preflight.</p>}
-        {preflightStatus==='unavailable'&&<p role="alert">Payment readiness could not be confirmed. No charge was attempted.</p>}
+        {preflightStatus==='unavailable'&&<p role="alert" className="rounded-lg border border-rose-400/40 bg-rose-500/10 p-4 text-rose-100">Payment could not be prepared. No charge was attempted.</p>}
       </div>}
       {finalOrder&&<div role="status" className="space-y-2 border border-amber-300/30 p-4">
         <h3 className="font-semibold">Final order total</h3>
-        <p>Order: {finalOrder.order_id}</p>
+        
         <p>Final amount: {finalOrder.currency} {finalOrder.amount}</p>
-        <p>This order is pending and has not been paid. No fulfilment is initiated.</p>
+        {quotePreview&&<p className="text-sm text-zinc-400">Included product tax: {quotePreview.currency} {String(quotePreview.included_product_tax)}</p>}
       </div>}
-      {reservationResult!=='created'&&<button type="button" className="button-primary px-4 py-3" disabled={!readiness?.readyForOrderAttempt||!selectedAddressDetails||addressLoadFailed||showAddressForm||submitting} onClick={()=>void reserveOrder()}>{submitting?'Preparing order…':'Review order & continue'}</button>}
+      {reservationResult!=='created'&&<button type="button" className="button-primary px-4 py-3" disabled={!readiness?.readyForOrderAttempt||!selectedAddressDetails||addressLoadFailed||showAddressForm||submitting} onClick={()=>void reserveOrder()}>{submitting?'Preparing order…':'Continue to payment'}</button>}
     </section>}
     <section className="evo-checkout-panel space-y-3"><h2 className="text-lg font-semibold">Payment</h2><p className="text-sm text-zinc-400">Review the final total before authorizing payment.</p><div className="flex flex-wrap gap-3"><Link className="button-secondary px-4 py-3" href="/store/cart">Back to cart</Link>
-      {customerPaymentEnabled&&finalOrder&&claimStatus==='reserved'?<StorePayButton key={finalOrder.order_id} order={finalOrder}/>:<button type="button" disabled className="button-primary px-4 py-3 opacity-40">{customerPaymentEnabled?'Complete order review first':'Payment currently unavailable'}</button>}</div>
+      {customerPaymentEnabled&&finalOrder&&claimStatus==='reserved'?<StorePayButton key={finalOrder.order_id} order={finalOrder} onOutcome={paymentFinished}/>:<button type="button" disabled className="button-primary px-4 py-3 opacity-40">{customerPaymentEnabled?'Prepare order first':'Payment currently unavailable'}</button>}</div>
     </section></div><aside className="evo-checkout-aside">      {quote&&<section className="evo-checkout-summary" aria-label="Order summary">
         <h2 className="text-xl font-semibold">Order summary</h2>
         {quote.lines.map(line=><div key={line.variantId} className="flex justify-between gap-4 border-b border-white/10 py-3">
@@ -335,9 +350,9 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
           <span>{line.lineTotal?.formatted??'Not available'}</span>
         </div>)}
         <p className="font-semibold">Items subtotal: {quote.summary.subtotal.formatted}</p>
-        <p className="text-sm text-zinc-400">Currency: {quote.summary.currency}. Shipping and applicable tax are reviewed before payment.</p>
+        <p className="text-sm text-zinc-400">Currency: {quote.summary.currency}. Shipping and applicable taxes are calculated before payment.</p>
         {readiness&&!readiness.readyForOrderAttempt&&<p role="alert" className="text-amber-300">Some items are not eligible for checkout. Please review your cart.</p>}
-        {readiness?.readyForOrderAttempt&&<p className="text-amber-300">{reservationEnabled?'Items are eligible for order review.':'Items are eligible, but checkout is currently unavailable.'}</p>}
+        {readiness?.readyForOrderAttempt&&!reservationEnabled&&<p className="text-amber-300">Checkout is currently unavailable.</p>}
       {quotePreview&&<div className="border-t border-white/10 pt-3">{Number(quotePreview.shipping_before_any_applicable_shipping_tax)===0?<p>Shipping included</p>:<p>Shipping: {quotePreview.currency} {String(quotePreview.shipping_before_any_applicable_shipping_tax)}</p>}</div>}
         {finalOrder&&<div className="evo-checkout-final"><span>Final total</span><strong>{finalOrder.currency} {finalOrder.amount}</strong></div>}
       </section>}

@@ -5,6 +5,8 @@ import { notFound, redirect } from 'next/navigation'
 
 import { createClient } from '@/lib/supabase/server'
 import { getCustomerOrder, isExpiredCheckout, orderReference } from '@/lib/customer-orders'
+import {OrderStatusRefresh} from '../order-status-refresh'
+import {customerOrderOutcome} from '@/lib/customer-order-outcome'
 import { dateTime, Definition, money, StatusBadge } from '../order-ui'
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -20,6 +22,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
     <div role="alert" className="border border-amber-300/20 bg-amber-300/[0.05] p-5 text-sm text-amber-100">This order could not be loaded. Refresh the page or try again shortly.</div>
   </section>
   const order = result.data
+  const physical = order.items.some(i=>i.source==='store')
+  const outcome = customerOrderOutcome({status:order.status,payment_status:order.payment_status,expired:isExpiredCheckout(order),physical})
   const shipping = process.env.STORE_MANUAL_FULFILMENT_ENABLED==='true' && order.items.some(i=>i.source==='store') ? await getStoreShipment(supabase,order.id) : null
 
   return <section aria-labelledby="order-title" className="space-y-8">
@@ -33,12 +37,17 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         : <><StatusBadge value={order.status} /><StatusBadge value={order.payment_status} /></>}</div>
     </div>
 
+    <section role={outcome.tone==='danger'?'alert':'status'} className={'rounded-lg border p-5 sm:p-6 '+(outcome.tone==='success'?'border-emerald-400/40 bg-emerald-400/10':outcome.tone==='danger'?'border-rose-400/40 bg-rose-400/10':outcome.tone==='warning'?'border-amber-300/40 bg-amber-300/10':'border-white/15 bg-zinc-900/50')}>
+      <h2 className="text-xl font-semibold text-white">{outcome.title}</h2>
+      <p className="mt-2 text-sm text-zinc-200">{outcome.message}</p>
+      {outcome.tone==='warning'&&<OrderStatusRefresh/>}
+    </section>
     <div className="grid gap-6 xl:grid-cols-2">
       <section aria-labelledby="summary-heading" className="border border-white/10 bg-zinc-900/50 p-5 sm:p-6">
         <h2 id="summary-heading" className="text-lg font-semibold text-white">Order summary</h2>
         <dl className="mt-4"><Definition term="Currency">{order.currency}</Definition><Definition term="Subtotal">{money(order.subtotal, order.currency)}</Definition>
           <Definition term="Discount">−{money(order.discount_amount, order.currency)}</Definition><Definition term="Shipping">{money(order.shipping_amount, order.currency)}</Definition>
-          <Definition term="Tax">{money(order.tax_amount, order.currency)}</Definition><Definition term="Total" strong>{money(order.total_amount, order.currency)}</Definition></dl>
+          <Definition term={physical?'Additional tax':'Tax'}>{money(order.tax_amount, order.currency)}</Definition><Definition term="Total" strong>{money(order.total_amount, order.currency)}</Definition></dl>
       </section>
 
       <section aria-labelledby="payment-heading" className="border border-white/10 bg-zinc-900/50 p-5 sm:p-6">
@@ -49,7 +58,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           return <dl key={`${payment.provider}-${index}`}>
             <Definition term="Provider">{payment.provider === 'razorpay' ? 'Razorpay' : 'Online payment'}</Definition>
             <Definition term="Status"><StatusBadge value={payment.status} /></Definition>
-            <Definition term="Paid amount">{money(payment.amount, payment.currency)}</Definition>
+            <Definition term={payment.paid_at?'Paid amount':'Payment amount'}>{money(payment.amount, payment.currency)}</Definition>
             {payment.paid_at ? <Definition term="Paid">{dateTime(payment.paid_at)}</Definition> : null}
             {refunded ? <><Definition term={fullRefund ? 'Refunded in full' : 'Partially refunded'} strong>{money(payment.refunded_amount, payment.currency)}</Definition>
               {payment.refunded_at ? <Definition term="Refunded">{dateTime(payment.refunded_at)}</Definition> : null}</> : null}
@@ -58,7 +67,19 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       </section>
     </div>
 
-    {shipping&&<section className="space-y-4 border border-white/10 p-5"><h2 className="text-xl font-semibold">Shipment tracking</h2><StoreShipmentSummary {...shipping}/></section>}
+    {physical&&order.shipping_address_line1&&<section className="space-y-3 border border-white/10 bg-zinc-900/50 p-5">
+      <h2 className="text-xl font-semibold">Delivery address</h2>
+      <address className="not-italic text-sm leading-6 text-zinc-200">
+        {order.shipping_name&&<p className="font-semibold">{order.shipping_name}</p>}
+        <p>{order.shipping_address_line1}</p>
+        {order.shipping_address_line2&&<p>{order.shipping_address_line2}</p>}
+        {order.shipping_landmark&&<p>{order.shipping_landmark}</p>}
+        <p>{[order.shipping_city,order.shipping_state,order.shipping_postal_code].filter(Boolean).join(', ')}</p>
+        {order.shipping_country&&<p>{order.shipping_country}</p>}
+        {order.shipping_phone&&<p>{order.shipping_phone}</p>}
+      </address>
+    </section>}
+    {physical&&(shipping?.shipment||(order.status==='confirmed'&&order.payment_status==='paid'))&&<section className="space-y-4 border border-white/10 p-5"><h2 className="text-xl font-semibold">Shipment tracking</h2>{shipping?<StoreShipmentSummary {...shipping}/>:<p className="text-sm text-zinc-400">Awaiting fulfilment. Tracking details will appear when available.</p>}</section>}
     <section aria-labelledby="items-heading">
       <h2 id="items-heading" className="text-xl font-semibold text-white">Items</h2>
       <ul className="mt-4 divide-y divide-white/10 border border-white/10 bg-zinc-900/50">{order.items.map((item) => {

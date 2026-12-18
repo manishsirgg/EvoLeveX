@@ -10,8 +10,8 @@ export function money(amount: number | string, currency: string) {
 export function dateTime(value: string) {
   const date = new Date(value)
   return Number.isNaN(date.valueOf()) ? 'Unavailable' : new Intl.DateTimeFormat('en', {
-    dateStyle: 'medium', timeStyle: 'short',
-  }).format(date)
+    dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC',
+  }).format(date) + ' UTC'
 }
 
 export function StatusBadge({ value }: { value: string }) {

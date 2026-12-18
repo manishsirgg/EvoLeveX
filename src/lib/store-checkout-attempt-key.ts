@@ -19,3 +19,12 @@ export function getStoreCheckoutAttemptKey(kind:'reservation'|'intent',fingerpri
  try{sessionStorage.setItem(storageKey,JSON.stringify({fingerprint,key}))}catch{}
  return key
 }
+
+/** Only confirmed payment may retire matching browser retry keys. */
+export function clearStoreCheckoutAttemptKey(kind:'reservation'|'intent',fingerprint:string):void{
+ const storageKey='evo-store-v1-attempt-'+kind
+ try{
+  const previous=sessionStorage.getItem(storageKey)
+  if(previous&&JSON.parse(previous)?.fingerprint===fingerprint)sessionStorage.removeItem(storageKey)
+ }catch{/* No effect on payment or order authority. */}
+}

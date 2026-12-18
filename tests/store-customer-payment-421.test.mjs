@@ -12,7 +12,8 @@ test('customer payment is gated and uses canonical confirmation',()=>{
  assert.ok(verify.indexOf('await fetchRazorpayPayment(')<verify.indexOf("rpc('confirm_server_store_capture'"))
  const ui=read('src/components/store/store-pay-button.tsx')
  assert.ok(ui.includes('toRazorpaySubunits(order.amount,order.currency)'))
- assert.ok(ui.includes('Do not pay again'))
+ assert.ok(read('src/components/store/store-payment-outcome.tsx').includes('Do not pay again'))
+ assert.ok(ui.indexOf("v.paymentStatus!=='paid'")<ui.indexOf("onOutcome('paid')"))
 })
 test('capture and refund routing isolates physical orders',()=>{
  const capture=read('src/lib/razorpay-captured-payment-reconciliation.ts')
