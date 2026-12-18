@@ -1369,9 +1369,9 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
 @media(prefers-reduced-motion:reduce) { .auth-premium *, .member-premium * { transition:none!important; } }
 
 
-/* Compact desktop density: normal browser zoom, relative typography and spacing.
+/* Compact desktop density: relative typography and spacing.
    Preserve default root size and touch controls on smaller/coarse-pointer screens.
-   Percentages respect the user's browser font preference; no CSS zoom or transform. */
+   Percentages respect the user's browser font preference; avoid forced scaling. */
 @media (min-width: 1024px) and (pointer: fine) {
   html { font-size: 87.5%; }
   :root { --content-width: 104rem; }
