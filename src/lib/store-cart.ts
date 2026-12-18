@@ -63,3 +63,14 @@ export function serializeStoreCart(items: StoreCartItem[]): string | null {
   const serialized = JSON.stringify({ version: STORE_CART_VERSION, items: normalized })
   return new TextEncoder().encode(serialized).byteLength <= STORE_CART_MAX_BYTES ? serialized : null
 }
+
+/** Remove only purchased quantities; keep unrelated items and later additions. */
+export function subtractPurchasedStoreItems(current: StoreCartItem[], purchased: StoreCartItem[]): StoreCartItem[] {
+  const normalized = normalizeStoreCartItems(purchased)
+  if (!normalized) return current
+  const quantities = new Map(normalized.map(item => [item.variant_id, item.quantity]))
+  return current.flatMap(item => {
+    const quantity = Math.max(0, item.quantity - (quantities.get(item.variant_id) ?? 0))
+    return quantity > 0 ? [{ ...item, quantity }] : []
+  })
+}

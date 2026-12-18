@@ -3,7 +3,7 @@ import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 export const ORDER_LIST_COLUMNS = 'id,status,payment_status,total_amount,currency,created_at,checkout_expires_at,checkout_expired_at'
-export const ORDER_DETAIL_COLUMNS = 'id,status,payment_status,subtotal,discount_amount,shipping_amount,tax_amount,total_amount,currency,created_at,checkout_expires_at,checkout_expired_at'
+export const ORDER_DETAIL_COLUMNS = 'id,status,payment_status,subtotal,discount_amount,shipping_amount,tax_amount,total_amount,currency,created_at,checkout_expires_at,checkout_expired_at,shipping_name,shipping_phone,shipping_address_line1,shipping_address_line2,shipping_landmark,shipping_city,shipping_state,shipping_postal_code,shipping_country'
 export const ORDER_ITEM_COLUMNS = 'id,source,vault_product_id,product_name_snapshot,sku_snapshot,quantity,unit_price,discount_amount,total_price'
 export const PAYMENT_COLUMNS = 'provider,status,amount,currency,refunded_amount,paid_at,refunded_at'
 export const ACCESS_COLUMNS = 'vault_product_id,status,expires_at,revoked_at'
@@ -46,6 +46,15 @@ export type CustomerOrderDetail = CustomerOrder & {
   discount_amount: number | string
   shipping_amount: number | string
   tax_amount: number | string
+  shipping_name: string | null
+  shipping_phone: string | null
+  shipping_address_line1: string | null
+  shipping_address_line2: string | null
+  shipping_landmark: string | null
+  shipping_city: string | null
+  shipping_state: string | null
+  shipping_postal_code: string | null
+  shipping_country: string | null
   items: CustomerOrderItem[]
   payments: CustomerPayment[]
   activeVaultProductIds: Set<string>

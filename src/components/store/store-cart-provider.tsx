@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 
 import {
-  isStoreVariantId, parseStoreCartPayload, serializeStoreCart, STORE_CART_MAX_LINES, STORE_CART_MAX_QUANTITY,
+  isStoreVariantId, parseStoreCartPayload, serializeStoreCart, subtractPurchasedStoreItems, STORE_CART_MAX_LINES, STORE_CART_MAX_QUANTITY,
   STORE_CART_STORAGE_KEY, type StoreCartItem,
 } from '@/lib/store-cart'
 
@@ -21,6 +21,7 @@ type StoreCartContextValue = {
   addItem: (variantId: string, quantity?: number) => StoreCartMutationResult
   setQuantity: (variantId: string, quantity: number) => StoreCartMutationResult
   removeItem: (variantId: string) => StoreCartMutationResult
+  clearPurchasedItems: (purchased: StoreCartItem[]) => void
   clearCart: () => StoreCartMutationResult
 }
 
@@ -112,10 +113,15 @@ export function StoreCartProvider({ children }: { children: React.ReactNode }) {
     itemsRef.current = []; setItems([]); persist([]); return 'cleared'
   }, [persist])
 
+  const clearPurchasedItems = useCallback((purchased: StoreCartItem[]) => {
+    const next = subtractPurchasedStoreItems(itemsRef.current, purchased)
+    itemsRef.current = next; setItems(next); persist(next)
+  }, [persist])
+
   const value = useMemo(() => ({ items, drawerOpen, drawerVersion, toggleDrawer, closeDrawer, lineCount: items.length,
     itemCount: items.reduce((sum, item) => sum + item.quantity, 0), isHydrated, storageError,
-    addItem, setQuantity, removeItem, clearCart,
-  }), [items, drawerOpen, drawerVersion, toggleDrawer, closeDrawer, isHydrated, storageError, addItem, setQuantity, removeItem, clearCart])
+    addItem, setQuantity, removeItem, clearCart, clearPurchasedItems,
+  }), [items, drawerOpen, drawerVersion, toggleDrawer, closeDrawer, isHydrated, storageError, addItem, setQuantity, removeItem, clearCart, clearPurchasedItems])
   return <StoreCartContext.Provider value={value}>{children}</StoreCartContext.Provider>
 }
 
