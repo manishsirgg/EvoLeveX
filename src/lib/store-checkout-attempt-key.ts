@@ -3,11 +3,11 @@
  * This stores NO credentials or payment data; failures fall back to memory only.
  */
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-export function getStoreCheckoutAttemptKey(kind:'reservation'|'intent',fingerprint:string):string{
+export function getStoreCheckoutAttemptKey(kind:'reservation'|'intent',fingerprint:string,renew=false):string{
  const storageKey='evo-store-v1-attempt-'+kind
  try{
   const previous=sessionStorage.getItem(storageKey)
-  if(previous){
+  if(previous&&!renew){
    const value:unknown=JSON.parse(previous)
    if(value&&typeof value==='object'&&!Array.isArray(value)
     &&'fingerprint' in value&&'key' in value
