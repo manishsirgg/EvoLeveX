@@ -119,12 +119,6 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
           <label className="flex gap-3 text-sm"><input name="certificate_available" type="checkbox" className="accent-amber-300" />Certificate available</label>
         </div></div>}
       </section>
-    {step === 2 ? <section className="mt-7 space-y-6">
-      <div className="border border-amber-300/20 bg-zinc-950/40 p-5 sm:p-7"><h2 className="text-xl font-semibold">Upload files and product images</h2><p className="mt-2 text-sm text-zinc-400">The product is saved as a private draft so files can be securely attached. It will not appear in the public store until you publish it.</p></div>
-      {productId && kind === "book" ? <BookPdfManager productId={productId} assets={[]} hasError={false} /> : null}
-      {productId ? <ProductGalleryManager productId={productId} images={[]} hasError={false} /> : null}
-    </section> : null}
-
     <section hidden={step !== 3} className="mt-7 border border-white/10 bg-zinc-950/40 p-5 sm:p-7">
       <h2 className="text-xl font-semibold">SEO and publishing</h2>
       <div className="mt-6 grid gap-6 md:grid-cols-2">
@@ -138,6 +132,13 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
       {!productId ? <p className="mt-3 text-xs text-amber-200">Complete the previous steps and save the draft before publishing.</p> : null}
     </section>
     </form>
+
+    {step === 2 ? <section className="mt-7 space-y-6">
+      <div className="border border-amber-300/20 bg-zinc-950/40 p-5 sm:p-7"><h2 className="text-xl font-semibold">Upload files and product images</h2><p className="mt-2 text-sm text-zinc-400">Your product is safely saved as a private draft. Upload its protected PDFs and supporting images here. You can return to previous steps without losing the draft.</p></div>
+      {productId && kind === "book" ? <BookPdfManager productId={productId} assets={[]} hasError={false} /> : null}
+      {productId ? <ProductGalleryManager productId={productId} images={[]} hasError={false} /> : null}
+      {!productId ? <p role="alert" className="border border-amber-300/30 p-4 text-sm text-amber-200">Save the product details before uploading files.</p> : null}
+    </section> : null}
 
     <div className="mt-7 flex flex-wrap justify-between gap-3 border-t border-white/10 pt-5">
       <button type="button" disabled={pending || step === 0} onClick={() => setStep(value => Math.max(0, value - 1))} className="button-secondary px-5 py-3 text-sm font-bold">Back</button>
