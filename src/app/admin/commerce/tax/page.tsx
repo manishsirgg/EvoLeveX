@@ -25,6 +25,7 @@ export default async function CommerceTaxPage({searchParams}:{searchParams:Promi
  const result=(await searchParams).result
  return <section className="space-y-6">
   <div><Link href="/admin" className="text-sm font-semibold text-amber-300">← Dashboard</Link><h1 className="mt-3 text-3xl font-semibold">Tax & invoicing</h1><p className="mt-2 text-sm text-zinc-400">Shared supplier details and draft tax classifications for Store, Vault and future courses.</p></div>
+  <Link href="/admin/commerce/audit" className="text-sm font-semibold text-amber-300">Review commerce audit and order invoice drafts →</Link>
   <p role="status" className="rounded-lg border border-amber-300/30 p-4 text-sm text-amber-200">Draft configuration only. Changes here do not change checkout taxes, authorize international sales, or issue tax invoices.</p>
   {result==='supplier_saved'||result==='classification_saved'?<p role="status" className="rounded-md border border-emerald-400/30 p-4 text-emerald-200">Configuration saved.</p>:result==='save_failed'?<p role="alert" className="rounded-md border border-rose-400/30 p-4 text-rose-200">Could not save. Check field formats, duplicate scopes and database availability.</p>:null}
   {error||!supplier?<p role="alert" className="rounded-md border border-rose-400/30 p-5 text-rose-200">Invoicing settings are unavailable. Complete the database setup before editing.</p>:<>
