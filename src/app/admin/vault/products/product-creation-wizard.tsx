@@ -49,7 +49,9 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
 
   function continueToFiles() {
     startTransition(async () => {
-      if (await saveDraft()) setStep(2)
+      if (await saveDraft() && productId) {
+        router.push("/admin/vault/products/" + productId + "/edit?step=files")
+      }
     })
   }
 
