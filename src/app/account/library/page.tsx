@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { VaultBookDownload } from '@/components/vault/vault-book-download'
+import { VaultBookReader } from '@/components/vault/vault-book-reader'
 import { createClient } from '@/lib/supabase/server'
 import { getVaultLibrary } from '@/lib/vault-access'
 
@@ -17,7 +18,7 @@ export default async function LibraryPage() {
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-amber-300">Your collection</p>
         <h1 id="library-title" className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">My Library</h1>
-        <p className="mt-3 max-w-2xl text-base leading-7 text-zinc-400">Your owned Evo Vault digital books, ready when you are.</p>
+        <p className="mt-3 max-w-2xl text-base leading-7 text-zinc-400">Your owned Evo Vault digital books. Read them here or download a copy whenever you need.</p>
       </div>
 
       {library.hasError ? (
@@ -27,7 +28,7 @@ export default async function LibraryPage() {
       ) : library.books.length === 0 ? (
         <div className="border border-white/10 bg-zinc-900/50 p-8 sm:p-10">
           <h2 className="text-xl font-semibold text-white">Your next chapter starts here.</h2>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-zinc-400">Books you purchase from Evo Vault will appear here for secure download.</p>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-zinc-400">Books you purchase from Evo Vault will appear here to read online or download securely.</p>
           <Link href="/vault" className="button-light mt-6 inline-flex px-5 py-3 text-sm">Explore Evo Vault</Link>
         </div>
       ) : (
@@ -47,8 +48,12 @@ export default async function LibraryPage() {
                 <p className="mt-3 text-xs text-zinc-500">Added {new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date(book.grantedAt))}</p>
                 {book.assets.length === 1 ? (
                   <div className="mt-auto pt-5">
+                    <div className="space-y-2">
+                    <VaultBookReader assetId={book.assets[0].assetId}
+                      legacyProductId={book.assets[0].legacyProductId} title={book.assets[0].title} />
                     <VaultBookDownload assetId={book.assets[0].assetId}
                       legacyProductId={book.assets[0].legacyProductId} title={book.assets[0].title} />
+                  </div>
                   </div>
                 ) : book.assets.length > 1 ? (
                   <section aria-label={`Included files for ${book.name}`} className="mt-5 border-t border-white/10 pt-4">
@@ -60,7 +65,10 @@ export default async function LibraryPage() {
                             <p className="text-sm font-medium leading-5 text-zinc-100">{asset.title}</p>
                             {asset.isPrimary ? <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-amber-300">Primary book</span> : null}
                           </div>
-                          <VaultBookDownload assetId={asset.assetId} title={asset.title} label="Download file" />
+                          <div className="space-y-2">
+                            <VaultBookReader assetId={asset.assetId} title={asset.title} />
+                            <VaultBookDownload assetId={asset.assetId} title={asset.title} label="Download file" />
+                          </div>
                         </li>
                       ))}
                     </ul>
