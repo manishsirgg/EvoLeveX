@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import {parseBillingEvidence} from '@/lib/commerce-billing-evidence'
 import { vaultPurchasesEnabled } from '@/lib/launch-commerce'
 
 import {
@@ -42,11 +43,13 @@ export async function POST(request: NextRequest) {
   }
 
   if (!body || typeof body !== 'object' || Array.isArray(body)
-    || Object.keys(body).length !== 1 || !('orderId' in body)
-    || typeof body.orderId !== 'string' || !UUID.test(body.orderId)) {
+    || Object.keys(body).length !== 2 || !('orderId' in body)
+    || !('billing' in body) || typeof body.orderId !== 'string' || !UUID.test(body.orderId)) {
     return json({ error: 'Invalid request body' }, 400)
   }
 
+  const billing=parseBillingEvidence(body.billing)
+  if(!billing)return json({error:'Enter valid billing details before payment.'},400)
   const supabase = await createClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   if (authError || !user) return json({ error: 'Authentication required' }, 401)
@@ -59,8 +62,8 @@ export async function POST(request: NextRequest) {
   const keyId = process.env.RAZORPAY_KEY_ID
   if (!keyId || !process.env.RAZORPAY_KEY_SECRET) return json({ error: 'Unable to prepare payment' }, 503)
 
-  const { data, error } = await service.rpc('reserve_server_vault_payment', { p_order_id: body.orderId, p_user_id: user.id })
-  if (error) return json({ error: 'Unable to prepare payment' }, 409)
+  const { data, error } = await service.rpc('reserve_server_vault_payment_with_billing', { p_order_id: body.orderId, p_user_id: user.id, p_billing:billing })
+  if (error) return json({ error: 'Unable to prepare payment. If billing details were already reserved, use the same details or wait for this checkout to expire.' }, 409)
 
   const reservation = (Array.isArray(data) ? data[0] : data) as Reservation | null
   if (!reservation || !UUID.test(reservation.payment_id) || reservation.order_id !== body.orderId || typeof reservation.created !== 'boolean') {

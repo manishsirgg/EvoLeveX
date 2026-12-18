@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import {shippingCountries} from '@/lib/shipping-countries'
+import {indiaRegions,parseBillingEvidence,type BillingEvidence} from '@/lib/commerce-billing-evidence'
 import { useRef, useState } from 'react'
 
 import { openRazorpayCheckout } from '@/components/payments/razorpay-checkout'
@@ -46,6 +48,9 @@ export function VaultBuyNow({ productId, productName, returnPath, isAuthenticate
   const [message, setMessage] = useState('Secure checkout powered by Razorpay.')
   const [messageKind, setMessageKind] = useState<'neutral' | 'error' | 'notice'>('neutral')
   const [refreshedOrder, setRefreshedOrder] = useState<TrustedVaultOrder | null>(null)
+  const [billing,setBilling]=useState<BillingEvidence>({country:'',region:'',recipient_name:'',address_line:'',city:'',postal_code:'',gstin:''})
+  const [lockedBilling,setLockedBilling]=useState(false)
+  const setField=(key:keyof BillingEvidence,value:string)=>setBilling(prev=>({...prev,[key]:value}))
   const [paidAmount, setPaidAmount] = useState<string | null>(null)
 
   if (isOwned) {
@@ -87,6 +92,8 @@ export function VaultBuyNow({ productId, productName, returnPath, isAuthenticate
       return
     }
 
+    const validatedBilling=parseBillingEvidence(billing)
+    if(!validatedBilling){setMessageKind('error');setMessage('Enter your billing country, region, name and address (and valid Indian PIN/GSTIN where applicable).');return}
     running.current = true
     setMessageKind('neutral')
     setMessage('Preparing your secure checkout.')
@@ -119,15 +126,16 @@ export function VaultBuyNow({ productId, productName, returnPath, isAuthenticate
       }
 
       setStage('provider')
+      setLockedBilling(true)
       const providerResponse = await fetch('/api/payments/razorpay/orders', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderId: order.orderId }),
+        body: JSON.stringify({ orderId: order.orderId, billing:validatedBilling }),
       })
       const providerBody = await readJson(providerResponse)
       const providerOrder = providerResponse.ok ? parseProviderOrderResponse(providerBody) : null
       if (!providerOrder || providerOrder.orderId !== order.orderId
         || providerOrder.currency !== order.currency) {
-        throw new Error('We could not open secure payment. Please try again.')
+        throw new Error('We could not open secure payment. Retry with your original billing details; if they conflict with an existing reservation, wait for checkout expiry or contact support.')
       }
 
       setStage('checkout')
@@ -176,6 +184,7 @@ export function VaultBuyNow({ productId, productName, returnPath, isAuthenticate
   return (
     <>
       {shownAmount && <p className="vault-refreshed-price" aria-live="polite">Current checkout price <strong>{shownAmount}</strong></p>}
+      {isAuthenticated&&<fieldset disabled={busy||lockedBilling} className="my-4 space-y-3 rounded-lg border border-white/15 p-4 text-sm"><legend className="px-1 font-semibold">Billing details</legend><p className="text-zinc-400">Enter your billing location for the digital purchase. Currency selection does not set your tax location.</p><label className="block">Country<select className="mt-1 w-full rounded bg-zinc-900 p-2" value={billing.country} onChange={e=>setBilling(p=>({...p,country:e.target.value,region:'',gstin:''}))}><option value="">Select country</option>{shippingCountries.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></label><label className="block">{billing.country==='IN'?'State / union territory':'State / region'}{billing.country==='IN'?<select className="mt-1 w-full rounded bg-zinc-900 p-2" value={billing.region} onChange={e=>setField('region',e.target.value)}><option value="">Select state</option>{indiaRegions.map(([code,name])=><option key={code} value={name}>{name}</option>)}</select>:<input className="mt-1 w-full rounded bg-zinc-900 p-2" value={billing.region} maxLength={100} onChange={e=>setField('region',e.target.value)}/>}</label>{([['recipient_name','Billing name',200],['address_line','Billing address',300],['city','City',120],['postal_code',billing.country==='IN'?'PIN code':'Postal code (if applicable)',30]] as const).map(([key,label,max])=><label key={key} className="block">{label}<input className="mt-1 w-full rounded bg-zinc-900 p-2" value={billing[key]} maxLength={max} onChange={e=>setField(key,e.target.value)}/></label>)}{billing.country==='IN'&&<label className="block">GSTIN (optional, for registered business buyers)<input className="mt-1 w-full rounded bg-zinc-900 p-2" value={billing.gstin} maxLength={15} onChange={e=>setField('gstin',e.target.value)}/></label>}{lockedBilling&&<p>Billing details locked for this payment attempt.</p>}</fieldset>}
       <button className="button button-primary vault-buy-button" type="button" disabled={busy}
         aria-describedby="vault-purchase-message" onClick={handleBuy}>
         {labels[stage]}
