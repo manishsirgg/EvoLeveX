@@ -10,6 +10,7 @@ const links = [
   { href: '/admin/circle', label: 'Evo Circle' },
   { href: '/admin/vault', label: 'Evo Vault' },
   { href: '/admin/store', label: 'Evo Store' },
+  { href: '/admin/store/support', label: 'Order Support' },
   { href: '/admin/newsletter', label: 'Newsletter' },
   { href: '/admin/payments/webhooks', label: 'Payments / Webhooks' },
   { href: '/admin/commerce/tax', label: 'Tax & Invoicing' },
@@ -21,7 +22,7 @@ export function AdminNav() {
   return (
     <nav aria-label="Admin navigation" className="flex gap-1 overflow-x-auto lg:flex-col">
       {links.map((link) => {
-        const active = link.href === '/admin' ? pathname === link.href : pathname.startsWith(link.href)
+        const active = link.href === '/admin' ? pathname === link.href : pathname.startsWith(link.href) && !(link.href==='/admin/store'&&pathname.startsWith('/admin/store/support'))
         return (
           <Link key={link.href} href={link.href} aria-current={active ? 'page' : undefined}
             className={`min-w-max border-l-2 px-4 py-3 text-sm font-semibold transition-colors ${active ? 'border-amber-300 bg-white/[0.06] text-white' : 'border-transparent text-zinc-400 hover:bg-white/[0.03] hover:text-white'}`}>
