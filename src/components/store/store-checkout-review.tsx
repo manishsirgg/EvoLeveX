@@ -324,7 +324,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
         <p>Final amount: {finalOrder.currency} {finalOrder.amount}</p>
         <p>This order is pending and has not been paid. No fulfilment is initiated.</p>
       </div>}
-      {reservationResult!=='created'&&<button type="button" className="button-primary px-4 py-3" disabled={!readiness?.readyForOrderAttempt||!selectedAddressDetails||addressLoadFailed||showAddressForm||submitting||reservationResult==='created'} onClick={()=>void reserveOrder()}>{submitting?'Preparing order…':'Review order & continue'}</button>}
+      {reservationResult!=='created'&&<button type="button" className="button-primary px-4 py-3" disabled={!readiness?.readyForOrderAttempt||!selectedAddressDetails||addressLoadFailed||showAddressForm||submitting} onClick={()=>void reserveOrder()}>{submitting?'Preparing order…':'Review order & continue'}</button>}
     </section>}
     <section className="evo-checkout-panel space-y-3"><h2 className="text-lg font-semibold">Payment</h2><p className="text-sm text-zinc-400">Review the final total before authorizing payment.</p><div className="flex flex-wrap gap-3"><Link className="button-secondary px-4 py-3" href="/store/cart">Back to cart</Link>
       {customerPaymentEnabled&&finalOrder&&claimStatus==='reserved'?<StorePayButton key={finalOrder.order_id} order={finalOrder}/>:<button type="button" disabled className="button-primary px-4 py-3 opacity-40">{customerPaymentEnabled?'Complete order review first':'Payment currently unavailable'}</button>}</div>
