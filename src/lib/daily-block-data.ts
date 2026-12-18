@@ -41,8 +41,31 @@ export async function getBlockResources(blocks: DailyBlock[]): Promise<DailyBloc
   for (const [source, result] of [['Evo TV videos', videos], ['Evo Vault products', vault], ['Evo Store products', store]] as const) {
     if ('error' in result && result.error) console.error(`Failed to load magazine block resource: ${source}`, result.error)
   }
+  // Evo Store product imagery is stored in a private primary-images table.
+  // Cover URLs are frequently null; resolve signed primary images as storefront does.
+  const products = store.data ?? []
+  const missingCovers = products.filter(product => !product.cover_image_url).map(product => product.id)
+  const primaryImages = missingCovers.length
+    ? await supabase.from('evo_store_product_images')
+        .select('product_id,storage_path,is_primary,sort_order')
+        .in('product_id', missingCovers).eq('is_active', true)
+        .order('is_primary', { ascending: false }).order('sort_order', { ascending: true })
+    : {data: [], error: null}
+  if(primaryImages.error) console.error('Could not load primary Store images for magazine blocks',primaryImages.error.code)
+  const firstImage = new Map<string,string>()
+  for (const image of primaryImages.data ?? []) if (!firstImage.has(image.product_id)) firstImage.set(image.product_id,image.storage_path)
+  const entries = [...firstImage.entries()]
+  const signed = entries.length
+    ? await supabase.storage.from('evo-store-products').createSignedUrls(entries.map(entry => entry[1]), 3600)
+    : {data: [], error: null}
+  if(signed.error) console.error('Could not sign Store magazine images',signed.error)
+  const resolvedImages = new Map<string,string>()
+  entries.forEach(([id], index) => {
+    const result = signed.data?.[index]
+    if(result?.signedUrl && !result.error) resolvedImages.set(id,result.signedUrl)
+  })
   const record = <T extends { id: string }>(rows: T[] | null | undefined) => Object.fromEntries((rows ?? []).map((row) => [row.id, row]))
   const vaultProducts = (vault.data ?? []).map((row) => ({ ...row, currency: parseSupportedCurrency(row.currency) })) as VaultProduct[]
-  const storeProducts = (store.data ?? []).map((row) => ({ ...row, currency: parseSupportedCurrency(row.currency) })) as StoreProduct[]
+  const storeProducts = (store.data ?? []).map((row) => ({ ...row, cover_image_url: row.cover_image_url || resolvedImages.get(row.id) || null, currency: parseSupportedCurrency(row.currency) })) as StoreProduct[]
   return { videos: record(videos.data as EvoTvVideo[]), vaultProducts: record(vaultProducts), storeProducts: record(storeProducts) }
 }

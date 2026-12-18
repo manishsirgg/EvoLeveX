@@ -15,6 +15,10 @@ export function EditorialIntelligence({title,body,metaTitle,description,focusKey
  const paragraphs=body.split(/\n\s*\n/).filter(s=>s.trim())
  const longParagraphs=paragraphs.filter(p=>p.split(/\s+/).length>130).length
  const key=focusKeyword.trim().toLowerCase()
+ const normalize=(value:string)=>value.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')
+ const targetPhrase=normalize(key)
+ const nearBeginning=normalize(title+' '+body.slice(0,900))
+ const focusFound=Boolean(targetPhrase) && nearBeginning.includes(targetPhrase)
  const internalLinks=[...body.matchAll(/\]\((\/[^)]+|https?:\/\/(?:www\.)?evolevex\.com\/[^)]+)\)/gi)].length
  const checks=[
    {ok:!!title.trim()&&title.trim().length<=70,text:'Clear article title (ideally under 70 characters)'},
@@ -24,7 +28,7 @@ export function EditorialIntelligence({title,body,metaTitle,description,focusKey
    {ok:words>=500,text:'Substantial article content (500+ words where appropriate)'},
    {ok:internalLinks>=1,text:'At least one relevant internal link'},
    {ok:featuredImagePresent,text:'Featured image provided'},
-   ...(key?[{ok:title.toLowerCase().includes(key)||body.slice(0,600).toLowerCase().includes(key),text:'Focus phrase naturally appears near the beginning'}]:[]),
+   ...(key?[{ok:focusFound,text:'Focus phrase naturally appears near the beginning'}]:[]),
  ]
  const vocab=useMemo(()=>new Set((title+' '+body.slice(0,2800)).toLowerCase().match(/[a-z]{4,}/g)||[]),[title,body])
  const scored=useMemo(()=>suggestions.filter(x=>x.href!==('/daily/'+currentSlug)).map(item=>{
@@ -43,6 +47,7 @@ export function EditorialIntelligence({title,body,metaTitle,description,focusKey
     <div><strong className="text-sm text-white">Search readiness · {checks.filter(c=>c.ok).length}/{checks.length} checks</strong>
       <div className="mt-3 space-y-2">{checks.map(c=><p key={c.text} className="flex items-start gap-2 text-xs leading-5 text-zinc-300"><span className={c.ok?'text-emerald-300':'text-amber-300'}>{c.ok?'✓':'○'}</span>{c.text}</p>)}</div>
       <p className="mt-3 text-xs text-zinc-500">SEO title: {metaTitle.length} characters · Description: {description.length} characters.</p>
+      {key&&<p className="mt-3 rounded-lg border border-amber-300/20 bg-black/20 p-3 text-xs leading-5 text-zinc-300">Checking focus phrase: <strong className="text-amber-200">“{focusKeyword.trim()}”</strong>. {focusFound?'It appears naturally near the beginning.':'Use this exact phrase naturally in the title or opening paragraph, or change the first entry under SEO Keywords to a phrase that better reflects your article.'} This is an advisory check, not a publishing restriction.</p>}
     </div>
     <div><strong className="text-sm text-white">Readability diagnostics</strong>
       <div className="mt-3 grid grid-cols-2 gap-2">

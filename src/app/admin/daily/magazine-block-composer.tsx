@@ -16,7 +16,7 @@ const relevant: Record<DailyBlockType, string[]> = {
 }
 const blank = { block_type: 'section_heading' as DailyBlockType, position_after_paragraph: 0, sort_order: 0, heading: null, body: null, image_url: null, image_alt: null, caption: null, evo_tv_video_id: null, vault_product_id: null, store_product_id: null, external_url: null, button_label: null, affiliate_disclosure: null, metadata: {}, is_active: true }
 
-function EditorialImageManager({ imageUrl }: { imageUrl: string | null }) {
+function EditorialImageManager({ imageUrl, optionalUpload=false }: { imageUrl: string | null; optionalUpload?: boolean }) {
   const [intent, setIntent] = useState<'keep' | 'upload' | 'remove' | 'url'>(imageUrl ? 'keep' : 'upload')
   const [preview, setPreview] = useState<string | null>(imageUrl)
   const localPreview = useRef<string | null>(null)
@@ -40,7 +40,7 @@ function EditorialImageManager({ imageUrl }: { imageUrl: string | null }) {
       <button type="button" onClick={() => setIntent('url')} className="button-secondary px-3 py-2 text-sm">Use image URL instead</button>
       {(imageUrl || preview) && <button type="button" onClick={() => setIntent('remove')} className="button-danger px-3 py-2 text-sm">Remove image</button>}
     </div>
-    {intent === 'upload' && <label className={`${label} mt-4`}>{imageUrl ? 'Replacement image' : 'Upload image'}<input name="editorial_image" type="file" accept={DAILY_IMAGE_ACCEPT} required onChange={(event) => chooseFile(event.target.files?.[0])} className={`${input} file:mr-3 file:border-0 file:bg-amber-300 file:px-3 file:py-1 file:font-semibold file:text-black`} /><span className="mt-2 block normal-case tracking-normal text-zinc-500">JPG, PNG, or WebP. Maximum 5 MB.</span></label>}
+    {intent === 'upload' && <label className={`${label} mt-4`}>{imageUrl ? 'Replacement image' : 'Upload image'}<input name="editorial_image" type="file" accept={DAILY_IMAGE_ACCEPT} required={!optionalUpload} onChange={(event) => chooseFile(event.target.files?.[0])} className={`${input} file:mr-3 file:border-0 file:bg-amber-300 file:px-3 file:py-1 file:font-semibold file:text-black`} /><span className="mt-2 block normal-case tracking-normal text-zinc-500">JPG, PNG, or WebP. Maximum 5 MB.</span></label>}
     {intent === 'url' && <label className={`${label} mt-4`}>Image URL<input name="image_url" type="url" required defaultValue={imageUrl ?? ''} placeholder="https://…" className={input} /></label>}
     {intent === 'remove' && <p className="mt-3 text-sm text-zinc-400">The image will be cleared when you save this block.</p>}
   </div>
@@ -62,8 +62,8 @@ export function BlockForm({ articleId, block, data, content, onCancel, initialTy
     <div className="mt-4 grid gap-4 md:grid-cols-2">
       {!faqMode && fields.includes('heading') && <label className={label}>{type === 'pull_quote' ? 'Attribution / context' : type === 'section_heading' ? 'Section heading / title' : 'Heading'}<input name="heading" required={type === 'section_heading'} defaultValue={model.heading ?? ''} className={input} /></label>}
       {!faqMode && fields.includes('body') && <label className={`${label} md:col-span-2`}>{type === 'pull_quote' ? 'Quote' : 'Body'}<textarea name="body" rows={4} defaultValue={model.body ?? ''} className={input} /></label>}
-      {type === 'image' && <EditorialImageManager imageUrl={model.block_type === 'image' ? model.image_url : null} />}
-      {type !== 'image' && fields.includes('image_url') && <label className={label}>Image URL<input name="image_url" type="url" defaultValue={model.image_url ?? ''} className={input} /></label>}
+      {(type === 'image' || type === 'affiliate') && <EditorialImageManager key={type} imageUrl={model.block_type === type ? model.image_url : null} optionalUpload={type === 'affiliate'} />}
+      {type !== 'image' && type !== 'affiliate' && fields.includes('image_url') && <label className={label}>Image URL<input name="image_url" type="url" defaultValue={model.image_url ?? ''} className={input} /></label>}
       {fields.includes('image_alt') && <label className={label}>{type === 'image' ? 'Image Alt Text' : 'Alt text'}<input name="image_alt" defaultValue={model.image_alt ?? ''} className={input} />{type === 'image' && <span className="mt-2 block normal-case tracking-normal text-zinc-500">Describe the meaningful visual content for people using assistive technology.</span>}</label>}
       {fields.includes('caption') && <label className={`${label} md:col-span-2`}>Caption<input name="caption" defaultValue={model.caption ?? ''} className={input} /></label>}
       {fields.includes('variant') && <label className={label}>Presentation<select name="variant" defaultValue={'variant' in model.metadata && model.metadata.variant === 'wide' ? 'wide' : 'standard'} className={input}><option value="standard">Standard</option><option value="wide">Wide</option></select></label>}
