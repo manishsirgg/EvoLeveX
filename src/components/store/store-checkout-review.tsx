@@ -309,7 +309,7 @@ export function StoreCheckoutReview({currency,reservationEnabled,finalizationEna
     {reservationEnabled&&isHydrated&&items.length>0&&isSignedIn&&<section className="evo-checkout-panel space-y-3">
       <h2 className="text-lg font-semibold">Delivery & charges</h2>
       
-      {reservationResult==='failed'&&<p role="alert" className="rounded-lg border border-rose-400/40 bg-rose-500/10 p-4 text-rose-100">We couldn't prepare your order. Check your cart and delivery details, then try again.</p>}
+      {reservationResult==='failed'&&<p role="alert" className="rounded-lg border border-rose-400/40 bg-rose-500/10 p-4 text-rose-100">We could not prepare your order. Check your cart and delivery details, then try again.</p>}
       {quotePreview&&!finalOrder&&<div role="status" className="space-y-2 border border-amber-300/30 p-4">
         <h3 className="font-semibold">Delivery charge breakdown</h3>
         <p>Destination: {quotePreview.country} · Currency: {quotePreview.currency}</p>
