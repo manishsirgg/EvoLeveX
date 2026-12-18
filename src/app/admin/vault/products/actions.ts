@@ -46,7 +46,7 @@ async function removeOwnedCover(supabase: Awaited<ReturnType<typeof createClient
   return !result.error
 }
 
-async function mutate(id: string | null, data: FormData): Promise<VaultActionState> {
+async function mutate(id: string | null, data: FormData, redirectAfterSave = true): Promise<VaultActionState & { productId?: string }> {
   await requireAdmin()
   const supabase = await createClient()
   const kind = text(data, 'kind') as VaultKind
@@ -129,14 +129,16 @@ async function mutate(id: string | null, data: FormData): Promise<VaultActionSta
       upsert: false,
     })
     if (upload.error) {
-      if (!id) redirect(`/admin/vault/products/${savedId}/edit?warning=${encodeURIComponent('Product saved without a cover because the image could not be uploaded. Select it again and retry.')}`)
+      if (!id && redirectAfterSave) redirect(`/admin/vault/products/${savedId}/edit?warning=${encodeURIComponent('Product saved without a cover because the image could not be uploaded. Select it again and retry.')}`)
+      if (!id) return { ...fail('Product draft saved, but the cover upload failed. You can retry it before publishing.', data), productId: savedId }
       return fail('The cover image could not be uploaded. The existing cover was preserved; other product changes were saved.', data)
     }
     finalCoverUrl = supabase.storage.from(VAULT_COVER_BUCKET).getPublicUrl(uploadedPath).data.publicUrl
     const coverUpdate = await supabase.from('evo_vault_products').update({ cover_image_url: finalCoverUrl }).eq('id', savedId).select('id').single()
     if (coverUpdate.error || !coverUpdate.data) {
       await supabase.storage.from(VAULT_COVER_BUCKET).remove([uploadedPath])
-      if (!id) redirect(`/admin/vault/products/${savedId}/edit?warning=${encodeURIComponent('Product saved without a cover because its uploaded image could not be attached. Select it again and retry.')}`)
+      if (!id && redirectAfterSave) redirect(`/admin/vault/products/${savedId}/edit?warning=${encodeURIComponent('Product saved without a cover because its uploaded image could not be attached. Select it again and retry.')}`)
+      if (!id) return { ...fail('Product draft saved, but its cover could not be attached. Please retry the cover upload.', data), productId: savedId }
       return fail('The cover image could not be attached. The uploaded file was removed and the existing cover was preserved; other product changes were saved.', data)
     }
   }
@@ -146,8 +148,11 @@ async function mutate(id: string | null, data: FormData): Promise<VaultActionSta
     if (!(await removeOwnedCover(supabase, existingCoverUrl, savedId))) cleanupWarning = 'Product saved, but the previous managed cover could not be removed. Please try saving again or contact an administrator.'
   }
   revalidatePath('/admin/vault'); revalidatePath('/admin/vault/products'); revalidatePath(`/admin/vault/products/${savedId}/edit`)
-  redirect(`/admin/vault/products/${savedId}/edit?success=saved${cleanupWarning ? `&warning=${encodeURIComponent(cleanupWarning)}` : ''}`)
+  if (redirectAfterSave) redirect(`/admin/vault/products/${savedId}/edit?success=saved${cleanupWarning ? `&warning=${encodeURIComponent(cleanupWarning)}` : ''}`)
+  return { productId: savedId, ...(cleanupWarning ? { warning: cleanupWarning } : {}) }
 }
 
 export async function createVaultProductAction(_state: VaultActionState, data: FormData) { return mutate(null, data) }
 export async function updateVaultProductAction(id: string, _state: VaultActionState, data: FormData) { return mutate(id, data) }
+export async function createVaultProductDraftAction(data: FormData) { return mutate(null, data, false) }
+export async function updateVaultProductDraftAction(id: string, data: FormData) { return mutate(id, data, false) }
