@@ -24,17 +24,20 @@ function readinessAnchor(code: string): string {
  return '#store-product-core'
 }
 
-export default async function StoreProductPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ success?: string }> }) {
+export default async function StoreProductPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ success?: string; review?: string }> }) {
   await requireAdmin()
   const { id } = await params
   if (!isStoreUuid(id)) notFound()
-  const [{ success }, productResult, categoryResult, readiness, imageResult, variantResult] = await Promise.all([searchParams, getStoreAdminProduct(id), getStoreAdminProductCategories(), inspectStoreAdminProductReadiness(id), getStoreAdminProductImages(id), getStoreAdminProductVariants(id)])
+  const [{ success, review }, productResult, categoryResult, readiness, imageResult, variantResult] = await Promise.all([searchParams, getStoreAdminProduct(id), getStoreAdminProductCategories(), inspectStoreAdminProductReadiness(id), getStoreAdminProductImages(id), getStoreAdminProductVariants(id)])
   if (!productResult.product && !productResult.hasError) notFound()
   if (!productResult.product) return <p role="alert" className="text-rose-200">This product could not be loaded right now.</p>
   const product = productResult.product
   const mappingDb = await createClient()
   const {data:printfulManaged,error:printfulMappingError} = await mappingDb.rpc('is_evo_store_printful_mapped_product',{p_product_id:product.id})
-  const reviewHref = `/admin/store/products/${id}?review=${Date.now()}#store-product-readiness`
+  // A deterministic counter changes the URL on each click without calling an impure clock function during render.
+  const reviewNumber = Number(review)
+  const nextReview = Number.isSafeInteger(reviewNumber) && reviewNumber >= 0 && reviewNumber < 1_000_000 ? reviewNumber + 1 : 1
+  const reviewHref = `/admin/store/products/${id}?review=${nextReview}#store-product-readiness`
   const requirements = [['PHYSICAL_REQUIRED','Physical product'],['ACTIVE_CATEGORY_REQUIRED','Active category'],['IMAGE_REQUIRED','Active image'],['PRIMARY_IMAGE_REQUIRED','Exactly one active primary image'],['ACTIVE_VARIANT_REQUIRED','Active variant'],['VARIANT_WEIGHT_REQUIRED','Packed weights'],['VARIANT_INVENTORY_REQUIRED','Inventory records'],['VARIANT_PRICE_REQUIRED','Active positive prices']]
   const archived = product.publication_status === 'archived'
   const providerManaged = printfulMappingError ? true : printfulManaged !== false
