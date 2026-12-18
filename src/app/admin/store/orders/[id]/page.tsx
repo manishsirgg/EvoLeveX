@@ -39,6 +39,7 @@ export default async function AdminStoreOrderDetailPage({params}:{params:Promise
   {error||!order?<p role="alert" className="border border-rose-400/30 p-5 text-sm text-rose-200">The order could not be loaded. No records were changed.</p>:<>
    {order.status==='cancelled'&&['paid','partially_refunded'].includes(order.payment_status)&&<p role="alert" className="border border-amber-300/40 p-4">Late payment captured. Do not ship. Reconcile and refund through Razorpay.</p>}
    {process.env.STORE_OPERATOR_EXPIRY_ENABLED==='true'&&order.status==='pending'&&order.payment_status==='pending'&&<StoreExpiryControl orderId={order.id}/>}
+   {!shipmentEnabled&&order.status==='confirmed'&&order.payment_status==='paid'&&<p role="status" className="rounded-lg border border-amber-300/30 p-4 text-sm text-amber-200">Manual fulfilment is not enabled in this deployment. Do not change the payment status to record shipping.</p>}
    {shipping&&<section className="space-y-4 border border-white/10 p-5"><h2 className="text-lg font-semibold">Manual fulfilment</h2><StoreShipmentSummary {...shipping}/>{!shipping.error&&order.status==='confirmed'&&order.payment_status==='paid'&&order.items.length>0&&order.items.every(i=>i.source==='store')&&<StoreShipmentControl key={shipping.shipment?.status??'new'} orderId={order.id} status={shipping.shipment?.status??null}/>}</section>}
    <div className="grid gap-5 lg:grid-cols-2">
     <section className="border border-white/10 bg-zinc-900/40 p-5" aria-label="Order and payment summary">
