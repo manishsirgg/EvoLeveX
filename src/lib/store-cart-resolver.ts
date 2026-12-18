@@ -67,8 +67,7 @@ export async function resolveStoreCart(items: StoreCartItem[], currency: Support
     publicProductIds.length ? supabase.from('evo_store_product_images').select('id,product_id,storage_path,alt_text')
       .in('product_id', publicProductIds).eq('is_active', true).eq('is_primary', true)
       .order('sort_order', { ascending: true }).order('created_at', { ascending: true }).order('id', { ascending: true }) : Promise.resolve({ data: [], error: null }),
-    publicVariantIds.length ? supabase.from('evo_store_variant_prices').select('variant_id,amount')
-      .in('variant_id', publicVariantIds).eq('currency', currency).eq('is_active', true).gt('amount', 0) : Promise.resolve({ data: [], error: null }),
+    publicVariantIds.length ? supabase.rpc('get_evo_store_effective_prices', { p_variant_ids: publicVariantIds, p_currency: currency }) : Promise.resolve({ data: [], error: null }),
     publicVariantIds.length ? supabase.rpc('get_evo_store_variant_availability', { p_variant_ids: publicVariantIds }) : Promise.resolve({ data: [], error: null }),
   ])
   if (imageResult.error || priceResult.error || availabilityResult.error) throw new Error('cart_resolution_unavailable')

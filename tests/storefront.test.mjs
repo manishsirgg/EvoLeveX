@@ -60,8 +60,8 @@ test('private image metadata is filtered then signed once per loader with a one-
 
 test('variants use active rows, authoritative selected-currency positive prices, and batch RPCs', () => {
   assert.match(data, /evo_store_variants'[\s\S]*\.eq\('is_active', true\)/)
-  assert.match(data, /evo_store_variant_prices/)
-  assert.match(data, /\.eq\('currency', currency\)\.eq\('is_active', true\)\.gt\('amount', 0\)/)
+  assert.match(data, /get_evo_store_effective_prices/)
+  assert.match(data, /p_variant_ids: variantIds, p_currency: currency/)
   assert.equal((data.match(/get_evo_store_variant_availability/g) ?? []).length, 2)
   assert.doesNotMatch(data, /evo_store_inventory(?:_movements)?/)
   assert.doesNotMatch(data, /base_price|quantity_on_hand|quantity_reserved|available_quantity|weight_g|attributes|digital_file_path/)

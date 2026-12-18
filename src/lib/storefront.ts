@@ -179,8 +179,7 @@ export async function getPublicStoreCatalog(currency: SupportedCurrency, categor
     const variantRows = (variantResult.data ?? []) as VariantRow[]
     const variantIds = variantRows.map((row) => row.id)
     const [priceResult, availabilityResult, signedImages] = await Promise.all([
-      variantIds.length ? supabase.from('evo_store_variant_prices').select('variant_id,amount')
-        .in('variant_id', variantIds).eq('currency', currency).eq('is_active', true).gt('amount', 0) : Promise.resolve({ data: [], error: null }),
+      variantIds.length ? supabase.rpc('get_evo_store_effective_prices', { p_variant_ids: variantIds, p_currency: currency }) : Promise.resolve({ data: [], error: null }),
       variantIds.length ? supabase.rpc('get_evo_store_variant_availability', { p_variant_ids: variantIds }) : Promise.resolve({ data: [], error: null }),
       signImages(supabase, imageRows, new Map(filtered.map((row) => [row.id, row.name]))),
     ])
@@ -232,8 +231,7 @@ export const getPublicStoreProduct = cache(async (slug: string, currency: Suppor
     const variantRows = (variantResult.data ?? []) as VariantRow[]
     const variantIds = variantRows.map((row) => row.id)
     const [priceResult, availabilityResult, signedImages] = await Promise.all([
-      variantIds.length ? supabase.from('evo_store_variant_prices').select('variant_id,amount')
-        .in('variant_id', variantIds).eq('currency', currency).eq('is_active', true).gt('amount', 0) : Promise.resolve({ data: [], error: null }),
+      variantIds.length ? supabase.rpc('get_evo_store_effective_prices', { p_variant_ids: variantIds, p_currency: currency }) : Promise.resolve({ data: [], error: null }),
       variantIds.length ? supabase.rpc('get_evo_store_variant_availability', { p_variant_ids: variantIds }) : Promise.resolve({ data: [], error: null }),
       signImages(supabase, imageRows, new Map([[product.id, product.name]])),
     ])

@@ -170,7 +170,7 @@ export async function createStoreVariantPriceAction(productId: string, variantId
   const owned = await loadOwnedVariant(supabase, productId, variantId)
   if ('error' in owned) return { error: owned.error }
   const currency = parseStoreCurrency(currencyInput)
-  if (!currency) return { error: 'Select a supported currency.' }
+  if (!currency || currency !== 'USD') return { error: 'New master prices must be entered in USD. Other currencies are calculated automatically.' }
   const parsed = parseStoreVariantPriceAmount(amountInput, currency)
   if (!parsed.success) return { error: parsed.error }
   if (!parsed.positive) return { error: 'Active prices must be greater than zero.' }

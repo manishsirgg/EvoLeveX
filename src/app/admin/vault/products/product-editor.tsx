@@ -103,9 +103,9 @@ export function ProductEditor({ product, book, course, categories, categoriesErr
       </div></section>
       <section className="border border-white/10 bg-zinc-950/40 p-5 sm:p-7">
         <h2 className="text-xl font-semibold uppercase">Base price</h2>
-        <p className="mt-2 text-sm text-zinc-500">The canonical product price. EvoLeveX will automatically convert this price for customer-selected currencies using trusted exchange rates.</p>
+        <p className="mt-2 text-sm text-zinc-500">Enter the reviewed master price in USD. EvoLeveX automatically converts it to customer-selected currencies using trusted exchange rates.</p>
         <div className="mt-6 grid gap-6 md:grid-cols-2">
-          <div><label htmlFor="currency" className={label}>Currency</label><select id="currency" name="currency" value={baseCurrency} onChange={event => setBaseCurrency(parseSupportedCurrency(event.target.value) ?? DEFAULT_CURRENCY)} className={input}>{SUPPORTED_CURRENCIES.map(option => <option key={option.code} value={option.code}>{option.code} — {option.name}</option>)}</select></div>
+          <div><label htmlFor="currency" className={label}>Currency</label><select id="currency" name="currency" value={baseCurrency} onChange={event => setBaseCurrency(parseSupportedCurrency(event.target.value) ?? DEFAULT_CURRENCY)} className={input}>{SUPPORTED_CURRENCIES.filter(option => option.code==='USD'||option.code===baseCurrency).map(option => <option key={option.code} value={option.code}>{option.code} — {option.name}</option>)}</select></div>
           <div><label htmlFor="price" className={label}>Amount</label><input id="price" name="price" required type="number" min="0" step={baseCurrency === 'JPY' ? '1' : '0.01'} defaultValue={field('price', product?.price ?? '0.00')} className={input} /></div>
         </div>
       </section>

@@ -33,18 +33,18 @@ function PriceRow({ productId, variantId, price, readOnly }: { productId: string
 export function ProductVariantPriceManager({ productId, variantId, prices, archived }: { productId: string; variantId: string; prices: StoreAdminVariantPrice[]; archived: boolean }) {
   const router = useRouter()
   const represented = new Set(prices.map(({ currency }) => currency))
-  const available = SUPPORTED_CURRENCIES.filter(({ code }) => !represented.has(code))
+  const available = SUPPORTED_CURRENCIES.filter(({ code }) => code === 'USD' && !represented.has(code))
   const [adding, setAdding] = useState(false)
   const [currency, setCurrency] = useState<SupportedCurrency>(available[0]?.code ?? 'USD')
   const [amount, setAmount] = useState('')
   const [message, setMessage] = useState<StoreVariantPriceActionState>({})
   const [pending, startTransition] = useTransition()
   return <section className="mt-5 border-t border-white/10 pt-4">
-    <div className="flex items-center justify-between gap-3"><div><h4 className="font-semibold">Prices</h4><p className="text-xs text-zinc-500">Merchant-defined authoritative prices.</p></div>{!archived && available.length ? <button type="button" onClick={() => setAdding(!adding)} className="button-secondary px-3 py-2 text-xs font-bold">{adding ? 'Cancel' : 'Add price'}</button> : null}</div>
+    <div className="flex items-center justify-between gap-3"><div><h4 className="font-semibold">Prices</h4><p className="text-xs text-zinc-500">Set one USD master price. Other currencies are calculated automatically.</p></div>{!archived && available.length ? <button type="button" onClick={() => setAdding(!adding)} className="button-secondary px-3 py-2 text-xs font-bold">{adding ? 'Cancel' : 'Add price'}</button> : null}</div>
     {archived ? <p className="mt-3 text-xs text-amber-200">Archived product prices are read-only.</p> : null}
     {adding && !archived && available.length ? <form className="mt-3 grid gap-3 border border-white/10 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" onSubmit={(event) => { event.preventDefault(); startTransition(async () => { setMessage({}); const result = await createStoreVariantPriceAction(productId, variantId, currency, amount); setMessage(result); if (result.success) { setAdding(false); setAmount(''); router.refresh() } }) }}><label className="text-xs font-bold uppercase text-zinc-400">Currency<select value={currency} onChange={(event) => setCurrency(event.target.value as SupportedCurrency)} className={inputClass}>{available.map((item) => <option key={item.code} value={item.code}>{item.code} · {item.name}</option>)}</select></label><label className="text-xs font-bold uppercase text-zinc-400">Amount<input name="amount" required inputMode="decimal" pattern="[0-9]+(?:\.[0-9]{1,2})?" value={amount} onChange={(event) => setAmount(event.target.value)} className={inputClass} /></label><button disabled={pending} className="button-primary px-3 py-2 text-sm">Add active price</button></form> : null}
     {message.error ? <p role="alert" className="mt-2 text-sm text-rose-200">{message.error}</p> : null}{message.success ? <p role="status" className="mt-2 text-sm text-emerald-300">{message.success}</p> : null}
-    {prices.length ? <ul className="mt-3 space-y-2">{prices.map((price) => <PriceRow key={price.id} productId={productId} variantId={variantId} price={price} readOnly={archived} />)}</ul> : <p className="mt-3 text-sm text-zinc-500">No prices configured.</p>}
-    {!archived && !available.length ? <p className="mt-3 text-xs text-zinc-500">All supported currencies have a persistent row. Reactivate an inactive price instead of recreating it.</p> : null}
+    {prices.length ? <ul className="mt-3 space-y-2">{prices.map((price) => <PriceRow key={price.id} productId={productId} variantId={variantId} price={price} readOnly={archived || (price.currency !== 'USD' && prices.some(p=>p.currency==='USD'&&p.is_active))} />)}</ul> : <p className="mt-3 text-sm text-zinc-500">No prices configured.</p>}
+    {!archived && !available.length ? <p className="mt-3 text-xs text-zinc-500">USD master row exists. Edit or activate it instead of adding another currency.</p> : null}
   </section>
 }

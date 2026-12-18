@@ -58,6 +58,7 @@ async function mutate(id: string | null, data: FormData): Promise<VaultActionSta
   const baseAmount = text(data, 'price')
   if (!baseCurrency) return fail('Choose a supported base currency.', data)
   if (!validAmount(baseAmount, baseCurrency)) return fail(`${baseCurrency} base price must be zero or a positive amount with at most two decimal places and no more than 12 whole-number digits${baseCurrency === 'JPY' ? '; JPY must be a whole number' : ''}.`, data)
+  if (baseCurrency !== 'USD') return fail('Enter the reviewed master price in USD. Other currencies are converted automatically.', data)
   const cover = await validateCover(data)
   if (cover.error) return fail(cover.error, data)
   const externalCoverUrl = text(data, 'cover_image_url')
