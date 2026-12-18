@@ -8,9 +8,12 @@ import { getCustomerOrder, isExpiredCheckout, orderReference } from '@/lib/custo
 import {OrderStatusRefresh} from '../order-status-refresh'
 import {customerOrderOutcome} from '@/lib/customer-order-outcome'
 import {receiptPayments} from '@/lib/customer-payment-receipt'
+import {getCustomerSupportRequests} from '@/lib/store-support-read'
+import {eligibleStoreRequests} from '@/lib/store-support-requests'
+import {OrderSupportPanel} from './support-panel'
 import { dateTime, Definition, money, StatusBadge } from '../order-ui'
 
-export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function OrderDetailPage({ params,searchParams }: { params: Promise<{ id: string }>;searchParams:Promise<{support?:string}> }) {
   const { id } = await params
   const supabase = await createClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
@@ -25,7 +28,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const order = result.data
   const physical = order.items.some(i=>i.source==='store')
   const outcome = customerOrderOutcome({status:order.status,payment_status:order.payment_status,expired:isExpiredCheckout(order),physical})
-  const shipping = process.env.STORE_MANUAL_FULFILMENT_ENABLED==='true' && order.items.some(i=>i.source==='store') ? await getStoreShipment(supabase,order.id) : null
+  const [supportShipping,supportRequests]=await Promise.all([physical?getStoreShipment(supabase,order.id):null,physical?getCustomerSupportRequests(supabase,order.id,user.id):null])
+  const shipping=process.env.STORE_MANUAL_FULFILMENT_ENABLED==='true'?supportShipping:null
+  const supportResult=(await searchParams).support
 
   return <section aria-labelledby="order-title" className="space-y-8">
     <div>
@@ -82,6 +87,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       </address>
     </section>}
     {physical&&(shipping?.shipment||(order.status==='confirmed'&&order.payment_status==='paid'))&&<section className="space-y-4 border border-white/10 p-5"><h2 className="text-xl font-semibold">Shipment tracking</h2>{shipping?<StoreShipmentSummary {...shipping}/>:<p className="text-sm text-zinc-400">Awaiting fulfilment. Tracking details will appear when available.</p>}</section>}
+    {supportRequests&&<OrderSupportPanel orderId={order.id} requests={supportRequests.requests} error={supportRequests.error} options={eligibleStoreRequests(order,supportShipping?.shipment?.status??null,Boolean(supportShipping&&!supportShipping.error))} result={supportResult}/>}
     <section aria-labelledby="items-heading">
       <h2 id="items-heading" className="text-xl font-semibold text-white">Items</h2>
       <ul className="mt-4 divide-y divide-white/10 border border-white/10 bg-zinc-900/50">{order.items.map((item) => {
