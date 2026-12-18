@@ -1902,3 +1902,39 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
 .evo-checkout-panel button,.evo-checkout-panel a.button-secondary {border-radius:.4rem;}
 @media(max-width:900px){.evo-purchase .store-cart-layout,.evo-checkout-layout{grid-template-columns:minmax(0,1fr);}.evo-checkout-aside,.evo-purchase .store-cart-summary{position:static;}.evo-checkout-aside{grid-row:1;}}
 @media(max-width:600px){.evo-purchase-steps li{padding:.65rem .25rem;gap:.25rem;flex-direction:column;font-size:.75rem;}.evo-purchase .store-cart-line{grid-template-columns:4.5rem minmax(0,1fr);gap:.75rem;}.evo-purchase .store-cart-quantity{grid-column:2;grid-row:2;}.evo-purchase .store-cart-line-total{grid-column:2;grid-row:3;}.evo-purchase .store-cart-lines{padding:.75rem;}}
+
+/* Evo Daily & Evo TV mobile refinement: keep controls in a predictable grid. */
+.magazine-product-image-fallback {
+  display:grid; place-items:center; min-height:16rem;
+  background:linear-gradient(135deg,#13161b,#262014);
+  color:#dfb956; font-size:1.2rem; font-weight:800; letter-spacing:.06em;
+}
+@media (max-width: 760px) {
+  .tv-detail-page .tv-action-row {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:.55rem; width:100%; min-width:0;
+  }
+  .tv-detail-page .tv-action-row > .tv-view-count {
+    grid-column:1 / -1; min-height:1.9rem; padding:.2rem 0;
+  }
+  .tv-detail-page .tv-action-row > .tv-bookmark-wrap,
+  .tv-detail-page .tv-action-row > .article-share { min-width:0; width:100%; }
+  .tv-detail-page .tv-action-row .tv-bookmark,
+  .tv-detail-page .tv-action-row .article-bookmark {
+    display:flex; width:100%; min-width:0; min-height:2.85rem;
+    justify-content:center; align-items:center; gap:.35rem;
+    padding:.55rem .2rem; font-size:.64rem; letter-spacing:.03em;
+    white-space:nowrap;
+  }
+  .tv-detail-page .tv-action-row .tv-bookmark svg,
+  .tv-detail-page .tv-action-row .article-bookmark svg {width:1rem;height:1rem;flex:none}
+  .tv-detail-page .tv-action-row .article-share-menu {right:0;left:auto;max-width:min(90vw,21rem);}
+  .site-mobile-nav .site-mobile-panel {
+    position:fixed; inset:4.75rem 0 calc(4.5rem + env(safe-area-inset-bottom));
+    z-index:90; max-height:none; overflow-y:auto;
+    padding-bottom:calc(2rem + env(safe-area-inset-bottom));
+    overscroll-behavior:contain;
+  }
+  .site-mobile-panel .site-mobile-account { padding-bottom:1.25rem; }
+  .site-mobile-panel .site-mobile-account .button {min-height:3rem; display:flex; align-items:center; justify-content:center}
+}
