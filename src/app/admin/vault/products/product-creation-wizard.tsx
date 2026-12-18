@@ -28,11 +28,10 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
   const [notice, setNotice] = useState("")
   const [pending, startTransition] = useTransition()
 
-  async function saveDraft() {
+  async function saveDraft(publishing = false) {
     if (!formRef.current) return false
     const data = new FormData(formRef.current)
-    data.delete("is_active")
-    data.set("is_featured", "off")
+    if (!publishing) { data.delete("is_active"); data.set("is_featured", "off") }
     const result = productId
       ? await updateVaultProductDraftAction(productId, data)
       : await createVaultProductDraftAction(data)
@@ -59,7 +58,7 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
         setStep(1)
         return
       }
-      const saved = await saveDraft()
+      const saved = await saveDraft(true)
       if (!saved) return
       router.push("/admin/vault/products/" + productId + "/edit?success=saved")
     })
@@ -91,7 +90,7 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
           <div><label htmlFor="name" className={label}>Product name</label><input id="name" name="name" required value={name} onChange={event => { setName(event.target.value); if (!slugTouched) setSlug(slugifyVault(event.target.value)) }} className={input} /></div>
           <div><label htmlFor="slug" className={label}>URL slug</label><input id="slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={slug} onChange={event => { setSlugTouched(true); setSlug(event.target.value) }} className={input} /></div>
           <div><label htmlFor="sort_order" className={label}>Display order</label><input id="sort_order" name="sort_order" type="number" step="1" defaultValue="0" className={input} /></div>
-          <div className="md:col-span-2"><label htmlFor="cover_image" className={label}>Cover image (JPG, PNG or WebP · max 5 MB)</label><input id="cover_image" name="cover_image" type="file" accept="image/jpeg,image/png,image/webp" className={input + " file:mr-4 file:border-0 file:bg-amber-300 file:px-3 file:py-2 file:font-bold file:text-black"} /><input type="hidden" name="cover_intent" value="upload" /></div>
+          <div className="md:col-span-2"><label htmlFor="cover_image" className={label}>Cover image (JPG, PNG or WebP · max 5 MB)</label><input id="cover_image" name="cover_image" type="file" accept="image/jpeg,image/png,image/webp" className={input + " file:mr-4 file:border-0 file:bg-amber-300 file:px-3 file:py-2 file:font-bold file:text-black"} /><input type="hidden" name="cover_intent" value="keep" /></div>
           <div className="md:col-span-2"><label htmlFor="short_description" className={label}>Short description</label><textarea id="short_description" name="short_description" rows={3} className={input} /></div>
           <div className="md:col-span-2"><label htmlFor="description" className={label}>Full description</label><textarea id="description" name="description" rows={7} className={input} /></div>
         </div>
@@ -118,8 +117,6 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
           <label className="flex gap-3 text-sm"><input name="certificate_available" type="checkbox" className="accent-amber-300" />Certificate available</label>
         </div></div>}
       </section>
-    </form>
-
     {step === 2 ? <section className="mt-7 space-y-6">
       <div className="border border-amber-300/20 bg-zinc-950/40 p-5 sm:p-7"><h2 className="text-xl font-semibold">Upload files and product images</h2><p className="mt-2 text-sm text-zinc-400">The product is saved as a private draft so files can be securely attached. It will not appear in the public store until you publish it.</p></div>
       {productId && kind === "book" ? <BookPdfManager productId={productId} assets={[]} hasError={false} /> : null}
@@ -138,6 +135,7 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
       <button type="button" onClick={publish} disabled={pending || !productId} className="button-primary mt-7 px-5 py-3 text-sm font-bold">{pending ? "Saving…" : "Save & publish product"}</button>
       {!productId ? <p className="mt-3 text-xs text-amber-200">Complete the previous steps and save the draft before publishing.</p> : null}
     </section>
+    </form>
 
     <div className="mt-7 flex flex-wrap justify-between gap-3 border-t border-white/10 pt-5">
       <button type="button" disabled={pending || step === 0} onClick={() => setStep(value => Math.max(0, value - 1))} className="button-secondary px-5 py-3 text-sm font-bold">Back</button>
