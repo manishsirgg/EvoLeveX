@@ -1,6 +1,6 @@
 export const legalOperator = {
   name: 'Infinity Global Advisory',
-  email: 'info@evolevex.com',
+  email: 'evolevex@gmail.com',
   phone: '+91 8989601701',
   address: 'G3 Market Road, Near Bus Stand, Chhatarpur, Madhya Pradesh 471001, India',
   minimumAge: 18,
