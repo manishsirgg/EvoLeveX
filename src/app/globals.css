@@ -2805,3 +2805,25 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
     gap: 1.5rem;
   }
 }
+
+
+/* Focused layout correction for Evo Vault book detail pages. */
+.vault-product-layout { gap: clamp(1.5rem, 3vw, 3rem); }
+.vault-product-cover { min-height: clamp(24rem, 36vw, 31rem); padding: clamp(1rem, 2vw, 2rem); }
+.vault-product-reading { margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: clamp(2rem, 3vw, 3rem); gap: clamp(1.5rem, 3vw, 3rem); }
+.vault-product-author-bio {
+  display: grid; margin-top: clamp(2rem, 4vw, 3rem); padding: clamp(1.5rem, 3vw, 2.5rem);
+  grid-template-columns: minmax(12rem, .38fr) minmax(0, 1fr); align-items: center;
+  gap: clamp(1.5rem, 3vw, 3rem); border: 1px solid var(--border); background: var(--surface);
+}
+.vault-product-author-heading h2 { margin: .55rem 0 0; font-size: clamp(1.35rem, 2.2vw, 2rem); line-height: 1.15; }
+.vault-product-author-bio > p { max-width: none; margin: 0; color: #c8c6bf; font-size: clamp(1rem, 1.3vw, 1.1rem); line-height: 1.8; }
+.vault-product-description > div { max-width: none; margin-top: 1.4rem; line-height: 1.8; }
+.vault-product-preview blockquote { margin-top: 1.25rem; line-height: 1.75; }
+@media (max-width: 900px) {
+  .vault-product-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .vault-product-cover { min-height: 0; padding: 1rem; }
+  .vault-product-cover img { max-height: min(60vh, 34rem); }
+  .vault-product-author-bio { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1rem; }
+  .vault-product-reading { margin-top: 2rem; padding-top: 1.75rem; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+}

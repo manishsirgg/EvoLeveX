@@ -130,7 +130,15 @@ export default async function VaultBookPage({ params }: VaultBookPageProps) {
         </section>
       </article>
 
-      {product.book.authorIntro?.trim() ? <section className="vault-product-description mt-10" aria-labelledby="vault-about-author"><p className="section-index">About the author</p><h2 id="vault-about-author">{product.book.authorName || 'The author'}</h2><div>{product.book.authorIntro}</div></section> : null}
+      {product.book.authorIntro?.trim() ? (
+        <section className="vault-product-author-bio" aria-labelledby="vault-about-author">
+          <div className="vault-product-author-heading">
+            <p className="section-index">About the author</p>
+            <h2 id="vault-about-author">{product.book.authorName || 'The author'}</h2>
+          </div>
+          <p>{product.book.authorIntro}</p>
+        </section>
+      ) : null}
       {(description || preview) && (
         <div className="vault-product-reading">
           {description && (
