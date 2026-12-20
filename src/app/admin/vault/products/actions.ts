@@ -12,7 +12,7 @@ import { logVaultProductSaveFailure } from '@/lib/vault-book-asset-diagnostics'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-const keys = ['kind','category_id','name','slug','short_description','description','product_mode','price','currency','cover_image_url','sort_order','seo_title','seo_description','author_name','isbn','page_count','physical_weight_g','preview_text','instructor_id','subtitle','level','duration_minutes','preview_video_url']
+const keys = ['kind','category_id','name','slug','short_description','description','product_mode','price','currency','cover_image_url','sort_order','seo_title','seo_description','author_name','author_intro','isbn','page_count','physical_weight_g','preview_text','instructor_id','subtitle','level','duration_minutes','preview_video_url']
 const text = (data: FormData, key: string) => String(data.get(key) ?? '').trim()
 const nullable = (value: string) => value || null
 const fail = (error: string, data: FormData): VaultActionState => ({ error, fields: Object.fromEntries(keys.map(key => [key, text(data, key)])) })
@@ -100,7 +100,7 @@ async function mutate(id: string | null, data: FormData, redirectAfterSave = tru
       : existingCoverUrl
   const parent = { kind, category_id: categoryId, name, slug, short_description: nullable(text(data,'short_description')), description: nullable(text(data,'description')), product_mode: mode, price: baseAmount, currency: baseCurrency, cover_image_url: requestedCoverUrl, is_active: productIsActive, is_featured: data.get('is_featured') === 'on', sort_order: Number(sortRaw), seo_title: nullable(text(data,'seo_title')), seo_description: nullable(text(data,'seo_description')) }
   const subtype = kind === 'book'
-    ? { author_name: nullable(text(data,'author_name')), isbn: nullable(text(data,'isbn')), page_count: text(data,'page_count') ? Number(text(data,'page_count')) : null, physical_weight_g: text(data,'physical_weight_g') ? Number(text(data,'physical_weight_g')) : null, preview_text: nullable(text(data,'preview_text')) }
+    ? { author_name: nullable(text(data,'author_name')), author_intro: nullable(text(data,'author_intro')), isbn: nullable(text(data,'isbn')), page_count: text(data,'page_count') ? Number(text(data,'page_count')) : null, physical_weight_g: text(data,'physical_weight_g') ? Number(text(data,'physical_weight_g')) : null, preview_text: nullable(text(data,'preview_text')) }
     : { instructor_id: nullable(instructorId), subtitle: nullable(text(data,'subtitle')), level: nullable(text(data,'level')), duration_minutes: text(data,'duration_minutes') ? Number(text(data,'duration_minutes')) : null, certificate_available: data.get('certificate_available') === 'on', preview_video_url: nullable(text(data,'preview_video_url')) }
   const result = await supabase.rpc('save_evo_vault_product', { p_product_id: id, p_parent: parent, p_subtype: subtype, p_prices: null })
   if (result.error || !result.data) {
