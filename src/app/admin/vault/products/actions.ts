@@ -120,6 +120,25 @@ async function mutate(id: string | null, data: FormData, redirectAfterSave = tru
     )
   }
   const savedId = String(result.data)
+  // The deployed four-argument save RPC predates author_intro. Persist this
+  // optional field separately so it works without replacing that critical RPC.
+  if (kind === 'book') {
+    const authorIntroUpdate = await supabase
+      .from('evo_vault_books')
+      .update({ author_intro: nullable(text(data, 'author_intro')) })
+      .eq('vault_product_id', savedId)
+      .select('vault_product_id')
+      .maybeSingle()
+    if (authorIntroUpdate.error || !authorIntroUpdate.data) {
+      logVaultProductSaveFailure({
+        operation: id ? 'update' : 'create',
+        stage: 'save optional author introduction',
+        productId: savedId,
+        error: authorIntroUpdate.error,
+      })
+      return fail('The book details were saved, but the author introduction could not be saved. Please retry.', data)
+    }
+  }
   let finalCoverUrl = requestedCoverUrl
   let uploadedPath: string | null = null
   if (cover.intent === 'upload' && cover.file && cover.extension) {
