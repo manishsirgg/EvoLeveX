@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { submitProductReview } from '@/app/(site)/reviews/actions'
+import { ReviewBodyField } from '@/components/site/review-body-field'\nimport { submitProductReview } from '@/app/(site)/reviews/actions'
 
 type ReviewProps = { productType: 'vault' | 'store'; productId: string; productSlug: string }
 export async function ProductReviews({ productType, productId, productSlug }: ReviewProps) {
