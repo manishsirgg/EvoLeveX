@@ -18,7 +18,7 @@ test('edit product screen uses the same four-step workflow and restores media st
   const editor = read('src/app/admin/vault/products/product-editor.tsx')
   const page = read('src/app/admin/vault/products/[id]/edit/page.tsx')
   for (const step of ['Basics', 'Pricing & details', 'Files & images', 'SEO & publish']) assert.ok(editor.includes(step))
-  assert.match(editor, /hidden=\{step !== 2\}/)
+  assert.match(editor, /step === 2 \\? <section/)
   assert.match(page, /initialStep=\{query\.step === 'files' \? 2 : 0\}/)
 })
 
