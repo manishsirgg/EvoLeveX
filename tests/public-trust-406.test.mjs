@@ -5,7 +5,7 @@ const read = path => readFileSync(new URL('../src/' + path, import.meta.url), 'u
 test('approved contact and policy routes are wired for publication', () => {
   const policy = read('lib/public-trust-pages.ts')
   assert.ok(policy.includes('Infinity Global Advisory'))
-  assert.ok(policy.includes('info@evolevex.com'))
+  assert.ok(policy.includes('evolevex@gmail.com'))
   assert.ok(policy.includes('minimumAge: 18'))
   assert.ok(read('components/site/site-footer.tsx').includes('policyLinks.map'))
   assert.ok(!read('components/site/draft-trust-page.tsx').includes('notFound()'))

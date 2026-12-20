@@ -29,8 +29,8 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
   const [notice, setNotice] = useState("")
   const [pending, startTransition] = useTransition()
 
-  async function saveDraft(publishing = false) {
-    if (!formRef.current) return false
+  async function saveDraft(publishing = false): Promise<string | null> {
+    if (!formRef.current) return null
     const data = new FormData(formRef.current)
     if (!publishing) { data.delete("is_active"); data.set("is_featured", "off") }
     const result = productId
@@ -39,17 +39,18 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
     if (result.productId) setProductId(result.productId)
     if (result.error || !result.productId) {
       setError(result.error ?? "The draft could not be saved.")
-      return false
+      return null
     }
     if (result.warning) setNotice(result.warning)
     if (coverInputRef.current) coverInputRef.current.value = ""
     setError("")
-    return true
+    return result.productId
   }
 
   function continueToFiles() {
     startTransition(async () => {
-      if (await saveDraft()) setStep(2)
+      const savedId = await saveDraft()
+      if (savedId) router.push("/admin/vault/products/" + savedId + "/edit?step=files")
     })
   }
 
@@ -60,9 +61,9 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
         setStep(1)
         return
       }
-      const saved = await saveDraft(true)
-      if (!saved) return
-      router.push("/admin/vault/products/" + productId + "/edit?success=saved")
+      const savedId = await saveDraft(true)
+      if (!savedId) return
+      router.push("/admin/vault/products/" + savedId + "/edit?success=saved")
     })
   }
 
@@ -119,12 +120,6 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
           <label className="flex gap-3 text-sm"><input name="certificate_available" type="checkbox" className="accent-amber-300" />Certificate available</label>
         </div></div>}
       </section>
-    {step === 2 ? <section className="mt-7 space-y-6">
-      <div className="border border-amber-300/20 bg-zinc-950/40 p-5 sm:p-7"><h2 className="text-xl font-semibold">Upload files and product images</h2><p className="mt-2 text-sm text-zinc-400">The product is saved as a private draft so files can be securely attached. It will not appear in the public store until you publish it.</p></div>
-      {productId && kind === "book" ? <BookPdfManager productId={productId} assets={[]} hasError={false} /> : null}
-      {productId ? <ProductGalleryManager productId={productId} images={[]} hasError={false} /> : null}
-    </section> : null}
-
     <section hidden={step !== 3} className="mt-7 border border-white/10 bg-zinc-950/40 p-5 sm:p-7">
       <h2 className="text-xl font-semibold">SEO and publishing</h2>
       <div className="mt-6 grid gap-6 md:grid-cols-2">
@@ -138,6 +133,13 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
       {!productId ? <p className="mt-3 text-xs text-amber-200">Complete the previous steps and save the draft before publishing.</p> : null}
     </section>
     </form>
+
+    {step === 2 ? <section className="mt-7 space-y-6">
+      <div className="border border-amber-300/20 bg-zinc-950/40 p-5 sm:p-7"><h2 className="text-xl font-semibold">Upload files and product images</h2><p className="mt-2 text-sm text-zinc-400">Your product is safely saved as a private draft. Upload its protected PDFs and supporting images here. You can return to previous steps without losing the draft.</p></div>
+      {productId && kind === "book" ? <BookPdfManager productId={productId} assets={[]} hasError={false} /> : null}
+      {productId ? <ProductGalleryManager productId={productId} images={[]} hasError={false} /> : null}
+      {!productId ? <p role="alert" className="border border-amber-300/30 p-4 text-sm text-amber-200">Save the product details before uploading files.</p> : null}
+    </section> : null}
 
     <div className="mt-7 flex flex-wrap justify-between gap-3 border-t border-white/10 pt-5">
       <button type="button" disabled={pending || step === 0} onClick={() => setStep(value => Math.max(0, value - 1))} className="button-secondary px-5 py-3 text-sm font-bold">Back</button>
