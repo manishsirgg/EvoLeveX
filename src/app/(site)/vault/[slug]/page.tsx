@@ -1,4 +1,5 @@
 import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
+import { ProductReviews } from '@/components/site/product-reviews'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -144,6 +145,7 @@ export default async function VaultBookPage({ params }: VaultBookPageProps) {
           )}
         </div>
       )}
+      <ProductReviews productType="vault" productId={product.id} productSlug={product.slug} />
       <EcosystemDiscovery current="vault"/>
     </main>
   )
