@@ -107,6 +107,7 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
         </div>
         {kind === "book" ? <div className="border border-white/10 bg-zinc-950/40 p-5 sm:p-7"><h2 className="text-xl font-semibold">Book specifications</h2><div className="mt-6 grid gap-6 md:grid-cols-2">
           <div><label htmlFor="author_name" className={label}>Author name</label><input id="author_name" name="author_name" className={input} /></div>
+          <div className="md:col-span-2"><label htmlFor="author_intro" className={label}>About author</label><textarea id="author_intro" name="author_intro" rows={4} className={input} placeholder="A short introduction to the author" /></div>
           <div><label htmlFor="isbn" className={label}>ISBN (optional)</label><input id="isbn" name="isbn" className={input} /></div>
           <div><label htmlFor="page_count" className={label}>Page count</label><input id="page_count" name="page_count" type="number" min="1" step="1" className={input} /></div>
           <div><label htmlFor="physical_weight_g" className={label}>Physical weight (g, for physical/hybrid)</label><input id="physical_weight_g" name="physical_weight_g" type="number" min="1" step="1" className={input} /></div>

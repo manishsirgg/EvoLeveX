@@ -11,6 +11,7 @@ const accountLinks = [
   { href: '/account/profile', label: 'Profile', icon: '◉' },
   { href: '/account/notifications', label: 'Notifications', icon: '♧' },
   { href: '/account/saved', label: 'Saved Articles', icon: '▧' },
+  { href: '/account/saved-books', label: 'Saved Books', icon: '▤' },
   { href: '/account/saved-videos', label: 'Saved Videos', icon: '▷' },
   { href: '/account/saved-discussions', label: 'Saved Discussions', icon: '◎' },
   { href: '/account/newsletter', label: 'Newsletter', icon: '✉' },
