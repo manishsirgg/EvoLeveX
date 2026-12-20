@@ -82,6 +82,12 @@ export function ProductEditor({ product, book, course, categories, categoriesErr
   const [kind, setKind] = useState<VaultKind>((state.fields?.kind || product?.kind || 'book') as VaultKind)
   const [masterAmount, setMasterAmount] = useState(String(state.fields?.price ?? (product?.currency === 'USD' ? product.price : product ? '' : '0.00')))
   const [step, setStep] = useState(initialStep)
+  const [uploadTarget, setUploadTarget] = useState<'digital-book-files' | 'product-gallery' | null>(null)
+  useEffect(() => {
+    if (step !== 2 || !uploadTarget) return
+    document.getElementById(uploadTarget)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setUploadTarget(null)
+  }, [step, uploadTarget])
   const steps = ['Basics', 'Pricing & details', 'Files & images', 'SEO & publish']
   const field = (key: string, fallback?: string | number | null) => state.fields?.[key] ?? fallback ?? ''
   return <section>
@@ -89,7 +95,7 @@ export function ProductEditor({ product, book, course, categories, categoriesErr
     {feedback && <p role="status" className="mt-6 flex items-center gap-2 rounded-md border border-emerald-400/50 bg-emerald-500/15 p-4 text-sm font-semibold text-emerald-300 shadow-[inset_0_0_0_1px_rgba(16,185,129,0.06)]"><span aria-hidden="true" className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/20 text-emerald-300">✓</span>Product saved successfully.</p>}
     {warning && <p role="status" className="mt-6 border border-amber-300/30 bg-amber-300/5 p-4 text-sm text-amber-200">{warning}</p>}
     {state.error && <p role="alert" className="mt-6 border border-rose-400/30 bg-rose-400/5 p-4 text-sm text-rose-200">{state.error}</p>}
-    {product?.kind === 'book' ? <div className="mt-6 border border-amber-300/30 bg-amber-300/5 p-4 sm:p-5"><h2 className="font-semibold text-amber-200">Complete this book listing</h2><p className="mt-2 text-sm leading-6 text-zinc-300">Upload the protected book PDF files and add supporting product images using the dedicated sections below. You can add multiple PDFs and multiple gallery images. A digital or hybrid book must have at least one PDF before it can be activated.</p><div className="mt-4 flex flex-wrap gap-3"><a href="#digital-book-files" className="button-secondary px-3 py-2 text-sm font-bold">Upload book PDFs</a><a href="#product-gallery" className="button-secondary px-3 py-2 text-sm font-bold">Add product images</a></div></div> : null}
+    {product?.kind === 'book' ? <div className="mt-6 border border-amber-300/30 bg-amber-300/5 p-4 sm:p-5"><h2 className="font-semibold text-amber-200">Complete this book listing</h2><p className="mt-2 text-sm leading-6 text-zinc-300">Upload the protected book PDF files and add supporting product images using the dedicated sections below. You can add multiple PDFs and multiple gallery images. A digital or hybrid book must have at least one PDF before it can be activated.</p><div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={() => { setUploadTarget('digital-book-files'); setStep(2) }} className="button-secondary px-3 py-2 text-sm font-bold">Upload book PDFs</button><button type="button" onClick={() => { setUploadTarget('product-gallery'); setStep(2) }} className="button-secondary px-3 py-2 text-sm font-bold">Add product images</button></div></div> : null}
     {!product ? <div className="mt-6 border border-sky-300/20 bg-sky-300/5 p-4"><h2 className="font-semibold text-sky-200">Next step after saving</h2><p className="mt-2 text-sm leading-6 text-zinc-300">First save this product as a draft. EvoLeVeX will then open its editing page, where you can upload one or more protected book PDFs and add additional product gallery images before activating the listing.</p></div> : null}
     {instructorsError && <p role="alert" className="mt-6 border border-rose-400/30 p-4 text-sm text-rose-200">Instructor options could not be fully loaded. Refresh before saving a course.</p>}
     {categoriesError && <p role="alert" className="mt-6 border border-rose-400/30 p-4 text-sm text-rose-200">Category options could not be fully loaded. Refresh before saving.</p>}
