@@ -80,6 +80,19 @@ export default async function VaultBookPage({ params }: VaultBookPageProps) {
     })),
   ]
   const supabase = await createClient()
+  const relatedResult = await supabase.from('evo_vault_products')
+    .select('id,name,slug,short_description,price,currency,cover_image_url')
+    .eq('is_active', true).eq('kind', 'book').neq('id', product.id)
+    .eq('category_id', product.category?.slug ? (await supabase.from('evo_vault_categories').select('id').eq('slug', product.category.slug).maybeSingle()).data?.id ?? '' : '')
+    .order('is_featured', { ascending: false }).order('created_at', { ascending: false }).limit(6)
+  let relatedBooks = relatedResult.data ?? []
+  if (!relatedBooks.length) {
+    const fallback = await supabase.from('evo_vault_products')
+      .select('id,name,slug,short_description,price,currency,cover_image_url')
+      .eq('is_active', true).eq('kind', 'book').neq('id', product.id)
+      .order('is_featured', { ascending: false }).order('created_at', { ascending: false }).limit(6)
+    relatedBooks = fallback.data ?? []
+  }
   const { data: { user } } = await supabase.auth.getUser()
   const { data: savedBook } = user ? await supabase.from('evo_vault_book_bookmarks').select('vault_product_id').eq('user_id', user.id).eq('vault_product_id', product.id).maybeSingle() : { data: null }
   let isOwned = false
@@ -157,6 +170,23 @@ export default async function VaultBookPage({ params }: VaultBookPageProps) {
           )}
         </div>
       )}
+      {relatedBooks.length > 0 ? (
+        <section className="mt-14 border-t border-white/10 pt-10" aria-labelledby="related-books-heading">
+          <p className="section-index">Keep exploring</p>
+          <h2 id="related-books-heading" className="mt-2 text-2xl font-semibold text-white">Related Books</h2>
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {relatedBooks.map((book) => (
+              <Link key={book.id} href={`/vault/${encodeURIComponent(book.slug)}`} className="group min-w-0">
+                <div className="aspect-[3/4] overflow-hidden rounded-lg border border-white/10 bg-zinc-900">
+                  {book.cover_image_url ? <img src={book.cover_image_url} alt={`Cover of ${book.name}`} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" /> : <div className="flex h-full items-center justify-center p-3 text-center text-sm text-zinc-400">{book.name}</div>}
+                </div>
+                <h3 className="mt-3 line-clamp-2 text-sm font-semibold text-white group-hover:text-amber-200">{book.name}</h3>
+                <p className="mt-1 text-xs text-zinc-400">{formatMoney(Number(book.price), book.currency as typeof displayPrice.currency)}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
       <ProductReviews productType="vault" productId={product.id} productSlug={product.slug} />
       <EcosystemDiscovery current="vault"/>
     </main>
