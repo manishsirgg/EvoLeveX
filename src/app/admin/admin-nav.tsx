@@ -21,6 +21,7 @@ const groups = [
     links: [
       { href: '/admin/circle', label: 'Evo Circle', icon: '◉' },
       { href: '/admin/vault', label: 'Evo Vault', icon: '▣' },
+      { href: '/admin/reviews', label: 'Product reviews', icon: '★' },
     ],
   },
   {
