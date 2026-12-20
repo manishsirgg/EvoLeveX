@@ -1,4 +1,5 @@
 import {EcosystemDiscovery} from '@/components/site/ecosystem-discovery'
+import { VaultBookActions } from '@/components/vault/vault-book-actions'
 import { ProductReviews } from '@/components/site/product-reviews'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -80,6 +81,7 @@ export default async function VaultBookPage({ params }: VaultBookPageProps) {
   ]
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
+  const { data: savedBook } = user ? await supabase.from('evo_vault_book_bookmarks').select('vault_product_id').eq('user_id', user.id).eq('vault_product_id', product.id).maybeSingle() : { data: null }
   let isOwned = false
   if (user && product.productMode === 'digital') {
     isOwned = await userOwnsVaultProduct(supabase, user.id, product.id)
@@ -101,6 +103,7 @@ export default async function VaultBookPage({ params }: VaultBookPageProps) {
           </div>
           <h1 id="vault-product-title">{product.name}</h1>
           {product.book.authorName && <p className="vault-product-author">By {product.book.authorName}</p>}
+          <div className="mt-4"><VaultBookActions productId={product.id} productName={product.name} productPath={`/vault/${encodeURIComponent(product.slug)}`} authenticated={Boolean(user)} initiallySaved={Boolean(savedBook)} /></div>
           {product.shortDescription && <p className="vault-product-deck">{product.shortDescription}</p>}
 
           <dl className="vault-product-details">
@@ -127,6 +130,7 @@ export default async function VaultBookPage({ params }: VaultBookPageProps) {
         </section>
       </article>
 
+      {product.book.authorIntro?.trim() ? <section className="vault-product-description mt-10" aria-labelledby="vault-about-author"><p className="section-index">About the author</p><h2 id="vault-about-author">{product.book.authorName || 'The author'}</h2><div>{product.book.authorIntro}</div></section> : null}
       {(description || preview) && (
         <div className="vault-product-reading">
           {description && (
