@@ -28,7 +28,7 @@ export async function ProductReviews({ productType, productId, productSlug }: Re
   const names = new Map((profiles ?? []).map((p) => [p.id, p.display_name?.trim() || p.username?.trim() || 'EvoLeVeX member']))
   const average = ratings.length ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : 0
   const { data: { user } } = await supabase.auth.getUser()
-  const { data: existing } = user ? await supabase.from('evo_product_reviews').select('id,status').eq('product_type', productType).eq('product_id', productId).eq('user_id', user.id).maybeSingle() : { data: null }
+  const { data: existing } = user ? await supabase.from('evo_product_reviews').select('id,status').eq('product_type', productType).eq('product_id', productId).eq('user_id', user.id).order('created_at', { ascending: false }).limit(1).maybeSingle() : { data: null }
   const action = submitProductReview.bind(null)
   return <section id="reviews" className="mt-14 border-t border-white/10 pt-10" aria-labelledby="product-reviews-title">
     <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="section-index">Customer feedback</p><h2 id="product-reviews-title" className="mt-2 text-2xl font-semibold text-white">Reviews</h2></div><div className="text-right"><p className="text-2xl font-semibold text-amber-300">{rows.length ? average.toFixed(1) : '—'} <span aria-label="out of 5 stars">★</span></p><p className="text-xs text-zinc-500">{approvedCount ?? 0} approved review{approvedCount === 1 ? '' : 's'}</p></div></div>
