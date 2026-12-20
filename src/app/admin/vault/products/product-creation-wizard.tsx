@@ -30,7 +30,7 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
   const [pending, startTransition] = useTransition()
 
   async function saveDraft(publishing = false): Promise<string | null> {
-    if (!formRef.current) return false
+    if (!formRef.current) return null
     const data = new FormData(formRef.current)
     if (!publishing) { data.delete("is_active"); data.set("is_featured", "off") }
     const result = productId
@@ -39,7 +39,7 @@ export function ProductCreationWizard({ categories, categoriesError, instructors
     if (result.productId) setProductId(result.productId)
     if (result.error || !result.productId) {
       setError(result.error ?? "The draft could not be saved.")
-      return false
+      return null
     }
     if (result.warning) setNotice(result.warning)
     if (coverInputRef.current) coverInputRef.current.value = ""
