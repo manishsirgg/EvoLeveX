@@ -2566,3 +2566,192 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
     height:1.05rem;
   }
 }
+
+
+/* Responsive refinement: consistent touch targets, action groups and content
+   grids across phones and tablets. Keep this block last so it safely overrides
+   older page-specific responsive rules. */
+.experience-v2 {
+  min-width: 0;
+}
+.experience-v2 :is(main,section,article,aside,header,footer,form,div) {
+  min-width: 0;
+}
+.experience-v2 img,
+.experience-v2 video,
+.experience-v2 iframe,
+.experience-v2 canvas {
+  max-width: 100%;
+}
+.experience-v2 :is(button,a.button,.button-primary,.button-secondary,.button-light,.button-danger) {
+  touch-action: manipulation;
+}
+.experience-v2 :is(.vault-product-panel,.store-detail-panel,.tv-detail-header,.circle-detail-header) > :is(.mt-4,.vault-product-actions,.store-detail-actions) {
+  min-width: 0;
+}
+.experience-v2 :is(.vault-product-panel,.store-detail-panel) .button,
+.experience-v2 :is(.vault-product-panel,.store-detail-panel) button {
+  max-width: 100%;
+}
+.experience-v2 :is(.vault-product-panel,.store-detail-panel) .flex.flex-wrap {
+  align-items: center;
+}
+.experience-v2 :is(.experience-mobile-tabs,.site-mobile-panel) {
+  padding-left: max(.5rem, env(safe-area-inset-left));
+  padding-right: max(.5rem, env(safe-area-inset-right));
+}
+.experience-v2 :is(.experience-mobile-tabs a,.site-mobile-links a) {
+  min-height: 2.8rem;
+}
+.experience-v2 :is(.experience-mobile-tabs svg,.experience-sidebar nav a svg) {
+  flex-shrink: 0;
+}
+.experience-v2 :is(.vault-product-description,.vault-product-reading,.tv-detail-body,.circle-detail-body) {
+  overflow-wrap: anywhere;
+}
+.experience-v2 :is(table,.data-table,.admin-table) {
+  max-width: 100%;
+}
+.experience-v2 :is(input,select,textarea) {
+  max-width: 100%;
+}
+@media (min-width:768px) and (max-width:1279px) {
+  .experience-v2 .site-header-inner {
+    width: calc(100% - 2rem);
+    min-height: 4.65rem;
+    gap: 1rem;
+  }
+  .experience-v2 .site-account-actions {
+    gap: .7rem;
+  }
+  .experience-v2 .site-account-link b,
+  .experience-v2 .currency-switcher > span {
+    display: none;
+  }
+  .experience-v2 .currency-switcher select {
+    min-height: 2.5rem;
+  }
+  .experience-v2 .experience-workspace > #site-content {
+    padding: clamp(1rem, 2.2vw, 1.65rem);
+  }
+  .experience-v2 :is(.vault-product-layout,.store-detail-layout,.tv-detail,.circle-detail) {
+    min-width: 0;
+  }
+  .experience-v2 :is(.vault-product-panel,.store-detail-panel) {
+    min-width: 0;
+  }
+  .experience-v2 :is(.daily-hero,.tv-intro,.circle-hero,.vault-catalog-hero,.store-hero,.library-intro,.commerce-intro) {
+    gap: 1.5rem;
+  }
+  .experience-v2 :is(.daily-section-heading,.tv-section-heading,.circle-section-heading,.vault-catalog-section-heading,.store-section-heading,.home-feed-heading) {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width:767px) {
+  .experience-v2 .site-header-inner {
+    width: calc(100% - 1.1rem);
+    gap: .65rem;
+  }
+  .experience-v2 .site-wordmark {
+    font-size: 1rem;
+    letter-spacing: .1em;
+  }
+  .experience-v2 .experience-workspace > #site-content {
+    padding-right: max(.75rem, env(safe-area-inset-right));
+    padding-left: max(.75rem, env(safe-area-inset-left));
+  }
+  .experience-v2 :is(.vault-product-layout,.store-detail-layout,.tv-detail,.circle-detail) {
+    display: flex;
+    flex-direction: column;
+  }
+  .experience-v2 :is(.vault-product-media,.vault-product-panel,.store-detail-panel) {
+    width: 100%;
+    min-width: 0;
+  }
+  .experience-v2 .vault-product-panel h1 {
+    font-size: clamp(1.8rem, 8vw, 2.6rem);
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+  }
+  .experience-v2 :is(.vault-product-panel,.store-detail-panel) .flex.flex-wrap {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: .6rem;
+  }
+  .experience-v2 :is(.vault-product-panel,.store-detail-panel) .flex.flex-wrap > button,
+  .experience-v2 :is(.vault-product-panel,.store-detail-panel) .flex.flex-wrap > a {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.9rem;
+    justify-content: center;
+    padding: .65rem .7rem;
+    font-size: .78rem;
+    white-space: normal;
+    text-align: center;
+  }
+  .experience-v2 :is(.vault-product-panel,.store-detail-panel) .flex.flex-wrap > [role=status] {
+    grid-column: 1 / -1;
+  }
+  .experience-v2 :is(.daily-hero,.tv-intro,.circle-hero,.vault-catalog-hero,.store-hero,.library-intro,.commerce-intro) h1 {
+    font-size: clamp(2rem, 9vw, 3rem);
+    overflow-wrap: anywhere;
+  }
+  .experience-v2 :is(.article-card-body,.tv-card-copy,.store-card-copy,.vault-catalog-card-copy) {
+    padding: .9rem;
+  }
+  .experience-v2 :is(.article-card-body h3,.tv-card-copy h3,.store-card-copy h3,.vault-catalog-card-copy h3) {
+    font-size: .98rem;
+  }
+  .experience-v2 :is(.daily-section-heading,.tv-section-heading,.circle-section-heading,.vault-catalog-section-heading,.store-section-heading,.home-feed-heading) {
+    align-items: stretch;
+  }
+  .experience-v2 :is(.daily-section-heading,.tv-section-heading,.circle-section-heading,.vault-catalog-section-heading,.store-section-heading,.home-feed-heading) > :is(a,button) {
+    align-self: flex-start;
+  }
+  .experience-v2 :is(.site-footer-inner,.site-footer-nav) {
+    grid-template-columns: 1fr;
+  }
+  .experience-v2 .floating-actions {
+    right: max(.75rem, env(safe-area-inset-right));
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    gap: .55rem;
+  }
+  .experience-v2 .floating-action {
+    width: 2.65rem;
+    height: 2.65rem;
+  }
+  .experience-v2 :is(.vault-product-details,.store-product-details) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .experience-v2 :is(.vault-product-details,.store-product-details) > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .experience-v2 :is(.experience-search-results,.experience-search-filters) {
+    padding: .85rem;
+  }
+  .experience-v2 :is(.experience-search input,.experience-search select) {
+    width: 100%;
+    min-width: 0;
+  }
+}
+@media (max-width:380px) {
+  .experience-v2 :is(.vault-product-panel,.store-detail-panel) .flex.flex-wrap {
+    grid-template-columns: 1fr;
+  }
+  .experience-v2 .experience-mobile-tabs a {
+    font-size: .57rem;
+  }
+  .experience-v2 .site-wordmark {
+    font-size: .9rem;
+  }
+}
+@media (min-width:768px) and (max-width:1023px) {
+  .experience-v2 .site-account-actions {
+    display: none;
+  }
+  .experience-v2 .site-header-inner {
+    grid-template-columns: 1fr auto;
+  }
+}
