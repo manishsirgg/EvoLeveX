@@ -21,7 +21,7 @@ export async function submitProductReview(formData: FormData) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(`/auth/login?next=${encodeURIComponent(path + '#reviews')}`)
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5 || title.length < 3 || title.length > 120 || body.length < 10 || body.length > 100) {
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5 || title.length < 3 || title.length > 120 || body.length < 10 || body.length > 3000 || body.trim().split(/\s+/).filter(Boolean).length > 100) {
     redirect(`${path}?review=invalid#reviews`)
   }
   const { error } = await supabase.from('evo_product_reviews').insert({
