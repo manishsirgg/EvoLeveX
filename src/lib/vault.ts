@@ -18,6 +18,7 @@ export type PublicVaultBookProduct = {
   category: { name: string; slug: string } | null
   book: {
     authorName: string | null
+    authorIntro: string | null
     isbn: string | null
     pageCount: number | null
     previewText: string | null
@@ -157,7 +158,7 @@ export const getPublicVaultBook = cache(async (slug: string): Promise<PublicVaul
   const [bookResult, categoryResult, imagesResult] = await Promise.all([
     supabase
       .from('evo_vault_books')
-      .select('author_name,isbn,page_count,preview_text')
+      .select('author_name,author_intro,isbn,page_count,preview_text')
       .eq('vault_product_id', product.id)
       .maybeSingle(),
     supabase
@@ -192,6 +193,7 @@ export const getPublicVaultBook = cache(async (slug: string): Promise<PublicVaul
     category: categoryResult.error || !categoryResult.data ? null : categoryResult.data,
     book: {
       authorName: bookResult.data.author_name,
+      authorIntro: bookResult.data.author_intro,
       isbn: bookResult.data.isbn,
       pageCount: bookResult.data.page_count,
       previewText: bookResult.data.preview_text,
