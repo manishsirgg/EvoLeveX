@@ -2827,3 +2827,83 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
   .vault-product-author-bio { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1rem; }
   .vault-product-reading { margin-top: 2rem; padding-top: 1.75rem; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 }
+
+
+/* Desktop header refinement: create clear brand, navigation and utility groups. */
+@media (min-width:1280px) {
+  .experience-v2 .site-header-inner {
+    width: min(calc(100% - 3rem), 100rem);
+    min-height: 4.9rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: clamp(1.25rem, 2vw, 2.5rem);
+  }
+  .experience-v2 .site-wordmark {
+    gap: .55rem;
+    font-size: 1.04rem;
+    letter-spacing: .025em;
+  }
+  .experience-v2 .site-brand-emblem {
+    width: 2.45rem;
+    height: 2.1rem;
+  }
+  .experience-v2 .site-desktop-nav {
+    justify-content: center;
+    gap: clamp(1rem, 1.55vw, 1.75rem);
+    min-width: 0;
+  }
+  .experience-v2 .site-desktop-nav a {
+    min-height: 4.9rem;
+    font-size: .76rem;
+    letter-spacing: .015em;
+  }
+  .experience-v2 .site-account-actions {
+    justify-content: flex-end;
+    gap: .8rem;
+    white-space: nowrap;
+  }
+  .experience-v2 .experience-search-link,
+  .experience-v2 .site-account-actions > a:has(svg),
+  .experience-v2 .site-notification-link {
+    flex: 0 0 auto;
+  }
+  .experience-v2 .currency-switcher {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    min-width: 0;
+  }
+  .experience-v2 .currency-switcher > span {
+    font-size: .61rem;
+    letter-spacing: .1em;
+    white-space: nowrap;
+  }
+  .experience-v2 .currency-switcher select {
+    width: clamp(9.5rem, 12vw, 12rem);
+    min-width: 0;
+    min-height: 2.65rem;
+    padding-inline: .75rem 1.8rem;
+    font-size: .72rem;
+  }
+  .experience-v2 .site-sign-in {
+    padding-inline: .2rem;
+    font-size: .75rem;
+  }
+  .experience-v2 .site-account-actions > .button {
+    min-height: 2.75rem;
+    padding: .65rem 1rem;
+    border-radius: .55rem;
+    font-size: .74rem;
+    line-height: 1.2;
+  }
+}
+@media (min-width:1280px) and (max-width:1450px) {
+  .experience-v2 .site-header-inner {
+    width: calc(100% - 2rem);
+    gap: 1rem;
+  }
+  .experience-v2 .site-desktop-nav { gap: .85rem; }
+  .experience-v2 .site-desktop-nav a { font-size: .69rem; }
+  .experience-v2 .currency-switcher > span { display: none; }
+  .experience-v2 .currency-switcher select { width: 8.8rem; }
+  .experience-v2 .site-account-actions { gap: .55rem; }
+}
