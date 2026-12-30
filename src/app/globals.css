@@ -2907,3 +2907,62 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
   .experience-v2 .currency-switcher select { width: 8.8rem; }
   .experience-v2 .site-account-actions { gap: .55rem; }
 }
+
+
+/* Evo Daily article actions: keep Like, Save and Share usable on narrow screens. */
+@media (max-width: 640px) {
+  .experience-v2 .editorial-detail-layout .article-actions {
+    display: flex;
+    width: 100%;
+    align-items: stretch;
+    gap: .5rem;
+  }
+  .experience-v2 .editorial-detail-layout .article-actions > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .experience-v2 .editorial-detail-layout .article-actions .article-bookmark {
+    min-width: 0;
+    min-height: 2.65rem;
+    padding: .65rem .7rem;
+    gap: .4rem;
+    font-size: .6rem;
+    letter-spacing: .06em;
+    white-space: nowrap;
+  }
+  .experience-v2 .editorial-detail-layout .article-actions .article-like-wrap,
+  .experience-v2 .editorial-detail-layout .article-actions .article-bookmark-wrap {
+    min-height: 2.65rem;
+    gap: .35rem;
+  }
+  .experience-v2 .editorial-detail-layout .article-actions .article-share {
+    min-width: 0;
+  }
+  .experience-v2 .editorial-detail-layout .article-actions .article-share > button {
+    min-height: 2.65rem;
+    padding: .65rem .7rem;
+    font-size: .6rem;
+    white-space: nowrap;
+  }
+  .experience-v2 .editorial-detail-layout .article-actions .article-share-menu {
+    right: 0;
+    left: auto;
+  }
+  .experience-v2 .editorial-detail-layout .article-actions .article-bookmark-status,
+  .experience-v2 .editorial-detail-layout .article-actions .article-share-status {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 380px) {
+  .experience-v2 .editorial-detail-layout .article-actions {
+    gap: .35rem;
+  }
+  .experience-v2 .editorial-detail-layout .article-actions .article-bookmark {
+    padding-inline: .5rem;
+    font-size: .56rem;
+  }
+  .experience-v2 .editorial-detail-layout .article-actions .article-share > button {
+    padding-inline: .5rem;
+    font-size: .56rem;
+  }
+}
