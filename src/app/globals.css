@@ -2966,3 +2966,64 @@ h1, h2, h3, h4, .site-wordmark { font-family: var(--font-montserrat), var(--font
     font-size: .56rem;
   }
 }
+
+
+/* Evo Daily inline Vault/Store promos: separate cover artwork from the copy. */
+.editorial-detail-layout .magazine-product {
+  column-gap: clamp(1.25rem, 2.4vw, 2rem);
+  align-items: center;
+}
+.editorial-detail-layout .magazine-product > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 18rem;
+  object-fit: cover;
+}
+.editorial-detail-layout .magazine-product > .magazine-product-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: .8rem;
+  padding: clamp(1.25rem, 2.5vw, 2rem) clamp(1.25rem, 2.5vw, 2rem) clamp(1.25rem, 2.5vw, 2rem) 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.editorial-detail-layout .magazine-product-copy .magazine-label,
+.editorial-detail-layout .magazine-product-copy .magazine-product-title,
+.editorial-detail-layout .magazine-product-copy > span,
+.editorial-detail-layout .magazine-product-copy > strong {
+  margin: 0;
+}
+.editorial-detail-layout .magazine-product-copy .magazine-product-title {
+  color: var(--accent-bright);
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+.editorial-detail-layout .magazine-product-copy > span:not(.magazine-label) {
+  color: #d0d0d0;
+}
+.editorial-detail-layout .magazine-product-copy .magazine-product-action {
+  color: var(--foreground);
+}
+@media (max-width: 600px) {
+  .editorial-detail-layout .magazine-product {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.1rem;
+  }
+  .editorial-detail-layout .magazine-product > img {
+    width: 100%;
+    max-height: 24rem;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: #101114;
+  }
+  .editorial-detail-layout .magazine-product > .magazine-product-copy {
+    padding: 0 1.15rem 1.35rem;
+    gap: .65rem;
+  }
+}
