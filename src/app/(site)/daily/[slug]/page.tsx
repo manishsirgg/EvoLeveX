@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   if (!article) return { robots: { index: false, follow: false } }
 
   const description = article.seo_description?.trim() || article.excerpt?.trim() || undefined
-  const image = article.featured_image_url?.trim()
+  const image = article.featured_image_url?.trim() || '/brand/evolevex-social-logo.png'
   const canonical = articleCanonicalUrl(article.slug, article.canonical_url)
   const title = article.seo_title?.trim() || article.title
 
@@ -33,13 +33,13 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
       url: canonical,
       publishedTime: article.published_at ?? undefined,
       authors: article.author ? [article.author.display_name || article.author.username].filter(Boolean) as string[] : undefined,
-      images: image ? [{ url: image, alt: article.title }] : undefined,
+      images: [{ url: image, alt: article.title }],
     },
     twitter: {
-      card: image ? 'summary_large_image' : 'summary',
+      card: 'summary_large_image',
       title,
       description,
-      images: image ? [image] : undefined,
+      images: [image],
     },
   }
 }
