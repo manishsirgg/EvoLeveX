@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { NewsletterForm } from './newsletter-form'
 
@@ -30,6 +30,11 @@ export function NewsletterPopup() {
     return () => window.clearTimeout(timer)
   }, [pathname])
 
+  const dismiss = useCallback(() => {
+    try { window.sessionStorage.setItem(DISMISSED_KEY, 'yes') } catch {}
+    setOpen(false)
+  }, [])
+
   useEffect(() => {
     if (!open) return
     const previous = document.body.style.overflow
@@ -42,12 +47,7 @@ export function NewsletterPopup() {
       document.body.style.overflow = previous
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [open])
-
-  function dismiss() {
-    try { window.sessionStorage.setItem(DISMISSED_KEY, 'yes') } catch {}
-    setOpen(false)
-  }
+  }, [open, dismiss])
 
   function subscribed() {
     try {
