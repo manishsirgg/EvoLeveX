@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { NewsletterForm } from './newsletter-form'
 
-const SUBSCRIBER_KEY = 'evolevex_newsletter_subscribed_v1'
+const SUBSCRIBER_KEY = 'evolevex_newsletter_subscribed_v1'\nconst DISMISSED_KEY = 'evolevex_newsletter_popup_dismissed_session_v1'
 
 export function NewsletterPopup() {
   const pathname = usePathname()
@@ -17,7 +17,7 @@ export function NewsletterPopup() {
       return
     }
     try {
-      if (window.localStorage.getItem(SUBSCRIBER_KEY) === 'yes') return
+      if (window.localStorage.getItem(SUBSCRIBER_KEY) === 'yes') return\n      if (window.sessionStorage.getItem(DISMISSED_KEY) === 'yes') return
     } catch {
       // If storage is unavailable, keep the signup usable for this visit.
     }
@@ -33,7 +33,7 @@ export function NewsletterPopup() {
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') dismiss()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => {
@@ -42,7 +42,7 @@ export function NewsletterPopup() {
     }
   }, [open])
 
-  function subscribed() {
+  function dismiss() {\n    try { window.sessionStorage.setItem(DISMISSED_KEY, 'yes') } catch {}\n    setOpen(false)\n  }\n\n  function subscribed() {
     try {
       window.localStorage.setItem(SUBSCRIBER_KEY, 'yes')
     } catch {
@@ -55,10 +55,10 @@ export function NewsletterPopup() {
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="presentation" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) setOpen(false)
+      if (event.target === event.currentTarget) dismiss()
     }}>
       <section role="dialog" aria-modal="true" aria-labelledby="newsletter-popup-title" className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto border border-amber-300/25 bg-[#101419] p-6 text-white shadow-2xl sm:p-9">
-        <button type="button" onClick={() => setOpen(false)} aria-label="Close newsletter signup" className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center border border-white/15 text-xl text-zinc-300 transition hover:border-amber-300 hover:text-white">×</button>
+        <button type="button" onClick={dismiss} aria-label="Close newsletter signup" className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center border border-white/15 text-xl text-zinc-300 transition hover:border-amber-300 hover:text-white">×</button>
         <p className="section-index pr-10">THE EVOLUTION BRIEF · EVOLEVEX</p>
         <h2 id="newsletter-popup-title" className="mt-5 max-w-md text-3xl font-bold leading-tight sm:text-4xl">THINK DEEPER. LIVE BETTER. EVOLVE FURTHER.</h2>
         <p className="mt-4 max-w-md leading-7 text-zinc-300">Get thought-provoking insights on men's psychology, relationships, self-mastery, performance and life strategy delivered to your inbox.</p>
