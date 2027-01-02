@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import {NewsletterChallenge} from './newsletter-challenge'
 import type {NewsletterSource} from '@/lib/newsletter-audience'
-export function NewsletterForm({source='newsletter',defaultEmail=''}:{source?:NewsletterSource,defaultEmail?:string}) {
+export function NewsletterForm({source='newsletter',defaultEmail='',onSubscribed}:{source?:NewsletterSource,defaultEmail?:string,onSubscribed?:()=>void}) {
  const [message,setMessage]=useState('')
  const [busy,setBusy]=useState(false)
  const [challenge,setChallenge]=useState(''),[attempt,setAttempt]=useState(0)
@@ -18,7 +18,8 @@ export function NewsletterForm({source='newsletter',defaultEmail=''}:{source?:Ne
    const res=await fetch('/api/newsletter/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:data.get('email'),consent:true,website:data.get('website'),source,challenge})})
    const result=await res.json()
    setMessage(result.message)
-   if(res.ok)form.reset()
+   if(res.ok&&result.subscribed===true){form.reset();onSubscribed?.()}
+   else if(res.ok)form.reset()
   }catch{setMessage('Please try again later.')}
   finally{setBusy(false);setChallenge('');setAttempt(v=>v+1)}
  }
