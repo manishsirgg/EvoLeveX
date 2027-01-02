@@ -18,7 +18,7 @@ export function NewsletterForm({source='newsletter',defaultEmail='',onSubscribed
    const res=await fetch('/api/newsletter/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:data.get('email'),consent:true,website:data.get('website'),source,challenge})})
    const result=await res.json()
    setMessage(result.message)
-   if(res.ok&&result.subscribed===true){form.reset();onSubscribed?.()}
+   if(res.ok&&result.subscribed===true){form.reset();try{window.localStorage.setItem('evolevex_newsletter_subscribed_v1','yes')}catch{}onSubscribed?.()}
    else if(res.ok)form.reset()
   }catch{setMessage('Please try again later.')}
   finally{setBusy(false);setChallenge('');setAttempt(v=>v+1)}
