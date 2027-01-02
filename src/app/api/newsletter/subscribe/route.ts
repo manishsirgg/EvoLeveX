@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
   if (!data || typeof data !== 'object' || data.consent !== true) return json('Please provide consent.',400)
   if (data.website) return json('Thank you for your interest.')
   const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : ''
-  if (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json('Enter a valid email address.',400)
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json('Enter a valid email address.',400)
   const source = audienceSource(data.source)??'newsletter'
   const fingerprint=requestFingerprint(request.headers)
   const challengeConfigured=Boolean(process.env.NEWSLETTER_TURNSTILE_SECRET_KEY||process.env.NEXT_PUBLIC_NEWSLETTER_TURNSTILE_SITE_KEY)
