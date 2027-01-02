@@ -1,5 +1,6 @@
 import type {Metadata} from 'next'
-import {changePreference} from './actions'\nimport {NewsletterPreferenceMarker} from '@/components/site/newsletter-preference-marker'
+import {changePreference} from './actions'
+import {NewsletterPreferenceMarker} from '@/components/site/newsletter-preference-marker'
 export const metadata:Metadata={title:'Newsletter preferences',robots:{index:false,follow:false},referrer:'no-referrer'}
 export default async function Preferences({searchParams}:{searchParams:Promise<{token?:string,mode?:string,result?:string}>}){
  const {token,mode,result}=await searchParams
