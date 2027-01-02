@@ -7,7 +7,7 @@ import { NewsletterForm } from './newsletter-form'
 const SUBSCRIBER_KEY = 'evolevex_newsletter_subscribed_v1'
 const DISMISSED_KEY = 'evolevex_newsletter_popup_dismissed_session_v1'
 
-export function NewsletterPopup() {
+export function NewsletterPopup({knownSubscriber}:{knownSubscriber:boolean|null}) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [ready, setReady] = useState(false)
@@ -17,8 +17,9 @@ export function NewsletterPopup() {
       setOpen(false)
       return
     }
+    if (knownSubscriber === true) return
     try {
-      if (window.localStorage.getItem(SUBSCRIBER_KEY) === 'yes') return
+      if (knownSubscriber === null && window.localStorage.getItem(SUBSCRIBER_KEY) === 'yes') return
       if (window.sessionStorage.getItem(DISMISSED_KEY) === 'yes') return
     } catch {
       // If storage is unavailable, keep the signup usable for this visit.
@@ -28,7 +29,7 @@ export function NewsletterPopup() {
       setOpen(true)
     }, 7000)
     return () => window.clearTimeout(timer)
-  }, [pathname])
+  }, [pathname, knownSubscriber])
 
   const dismiss = useCallback(() => {
     try { window.sessionStorage.setItem(DISMISSED_KEY, 'yes') } catch {}
