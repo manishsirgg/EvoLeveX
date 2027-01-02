@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { NewsletterForm } from './newsletter-form'
 
-const SUBSCRIBER_KEY = 'evolevex_newsletter_subscribed_v1'\nconst DISMISSED_KEY = 'evolevex_newsletter_popup_dismissed_session_v1'
+const SUBSCRIBER_KEY = 'evolevex_newsletter_subscribed_v1'
+const DISMISSED_KEY = 'evolevex_newsletter_popup_dismissed_session_v1'
 
 export function NewsletterPopup() {
   const pathname = usePathname()
@@ -17,7 +18,8 @@ export function NewsletterPopup() {
       return
     }
     try {
-      if (window.localStorage.getItem(SUBSCRIBER_KEY) === 'yes') return\n      if (window.sessionStorage.getItem(DISMISSED_KEY) === 'yes') return
+      if (window.localStorage.getItem(SUBSCRIBER_KEY) === 'yes') return
+      if (window.sessionStorage.getItem(DISMISSED_KEY) === 'yes') return
     } catch {
       // If storage is unavailable, keep the signup usable for this visit.
     }
@@ -42,7 +44,12 @@ export function NewsletterPopup() {
     }
   }, [open])
 
-  function dismiss() {\n    try { window.sessionStorage.setItem(DISMISSED_KEY, 'yes') } catch {}\n    setOpen(false)\n  }\n\n  function subscribed() {
+  function dismiss() {
+    try { window.sessionStorage.setItem(DISMISSED_KEY, 'yes') } catch {}
+    setOpen(false)
+  }
+
+  function subscribed() {
     try {
       window.localStorage.setItem(SUBSCRIBER_KEY, 'yes')
     } catch {
